@@ -1,4 +1,9 @@
-<h1 align="center">Orbel</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/orbelhq/.github/main/profile/art/orbel-logotype-reverse.svg">
+    <img src="https://raw.githubusercontent.com/orbelhq/.github/main/profile/art/orbel-logotype.svg" alt="Orbel" width="300">
+  </picture>
+</h1>
 
 <p align="center"><strong>Ship APIs at the speed of thought.</strong></p>
 
