@@ -1,13 +1,13 @@
-<h1 align="center">
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/orbelhq/.github/main/profile/art/orbel-logotype-reverse.svg">
     <img src="https://raw.githubusercontent.com/orbelhq/.github/main/profile/art/orbel-logotype.svg" alt="Orbel" width="300">
   </picture>
-</h1>
+</p>
 
 <p align="center"><strong>Ship APIs at the speed of thought.</strong></p>
 
-## About Orbel
+## About
 
 Orbel is an open source framework for building APIs quickly. You describe your endpoints, Orbel takes
 care of validation, responses and errors. It stays small, strict and easy to work on, for developers
