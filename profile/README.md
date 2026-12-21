@@ -13,21 +13,39 @@ Orbel is an open source framework for building APIs quickly. You describe your e
 care of validation, responses and errors. It stays small, strict and easy to work on, for developers
 and for AI coding agents alike.
 
-Orbel follows the same design in every language it supports: PHP today, Go and Rust next.
+Orbel follows the same design in every language it supports: PHP and Go today, Rust and TypeScript in
+preparation. The documentation is on [orbelhq.com](https://orbelhq.com/docs).
+
+## Getting Started
+
+Install the `orbel` command, with Homebrew on macOS and Linux
+([other systems](https://github.com/orbelhq/cli#installation)), then create a project:
+
+```bash
+brew install orbelhq/tap/orbel
+
+orbel new my-api              # in PHP, with PHP 8.4+ and Composer
+orbel new my-api --lang=go    # or in Go, with Go 1.26+ and Git
+```
+
+In the folder of the project, `orbel up` starts the API with Docker on http://localhost:8000.
 
 ## Projects
 
-| Language | Framework | Starter project |
-| --- | --- | --- |
-| PHP | [php-framework](https://github.com/orbelhq/php-framework) | [php](https://github.com/orbelhq/php) |
-| Go | Coming soon | Coming soon |
-| Rust | Coming soon | Coming soon |
+| Language | Framework | Starter project | State |
+| --- | --- | --- | --- |
+| PHP | [php-framework](https://github.com/orbelhq/php-framework) | [php](https://github.com/orbelhq/php) | [1.x](https://orbelhq.com/php/1.x/installation) |
+| Go | [go-framework](https://github.com/orbelhq/go-framework) | [go](https://github.com/orbelhq/go) | [1.x](https://orbelhq.com/go/1.x/installation) |
+| Rust | [rust-framework](https://github.com/orbelhq/rust-framework) | [rust](https://github.com/orbelhq/rust) | In preparation |
+| TypeScript (Node.js) | [node-framework](https://github.com/orbelhq/node-framework) | [node](https://github.com/orbelhq/node) | In preparation |
 
 | Tool | Role |
 | --- | --- |
 | [cli](https://github.com/orbelhq/cli) | The global `orbel` command: creates projects and runs their commands |
-| [capsule](https://github.com/orbelhq/capsule) | The Docker environment of Orbel projects |
-| [station](https://github.com/orbelhq/station) | The desktop app that runs Orbel projects without installing PHP or Docker |
+| [capsule](https://github.com/orbelhq/capsule) | The Docker environment of Orbel projects in PHP |
+| [station](https://github.com/orbelhq/station) | The desktop app that runs Orbel projects in PHP without installing PHP or Docker, in early development |
+| [docs](https://github.com/orbelhq/docs) | The documentation site, [orbelhq.com](https://orbelhq.com) |
+| [homebrew-tap](https://github.com/orbelhq/homebrew-tap) | The Homebrew formula of the `orbel` command |
 
 ## Community
 
@@ -40,16 +58,20 @@ Pick the repository that holds what you want to change:
 
 | You want to change | Repository | Where the code is explained |
 | --- | --- | --- |
-| Routing, validation, responses, errors, the project commands | [php-framework](https://github.com/orbelhq/php-framework) | [`ARCHITECTURE.md`](https://github.com/orbelhq/php-framework/blob/0.x/ARCHITECTURE.md) |
-| The files of a new project, the example domain, the recipes for AI agents | [php](https://github.com/orbelhq/php) | [`CONTRIBUTING.md`](https://github.com/orbelhq/php/blob/0.x/CONTRIBUTING.md) |
-| The Docker image or its services | [capsule](https://github.com/orbelhq/capsule) | [`AGENTS.md`](https://github.com/orbelhq/capsule/blob/0.x/AGENTS.md) |
+| Routing, validation, responses, errors, the project commands in PHP | [php-framework](https://github.com/orbelhq/php-framework) | [`ARCHITECTURE.md`](https://github.com/orbelhq/php-framework/blob/1.x/ARCHITECTURE.md) |
+| The same in Go | [go-framework](https://github.com/orbelhq/go-framework) | [`ARCHITECTURE.md`](https://github.com/orbelhq/go-framework/blob/1.x/ARCHITECTURE.md) |
+| The files of a new PHP project, its example domain, its recipes for AI agents | [php](https://github.com/orbelhq/php) | [`CONTRIBUTING.md`](https://github.com/orbelhq/php/blob/1.x/CONTRIBUTING.md) |
+| The same for a new Go project | [go](https://github.com/orbelhq/go) | [`AGENTS.md`](https://github.com/orbelhq/go/blob/1.x/AGENTS.md) |
+| The Docker image or its services | [capsule](https://github.com/orbelhq/capsule) | [`AGENTS.md`](https://github.com/orbelhq/capsule/blob/1.x/AGENTS.md) |
+| The Rust or TypeScript foundations | [rust-framework](https://github.com/orbelhq/rust-framework), [node-framework](https://github.com/orbelhq/node-framework) | `AGENTS.md` in each repository |
+| The documentation | [docs](https://github.com/orbelhq/docs) | [`README.md`](https://github.com/orbelhq/docs/blob/main/README.md) |
 | The desktop app | [station](https://github.com/orbelhq/station) | [`AGENTS.md`](https://github.com/orbelhq/station/blob/0.x/AGENTS.md) |
 | The global `orbel` command | [cli](https://github.com/orbelhq/cli) | [`AGENTS.md`](https://github.com/orbelhq/cli/blob/0.x/AGENTS.md) |
 
 Every repository works the same way: fork it, branch from the default branch, run its single check
 command, then open a pull request that holds one commit in [Conventional Commits](https://www.conventionalcommits.org).
 A new feature starts as an issue titled `RFC: ...` on [php-framework](https://github.com/orbelhq/php-framework/issues).
-Each repository details its own steps in its `CONTRIBUTING.md`.
+Each repository details its own steps in its `CONTRIBUTING.md` or `AGENTS.md`.
 
 ## License
 
