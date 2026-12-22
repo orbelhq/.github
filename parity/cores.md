@@ -46,7 +46,7 @@ first, with a `gap:` where a version does not have it yet.
 | Tables of the models | `src/Data/` | `store/` | `orbel/src/storage.rs` `orbel/src/storage/` | `src/store/` |
 | Database and migrations | `src/Database/` | `database/` | `orbel/src/database.rs` | `src/database/` `src/postgres/` `src/mysql/` |
 | Files and uploads | `src/Filesystem/` | `upload.go` `internal/atomicfile/` | `orbel/src/file.rs` `orbel/src/upload.rs` `orbel/src/upload/` | `src/files/` |
-| Settings of the environment | `src/Config/` | `config/` `config.go` | `orbel/src/config.rs` | `src/config/` |
+| Settings of the environment | `src/Config/` | `config/` `config.go` | `orbel/src/config.rs` gap: `orbel/src/config/` arrives with the variables that a project reads | `src/config/` |
 | Trusted proxies | `src/Http/TrustedProxies.php` | `proxy.go` | `orbel/src/client.rs` | `src/config/` |
 | Hosts of the API, `421` | `src/Foundation/Hosts.php` | `hosts.go` | `orbel/src/middleware/hosts.rs` | `src/server/listener.ts` gap: only localhost, no APP_HOSTS |
 | Log | `src/Log/` | `accesslog.go` idiom: log/slog of the standard library | `orbel/src/outgoing.rs` idiom: tracing | `src/config/` |
