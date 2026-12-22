@@ -48,6 +48,7 @@ first, with a `gap:` where a version does not have it yet.
 | Files and uploads | `src/Filesystem/` | `upload.go` `internal/atomicfile/` | `orbel/src/file.rs` `orbel/src/upload.rs` `orbel/src/upload/` | `src/files/` |
 | Settings of the environment | `src/Config/` | `config/` `config.go` | `orbel/src/config.rs` | `src/config/` |
 | Trusted proxies | `src/Http/TrustedProxies.php` | `proxy.go` | `orbel/src/client.rs` | `src/config/` |
+| Hosts of the API, `421` | gap: `src/Foundation/Hosts.php` to add | gap: `hosts.go` to add | `orbel/src/middleware/local.rs` gap: only localhost, no APP_HOSTS | `src/server/listener.ts` gap: only localhost, no APP_HOSTS |
 | Log | `src/Log/` | `accesslog.go` idiom: log/slog of the standard library | `orbel/src/outgoing.rs` idiom: tracing | `src/config/` |
 | Command orbel | `src/Console/` `bin/orbel` | `console/` `internal/noun/` `internal/jsonconv/` | `orbel-console/` | `src/console/` |
 | Client of the tests | `src/Testing/` | `orbeltest/` | `orbel/src/testing.rs` `orbel/src/testing/` | `src/testing/` |
