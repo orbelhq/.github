@@ -33,7 +33,7 @@ first, with a `gap:` where a version does not have it yet.
 | Answers and pages | `src/Http/` | `response.go` `returns.go` | `orbel/src/reply.rs` `orbel/src/page.rs` | `src/http/` |
 | Headers, ETag and gzip | `src/Http/ETag.php` `src/Foundation/HttpSemantics.php` | `headers.go` `conditional.go` `write_lock.go` `match.go` `gzip.go` | `orbel/src/conditional.rs` `orbel/src/gzip.rs` | `src/headers/` |
 | Errors, RFC 9457 | `src/Http/ProblemDetails.php` | `problem/` | `orbel/src/problem.rs` | `src/problem/` |
-| Refusals of a business rule | gap: `src/Domain/` to add, its errors name no status | gap: a refusal names `problem/` | idiom: an enum of the project, whose status an exhaustive match of the interface layer chooses | gap: not compared yet |
+| Refusals of a business rule | gap: `src/Domain/` to add, its errors name no status | `failure/` | idiom: an enum of the project, whose status an exhaustive match of the interface layer chooses | gap: not compared yet |
 | Routing | `src/Routing/` | `router.go` `tree.go` `method.go` | `orbel/src/router.rs` `orbel/src/router/` | `src/routing/` |
 | Versions of the API | `src/Routing/VersionPolicy.php` | `deprecation.go` | `orbel/src/version.rs` `orbel/src/deprecation.rs` | `src/http/` |
 | Validation | `src/Validation/` | `internal/validation/` | `orbel/src/input.rs` | `src/validation/` |
