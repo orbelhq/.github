@@ -8,12 +8,12 @@ first, with a `gap:` where a version does not have it yet.
 | Rules of the agents | `AGENTS.md` | `AGENTS.md` | `AGENTS.md` | `AGENTS.md` |
 | Pointers to the rules | `CLAUDE.md` `.github/copilot-instructions.md` `.cursor/rules/project.mdc` | `CLAUDE.md` `.github/copilot-instructions.md` `.cursor/rules/project.mdc` | `CLAUDE.md` `.github/copilot-instructions.md` `.cursor/rules/project.mdc` | `CLAUDE.md` `.github/copilot-instructions.md` `.cursor/rules/project.mdc` |
 | Hook before a commit | `.githooks/pre-commit` | `.githooks/pre-commit` | `.githooks/pre-commit` | `.githooks/pre-commit` |
-| Hook before a push | gap: `.githooks/pre-push` to add | `.githooks/pre-push` | `.githooks/pre-push` | `.githooks/pre-push` |
+| Hook before a push | `.githooks/pre-push` | `.githooks/pre-push` | `.githooks/pre-push` | `.githooks/pre-push` |
 | Command that verifies everything | `composer.json` | `Makefile` `scripts/` | `xtask/` `.cargo/config.toml` | `package.json` `scripts/` |
 | Settings of the checks | `phpstan.neon.dist` `.php-cs-fixer.dist.php` `phpunit.xml.dist` `psalm-taint.xml` `infection.json5` `stubs/` | `.golangci.yml` | `clippy.toml` `rustfmt.toml` `rust-toolchain.toml` | `eslint.config.ts` `tsconfig.json` `.prettierrc.json` `bunfig.toml` `tests/` |
 | Strict rules that no linter has | `src/PHPStan/` `extension.neon` `fixtures/PHPStan/` | `internal/strictlint/` | `orbel-check/` | `eslint.config.ts` |
 | CI | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` |
-| CI: parity | gap: `.github/workflows/parity.yml` to add | gap: `.github/workflows/parity.yml` to add | gap: `.github/workflows/parity.yml` to add | gap: `.github/workflows/parity.yml` to add |
+| CI: parity | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` |
 | CI: mutation of the code | `.github/workflows/mutation.yml` | `.github/workflows/mutation.yml` | gap: no mutation test | gap: no mutation test |
 | CI: duplicated code | `.github/jscpd/` | `.golangci.yml` | gap: no check of duplicated code | gap: no check of duplicated code |
 | Release | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` |
