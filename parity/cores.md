@@ -41,7 +41,7 @@ first, with a `gap:` where a version does not have it yet.
 | MCP | `src/Mcp/` | `mcp.go` `mcp_call.go` `internal/mcp/` | `orbel/src/mcp.rs` `orbel/src/mcp/` | `src/mcp/` |
 | CORS | `src/Cors/` | `cors.go` | `orbel/src/middleware.rs` | `src/middleware/` |
 | Limit of requests | `src/Throttle/` | `throttle.go` | `orbel/src/middleware/` | `src/middleware/` |
-| Sessions | `src/Session/` | `session.go` gap: `session_rotate.go` to add | `orbel/src/session.rs` `orbel/src/session/` `orbel/src/token.rs` | `src/sessions/` |
+| Sessions | `src/Session/` | `session.go` `session_rotate.go` | `orbel/src/session.rs` `orbel/src/session/` `orbel/src/token.rs` | `src/sessions/` |
 | Cache | `src/Cache/` | `cache/` | `orbel/src/cache.rs` `orbel/src/cache/` | `src/cache/` |
 | Tables of the models | `src/Data/` | `store/` | `orbel/src/storage.rs` `orbel/src/storage/` | `src/store/` |
 | Database and migrations | `src/Database/` | `database/` | `orbel/src/database.rs` | `src/database/` `src/postgres/` `src/mysql/` |
