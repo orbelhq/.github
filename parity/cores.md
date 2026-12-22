@@ -53,4 +53,4 @@ first, with a `gap:` where a version does not have it yet.
 | Command orbel | `src/Console/` `bin/orbel` | `console/` `internal/noun/` `internal/jsonconv/` | `orbel-console/` | `src/console/` |
 | Client of the tests | `src/Testing/` | `orbeltest/` | `orbel/src/testing.rs` `orbel/src/testing/` | `src/testing/` |
 | Tests | `tests/` | `*_test.go` idiom: `go test` compiles a test with the package of its folder, whose private names it may use | `orbel/tests/` | `tests/` |
-| Tests on database servers | `tests/Servers/` | `servers/` | `orbel/tests/databases.rs` | `servers/` |
+| Tests on database servers | gap: `tests/Servers/` moves to `server-tests/`, out of the tests that `orbel check` runs | `servers/` | `orbel/tests/databases.rs` | `servers/` |
