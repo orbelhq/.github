@@ -26,7 +26,7 @@ first, with a `gap:` where a version does not have it yet.
 | Upgrade guide | `UPGRADE.md` | `UPGRADE.md` | gap: `UPGRADE.md` to write with the first breaking release | gap: `UPGRADE.md` to write with the first breaking release |
 | Files of Git and the editors | `.gitignore` `.gitattributes` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` |
 | Dependencies | `composer.json` idiom: a Composer library commits no lock | `go.mod` `go.sum` | `Cargo.toml` `Cargo.lock` `orbel/Cargo.toml` | `package.json` `bun.lock` |
-| Application and life of a request | `src/Foundation/` | `orbel.go` `handler.go` `typed.go` `middleware.go` `accesslog.go` `requestid.go` | `orbel/src/lib.rs` `orbel/src/app.rs` `orbel/src/api.rs` `orbel/src/outgoing.rs` | `src/index.ts` `src/index.test.ts` `src/http/` |
+| Application and life of a request | `src/Foundation/` | `orbel.go` `handler.go` `typed.go` `middleware.go` `accesslog.go` `requestid.go` | `orbel/src/lib.rs` `orbel/src/app.rs` `orbel/src/api.rs` `orbel/src/outgoing.rs` | `src/index.ts` `src/http/` |
 | Server | `src/Foundation/WorkerRunner.php` idiom: FrankenPHP is the server | `serve.go` | `orbel/src/server.rs` | `src/server/` |
 | Dependency container | `src/Container/` idiom: PHP frameworks autowire by PSR-11 | idiom: Go passes its dependencies to constructors | idiom: Rust passes its dependencies as values | idiom: the modules of JavaScript are passed to constructors |
 | Input of a request | `src/Http/Input.php` | `input.go` `bind.go` `bind_scalar.go` `request.go` `nullable/` | `orbel/src/extract.rs` `orbel/src/extract/` `orbel/src/input.rs` `orbel/src/input/` `orbel/src/handler.rs` | `src/http/` |
@@ -52,5 +52,5 @@ first, with a `gap:` where a version does not have it yet.
 | Log | `src/Log/` | `accesslog.go` idiom: log/slog of the standard library | `orbel/src/outgoing.rs` idiom: tracing | `src/config/` |
 | Command orbel | `src/Console/` `bin/orbel` | `console/` `internal/noun/` `internal/jsonconv/` | `orbel-console/` | `src/console/` |
 | Client of the tests | `src/Testing/` | `orbeltest/` | `orbel/src/testing.rs` `orbel/src/testing/` | `src/testing/` |
-| Tests | `tests/` | `*_test.go` idiom: Go keeps a test next to its code | `orbel/tests/` | `src/index.test.ts` idiom: Bun runs the tests next to the code |
+| Tests | `tests/` | `*_test.go` idiom: `go test` compiles a test with the package of its folder, whose private names it may use | `orbel/tests/` | `tests/` gap: `src/index.test.ts` and the other tests of `src/` are to move into it |
 | Tests on database servers | `tests/Servers/` | `servers/` | `orbel/tests/databases.rs` | `servers/` |
