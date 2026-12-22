@@ -31,7 +31,7 @@ first, with a `gap:` where a version does not have it yet.
 | Start of the API | `public/index.php` idiom: the web server runs this file | `cmd/api/` idiom: Go builds a command from cmd/ | `src/main.rs` `src/lib.rs` `build.rs` idiom: Cargo builds a binary from src/ | `src/main.ts` |
 | Command orbel | `orbel` | `cmd/orbel/` | `src/bin/orbel.rs` | `src/orbel.ts` |
 | Middlewares and versions | `bootstrap/app.php` gap: the other versions declare them in routes/api | `routes/api.go` | `src/routes.rs` idiom: Cargo compiles src/ only, so the routes are in src/routes/ | `routes/api.ts` |
-| Routes of a version, one file | `routes/v1.php` gap: `routes/v1/users.php` is to merge into it | `routes/v1.go` gap: `routes/users.go` is to merge into it | `src/routes/v1.rs` gap: the routes of a domain are in its façade, `src/users.rs`, to move into it | `routes/v1.ts` |
+| Routes of a version, a file per domain | `routes/v1.php` gap: `routes/v1/users.php` is to come back, with the routes of the users | `routes/v1.go` `routes/users.go` | `src/routes/v1.rs` gap: the routes of a domain are to go back into its façade, `src/users.rs` | `routes/v1.ts` gap: `routes/users.ts` is to hold the routes of the users |
 | Domain: façade | `src/Users/Users.php` | `internal/users/users.go` | `src/users.rs` | `src/users/index.ts` |
 | Domain: interface | `src/Users/Interface/` | `internal/users/interfaces/` idiom: interface is a keyword of Go | `src/users/interface.rs` | `src/users/interface/` |
 | Domain: application | `src/Users/Application/` | `internal/users/application/` | `src/users/application.rs` | `src/users/application/` |
@@ -40,4 +40,4 @@ first, with a `gap:` where a version does not have it yet.
 | Domain: rows of development | `database/seeds/` gap: the other versions keep them in the application layer | `internal/users/application/seed.go` | `src/users/application/seed.rs` | `src/users/application/seed.ts` |
 | Migrations | gap: `database/migrations/` to add, with the table of the users | `database/migrations/` | `database/migrations/` | `database/migrations/` |
 | Files written by the API | `storage/` | `storage/` | `storage/` | gap: the other versions commit the empty folders `storage/` |
-| Tests, in one folder with a file per domain | `tests/` | gap: `tests/feature/` takes the place of `routes/*_test.go` | `tests/` gap: `tests/feature/` is to add, with a file per domain | `tests/` gap: `tests/feature/` and `tests/unit/` take the place of `routes/*.test.ts`, `src/*.test.ts` and `src/users/*.test.ts` |
+| Tests, a file per domain | `tests/` | `internal/users/users_test.go` `internal/users/database_test.go` `internal/users/helpers_test.go` `routes/api_test.go` idiom: Go keeps a test beside the code that it tests, so the tests of a domain are beside its façade | `tests/feature/` `tests/toolchain.rs` | `tests/` gap: `tests/feature/` and `tests/unit/` take the place of `routes/*.test.ts`, `src/*.test.ts` and `src/users/*.test.ts` |
