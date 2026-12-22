@@ -13,8 +13,7 @@ Orbel is an open source framework for building APIs quickly. You describe your e
 care of validation, responses and errors. It stays small, strict and easy to work on, for developers
 and for AI coding agents alike.
 
-Orbel follows the same design in every language it supports: PHP and Go today, Rust and TypeScript in
-preparation. The documentation is on [orbelhq.com](https://orbelhq.com/docs).
+Orbel follows the same design in every language it supports: PHP and Go, with Rust and Node.js in alpha. The documentation is on [orbelhq.com](https://orbelhq.com/docs).
 
 ## Getting Started
 
@@ -34,10 +33,10 @@ In the folder of the project, `orbel up` starts the API with Docker on http://lo
 
 | Language | Framework | Starter project | State |
 | --- | --- | --- | --- |
-| PHP | [php-framework](https://github.com/orbelhq/php-framework) | [php](https://github.com/orbelhq/php) | [1.x](https://orbelhq.com/php/1.x/installation) |
+| PHP | [php-framework](https://github.com/orbelhq/php-framework) | [php](https://github.com/orbelhq/php) | [2.x](https://orbelhq.com/php/2.x/installation) |
 | Go | [go-framework](https://github.com/orbelhq/go-framework) | [go](https://github.com/orbelhq/go) | [1.x](https://orbelhq.com/go/1.x/installation) |
-| Rust | [rust-framework](https://github.com/orbelhq/rust-framework) | [rust](https://github.com/orbelhq/rust) | In preparation |
-| TypeScript (Node.js) | [node-framework](https://github.com/orbelhq/node-framework) | [node](https://github.com/orbelhq/node) | In preparation |
+| Rust | [rust-framework](https://github.com/orbelhq/rust-framework) | [rust](https://github.com/orbelhq/rust) | Alpha, on [crates.io](https://crates.io/crates/orbel) |
+| TypeScript (Node.js) | [node-framework](https://github.com/orbelhq/node-framework) | [node](https://github.com/orbelhq/node) | Alpha, on [npm](https://www.npmjs.com/package/@orbel/framework) |
 
 | Tool | Role |
 | --- | --- |
@@ -58,12 +57,12 @@ Pick the repository that holds what you want to change:
 
 | You want to change | Repository | Where the code is explained |
 | --- | --- | --- |
-| Routing, validation, responses, errors, the project commands in PHP | [php-framework](https://github.com/orbelhq/php-framework) | [`ARCHITECTURE.md`](https://github.com/orbelhq/php-framework/blob/1.x/ARCHITECTURE.md) |
+| Routing, validation, responses, errors, the project commands in PHP | [php-framework](https://github.com/orbelhq/php-framework) | [`ARCHITECTURE.md`](https://github.com/orbelhq/php-framework/blob/2.x/ARCHITECTURE.md) |
 | The same in Go | [go-framework](https://github.com/orbelhq/go-framework) | [`ARCHITECTURE.md`](https://github.com/orbelhq/go-framework/blob/1.x/ARCHITECTURE.md) |
-| The files of a new PHP project, its example domain, its recipes for AI agents | [php](https://github.com/orbelhq/php) | [`CONTRIBUTING.md`](https://github.com/orbelhq/php/blob/1.x/CONTRIBUTING.md) |
+| The files of a new PHP project, its example domain, its recipes for AI agents | [php](https://github.com/orbelhq/php) | [`CONTRIBUTING.md`](https://github.com/orbelhq/php/blob/2.x/CONTRIBUTING.md) |
 | The same for a new Go project | [go](https://github.com/orbelhq/go) | [`AGENTS.md`](https://github.com/orbelhq/go/blob/1.x/AGENTS.md) |
 | The Docker image or its services | [capsule](https://github.com/orbelhq/capsule) | [`AGENTS.md`](https://github.com/orbelhq/capsule/blob/1.x/AGENTS.md) |
-| The Rust or TypeScript foundations | [rust-framework](https://github.com/orbelhq/rust-framework), [node-framework](https://github.com/orbelhq/node-framework) | `AGENTS.md` in each repository |
+| The same in Rust or TypeScript | [rust-framework](https://github.com/orbelhq/rust-framework), [node-framework](https://github.com/orbelhq/node-framework) | `AGENTS.md` in each repository |
 | The documentation | [docs](https://github.com/orbelhq/docs) | [`README.md`](https://github.com/orbelhq/docs/blob/main/README.md) |
 | The desktop app | [station](https://github.com/orbelhq/station) | [`AGENTS.md`](https://github.com/orbelhq/station/blob/0.x/AGENTS.md) |
 | The global `orbel` command | [cli](https://github.com/orbelhq/cli) | [`AGENTS.md`](https://github.com/orbelhq/cli/blob/0.x/AGENTS.md) |
@@ -72,6 +71,11 @@ Every repository works the same way: fork it, branch from the default branch, ru
 command, then open a pull request that holds one commit in [Conventional Commits](https://www.conventionalcommits.org).
 A new feature starts as an issue titled `RFC: ...` on [php-framework](https://github.com/orbelhq/php-framework/issues).
 Each repository details its own steps in its `CONTRIBUTING.md` or `AGENTS.md`.
+
+## Security Vulnerabilities
+
+Please do not open a public issue for a security problem: follow the
+[security policy](https://github.com/orbelhq/.github/blob/main/SECURITY.md).
 
 ## License
 

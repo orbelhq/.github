@@ -19,7 +19,7 @@ first, with a `gap:` where a version does not have it yet.
 | Release | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` |
 | Protection of the branches and tags | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` |
 | Updates and pull requests | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` |
-| Issues and logo | `.github/ISSUE_TEMPLATE/` `.github/art/` | `.github/ISSUE_TEMPLATE/` `.github/art/` | gap: no template, no logo | gap: no template, no logo |
+| Issues and logo | `.github/ISSUE_TEMPLATE/` `.github/art/` | `.github/ISSUE_TEMPLATE/` `.github/art/` | gap: `.github/art/` to add; the issues follow the template of the organisation | gap: `.github/art/` to add; the issues follow the template of the organisation |
 | Documents | `README.md` `CHANGELOG.md` `RELEASES.md` `SECURITY.md` `LICENSE` | `README.md` `CHANGELOG.md` `RELEASES.md` `SECURITY.md` `LICENSE` | `README.md` `CHANGELOG.md` `RELEASES.md` `SECURITY.md` `LICENSE` | `README.md` `CHANGELOG.md` `RELEASES.md` `SECURITY.md` `LICENSE` |
 | Contribution guide | `CONTRIBUTING.md` | `CONTRIBUTING.md` | `CONTRIBUTING.md` | gap: `CONTRIBUTING.md` to write |
 | Architecture | `ARCHITECTURE.md` | `ARCHITECTURE.md` | gap: a part of AGENTS.md, `ARCHITECTURE.md` to write | gap: a part of AGENTS.md, `ARCHITECTURE.md` to write |
