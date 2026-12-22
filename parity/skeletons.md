@@ -21,9 +21,9 @@ first, with a `gap:` where a version does not have it yet.
 | Release | `.github/workflows/release.yml` | `.github/workflows/release.yml` | gap: `.github/workflows/release.yml` to add | gap: `.github/workflows/release.yml` to add |
 | Protection of the branches and tags | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` |
 | Updates and pull requests | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` |
-| Logo of the README | `.github/art/` | `.github/art/` | gap: `.github/art/` to add | gap: `.github/art/` to add |
+| Logo of the README | `.github/art/` | `.github/art/` | `.github/art/` | `.github/art/` |
 | Documents | `README.md` `CHANGELOG.md` `LICENSE` | `README.md` `CHANGELOG.md` `LICENSE` | `README.md` `CHANGELOG.md` `LICENSE` | `README.md` `CHANGELOG.md` `LICENSE` |
-| Contribution guide | `CONTRIBUTING.md` | gap: `CONTRIBUTING.md` to write | gap: `CONTRIBUTING.md` to write | gap: `CONTRIBUTING.md` to write |
+| Contribution guide | `CONTRIBUTING.md` | `CONTRIBUTING.md` | `CONTRIBUTING.md` | `CONTRIBUTING.md` |
 | Files of Git and the editors | `.gitignore` `.gitattributes` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` |
 | Dependencies | `composer.json` idiom: a Composer project template commits no lock | `go.mod` `go.sum` | `Cargo.toml` `Cargo.lock` | `package.json` `bun.lock` |
 | Settings | `.env.example` `config/app.php` | `.env.example` | `.env.example` | `.env.example` `.env.test` |

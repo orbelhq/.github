@@ -19,9 +19,9 @@ first, with a `gap:` where a version does not have it yet.
 | Release | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` |
 | Protection of the branches and tags | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` |
 | Updates and pull requests | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` |
-| Issues and logo | `.github/ISSUE_TEMPLATE/` `.github/art/` | `.github/ISSUE_TEMPLATE/` `.github/art/` | gap: `.github/art/` to add; the issues follow the template of the organisation | gap: `.github/art/` to add; the issues follow the template of the organisation |
+| Issues and logo | `.github/ISSUE_TEMPLATE/` `.github/art/` | `.github/ISSUE_TEMPLATE/` `.github/art/` | `.github/art/` gap: the issues follow the template of the organisation, no `.github/ISSUE_TEMPLATE/` here | `.github/art/` gap: the issues follow the template of the organisation, no `.github/ISSUE_TEMPLATE/` here |
 | Documents | `README.md` `CHANGELOG.md` `RELEASES.md` `SECURITY.md` `LICENSE` | `README.md` `CHANGELOG.md` `RELEASES.md` `SECURITY.md` `LICENSE` | `README.md` `CHANGELOG.md` `RELEASES.md` `SECURITY.md` `LICENSE` | `README.md` `CHANGELOG.md` `RELEASES.md` `SECURITY.md` `LICENSE` |
-| Contribution guide | `CONTRIBUTING.md` | `CONTRIBUTING.md` | `CONTRIBUTING.md` | gap: `CONTRIBUTING.md` to write |
+| Contribution guide | `CONTRIBUTING.md` | `CONTRIBUTING.md` | `CONTRIBUTING.md` | `CONTRIBUTING.md` |
 | Architecture | `ARCHITECTURE.md` | `ARCHITECTURE.md` | gap: a part of AGENTS.md, `ARCHITECTURE.md` to write | gap: a part of AGENTS.md, `ARCHITECTURE.md` to write |
 | Upgrade guide | `UPGRADE.md` | `UPGRADE.md` | gap: `UPGRADE.md` to write with the first breaking release | gap: `UPGRADE.md` to write with the first breaking release |
 | Files of Git and the editors | `.gitignore` `.gitattributes` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` |
