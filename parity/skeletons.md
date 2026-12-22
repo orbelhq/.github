@@ -30,14 +30,14 @@ first, with a `gap:` where a version does not have it yet.
 | Containers | `compose.yaml` `.dockerignore` `.devcontainer/` gap: the image comes from orbel/capsule, the other versions have a Dockerfile | `compose.yaml` `Dockerfile` `.dockerignore` | `compose.yaml` `Dockerfile` `.dockerignore` | `compose.yaml` `Dockerfile` `.dockerignore` |
 | Start of the API | `public/index.php` idiom: the web server runs this file | `cmd/api/` idiom: Go builds a command from cmd/ | `src/main.rs` `src/lib.rs` `build.rs` idiom: Cargo builds a binary from src/ | `src/main.ts` |
 | Command orbel | `orbel` | `cmd/orbel/` | `src/bin/orbel.rs` | `src/orbel.ts` |
-| Middlewares | `bootstrap/app.php` gap: the other versions declare them in routes/api | `routes/api.go` | gap: `src/routes/api.rs`, `src/routes.rs` until the routes are in one file | `routes/api.ts` |
-| Routes: one file, a line per domain in each version | gap: `routes/api.php`, `routes/v1.php` `routes/v1/users.php` until the routes are in one file | `routes/api.go` gap: `routes/v1.go` `routes/users.go` until the routes are in one file | gap: `src/routes/api.rs` `src/context.rs`, `src/routes/v1.rs` `src/routes/v1/users.rs` until the routes are in one file. Cargo compiles src/ only | `routes/api.ts` gap: `routes/v1.ts` `routes/v1/users.ts` until the routes are in one file |
+| Middlewares | `bootstrap/app.php` gap: the other versions declare them in routes/api | `routes/api.go` | `src/routes/api.rs` | `routes/api.ts` |
+| Routes: one file, a line per domain in each version | gap: `routes/api.php`, `routes/v1.php` `routes/v1/users.php` until the skeleton requires the core 2.2 | `routes/api.go` | `src/routes/api.rs` `src/context.rs` idiom: Cargo compiles src/ only | `routes/api.ts` |
 | Domain: façade | `src/Users/Users.php` | `internal/users/users.go` | `src/users.rs` | `src/users/index.ts` |
-| Domain: interface, its endpoints and their answers | `src/Users/Interface/` | `internal/users/interfaces/` idiom: interface is a keyword of Go | `src/users/interface.rs` gap: `src/users/interface/` holds the endpoints | `src/users/interface/` |
+| Domain: interface, its endpoints and their answers | `src/Users/Interface/` | `internal/users/interfaces/` idiom: interface is a keyword of Go | `src/users/interface.rs` `src/users/interface/` | `src/users/interface/` |
 | Domain: application | `src/Users/Application/` | `internal/users/application/` | `src/users/application.rs` | `src/users/application/` |
 | Domain: domain, the model, its rules and its errors | `src/Users/Domain/` | `internal/users/domain/` | `src/users/domain.rs` | `src/users/domain/` |
 | Domain: infrastructure, the access to its table | `src/Users/Infrastructure/` | `internal/users/infrastructure/` | `src/users/infrastructure.rs` | `src/users/infrastructure/` |
-| Seeds, a file per domain | `database/seeds/` | gap: `database/seeds/`, `internal/users/application/seed.go` until the move | gap: `src/database/` since Cargo compiles src/ only, `src/users/application/seed.rs` until the move | gap: `database/seeds/`, `src/users/application/seed.ts` until the move |
+| Seeds, a file per domain | `database/seeds/` | `database/seeds/` | `src/database/seeds/` idiom: Cargo compiles src/ only | `database/seeds/` |
 | Migrations | `database/migrations/` | `database/migrations/` | `database/migrations/` | `database/migrations/` |
 | Files written by the API | `storage/` | `storage/` | `storage/` | `storage/` |
 | Tests, in one folder with a file per domain | `tests/` | `tests/feature/` | `tests/feature/` `tests/` | `tests/feature/` `tests/unit/` `tests/` |
