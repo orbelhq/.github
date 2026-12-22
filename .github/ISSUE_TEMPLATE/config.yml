@@ -1,0 +1,9 @@
+# The repositories without a template of their own send their issues to the single tracker of Orbel.
+blank_issues_enabled: false
+contact_links:
+  - name: Bug, question or idea
+    url: https://github.com/orbelhq/php-framework/issues/new/choose
+    about: Orbel has one tracker for every language and tool. Say which package is concerned.
+  - name: Security problem
+    url: https://github.com/orbelhq/.github/blob/main/SECURITY.md
+    about: Never in a public issue. Report it privately.
