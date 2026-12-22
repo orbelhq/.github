@@ -31,7 +31,7 @@ first, with a `gap:` where a version does not have it yet.
 | Dependency container | `src/Container/` idiom: PHP frameworks autowire by PSR-11 | idiom: Go passes its dependencies to constructors | idiom: Rust passes its dependencies as values | idiom: the modules of JavaScript are passed to constructors |
 | Input of a request | `src/Http/Input.php` | `input.go` `bind.go` `bind_scalar.go` `request.go` `nullable/` | `orbel/src/extract.rs` `orbel/src/extract/` `orbel/src/input.rs` `orbel/src/input/` `orbel/src/handler.rs` | `src/http/` |
 | Answers and pages | `src/Http/` | `response.go` `returns.go` | `orbel/src/reply.rs` `orbel/src/page.rs` | `src/http/` |
-| Headers, ETag and gzip | `src/Http/ETag.php` `src/Foundation/HttpSemantics.php` | `headers.go` `conditional.go` `match.go` `gzip.go` | `orbel/src/conditional.rs` `orbel/src/gzip.rs` | `src/headers/` |
+| Headers, ETag and gzip | `src/Http/ETag.php` `src/Foundation/HttpSemantics.php` | `headers.go` `conditional.go` `match.go` `gzip.go` gap: `write_lock.go` to add | `orbel/src/conditional.rs` `orbel/src/gzip.rs` | `src/headers/` |
 | Errors, RFC 9457 | `src/Http/ProblemDetails.php` | `problem/` | `orbel/src/problem.rs` | `src/problem/` |
 | Routing | `src/Routing/` | `router.go` `tree.go` `method.go` | `orbel/src/router.rs` `orbel/src/router/` | `src/routing/` |
 | Versions of the API | `src/Routing/VersionPolicy.php` | `deprecation.go` | `orbel/src/version.rs` `orbel/src/deprecation.rs` | `src/http/` |
