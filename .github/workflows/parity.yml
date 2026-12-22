@@ -1,0 +1,34 @@
+name: Parity
+
+# Every core and every skeleton calls this workflow: a change that leaves the table of parity/ does not merge.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The repository that calls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: repository
+
+      - name: The parity tables
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: orbelhq/.github
+          persist-credentials: false
+          path: tables
+
+      - name: The repository follows its column of the table
+        env:
+          COLUMN: ${{ github.event.repository.name }}
+        run: |
+          case "$COLUMN" in *-framework) table=cores ;; *) table=skeletons ;; esac
+          python3 tables/parity/check.py "tables/parity/$table.md" "$COLUMN" repository
