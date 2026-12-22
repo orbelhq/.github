@@ -44,9 +44,9 @@ first, with a `gap:` where a version does not have it yet.
 | Sessions | `src/Session/` | `session.go` `session_rotate.go` | `orbel/src/session.rs` `orbel/src/session/` `orbel/src/token.rs` | `src/sessions/` |
 | Cache | `src/Cache/` | `cache/` | `orbel/src/cache.rs` `orbel/src/cache/` | `src/cache/` |
 | Tables of the models | `src/Data/` | `store/` | `orbel/src/storage.rs` `orbel/src/storage/` | `src/store/` |
-| Database and migrations | `src/Database/` gap: no deadline when the database does not answer at start; the foreign keys of SQLite stay off, and a migration that leaves rows without their parent row is not refused. idiom: one PDO connection per worker, so no pool to limit | `database/` | `orbel/src/database.rs` | `src/database/` `src/postgres/` `src/mysql/` |
+| Database and migrations | `src/Database/` gap: no deadline when the database does not answer at start; the foreign keys of SQLite stay off, and a migration that leaves rows without their parent row is not refused; two `orbel migrate` at once can apply a file twice. idiom: one PDO connection per worker, so no pool to limit | `database/` | `orbel/src/database.rs` | `src/database/` `src/postgres/` `src/mysql/` |
 | Files and uploads | `src/Filesystem/` | `upload.go` `internal/atomicfile/` | `orbel/src/file.rs` `orbel/src/upload.rs` `orbel/src/upload/` | `src/files/` |
-| Settings of the environment | `src/Config/` | `config/` `config.go` gap: `config_database.go` to add | `orbel/src/config.rs` `orbel/src/config/` | `src/config/` |
+| Settings of the environment | `src/Config/` | `config/` `config.go` `config_database.go` | `orbel/src/config.rs` `orbel/src/config/` | `src/config/` |
 | Trusted proxies | `src/Http/TrustedProxies.php` | `proxy.go` | `orbel/src/client.rs` | `src/config/` |
 | Hosts of the API, `421` | `src/Foundation/Hosts.php` | `hosts.go` | `orbel/src/middleware/hosts.rs` | `src/server/listener.ts` gap: only localhost, no APP_HOSTS |
 | Log | `src/Log/` | `accesslog.go` idiom: log/slog of the standard library | `orbel/src/outgoing.rs` idiom: tracing | `src/config/` |
