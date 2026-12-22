@@ -5,13 +5,17 @@
   </picture>
 </p>
 
-<p align="center"><strong>Ship APIs at the speed of thought.</strong></p>
+<p align="center"><strong>Production APIs, domain by domain.</strong></p>
 
 ## About
 
-Orbel is an open source framework for building APIs quickly. You describe your endpoints, Orbel takes
-care of validation, responses and errors. It stays small, strict and easy to work on, for developers
-and for AI coding agents alike.
+Orbel is an open source framework, with the tools around it, for JSON APIs that are built to run in
+production. You describe your endpoints, Orbel takes care of validation, responses, errors and the
+OpenAPI document. An application answers JSON only, with no HTML to render.
+
+The code of an application is organised by business domain. Each domain is a module of its own, with a
+façade and four layers, and the check of the project watches over their boundaries, whether a developer
+or an AI coding agent wrote the code.
 
 Orbel follows the same design in every language it supports: PHP and Go, with Rust and Node.js in alpha. The documentation is on [orbelhq.com](https://orbelhq.com/docs).
 
