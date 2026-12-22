@@ -44,7 +44,7 @@ first, with a `gap:` where a version does not have it yet.
 | Sessions | `src/Session/` | `session.go` `session_rotate.go` | `orbel/src/session.rs` `orbel/src/session/` `orbel/src/token.rs` | `src/sessions/` |
 | Cache | `src/Cache/` | `cache/` | `orbel/src/cache.rs` `orbel/src/cache/` | `src/cache/` |
 | Tables of the models | `src/Data/` | `store/` | `orbel/src/storage.rs` `orbel/src/storage/` | `src/store/` |
-| Database and migrations | `src/Database/` gap: no deadline when the database does not answer at start. idiom: one PDO connection per worker, so no pool to limit | `database/` | `orbel/src/database.rs` | `src/database/` `src/postgres/` `src/mysql/` |
+| Database and migrations | `src/Database/` gap: no deadline when the database does not answer at start; the foreign keys of SQLite stay off. idiom: one PDO connection per worker, so no pool to limit | `database/` | `orbel/src/database.rs` | `src/database/` `src/postgres/` `src/mysql/` |
 | Files and uploads | `src/Filesystem/` | `upload.go` `internal/atomicfile/` | `orbel/src/file.rs` `orbel/src/upload.rs` `orbel/src/upload/` | `src/files/` |
 | Settings of the environment | `src/Config/` | `config/` `config.go` gap: `config_database.go` to add | `orbel/src/config.rs` `orbel/src/config/` | `src/config/` |
 | Trusted proxies | `src/Http/TrustedProxies.php` | `proxy.go` | `orbel/src/client.rs` | `src/config/` |
