@@ -44,7 +44,7 @@ first, with a `gap:` where a version does not have it yet.
 | MCP | `src/Mcp/` | `mcp.go` `mcp_call.go` `internal/mcp/` | `orbel/src/mcp.rs` `orbel/src/mcp/` | `src/mcp/` |
 | CORS | `src/Cors/` | `cors.go` | `orbel/src/middleware.rs` | `src/middleware/` |
 | Limit of requests | `src/Throttle/` | `throttle.go` | `orbel/src/middleware/` | `src/middleware/` |
-| Sessions | `src/Session/` | `session.go` `session_rotate.go` | `orbel/src/session.rs` `orbel/src/session/` `orbel/src/token.rs` | `src/sessions/` |
+| Sessions | `src/Session/` | `session.go` `session_rotate.go` gap: 2.0 adds `session_account.go` and `session_store.go`, for the sessions of an account and the store of several instances | `orbel/src/session.rs` `orbel/src/session/` `orbel/src/token.rs` | `src/sessions/` |
 | Cache | `src/Cache/` | `cache/` | `orbel/src/cache.rs` `orbel/src/cache/` | `src/cache/` |
 | Tables of the models | `src/Data/` | `store/` | `orbel/src/storage.rs` `orbel/src/storage/` | `src/store/` |
 | Database and migrations | `src/Database/` idiom: one PDO connection per worker, so no pool to limit | `database/` | `orbel/src/database.rs` gap: the refonte adds `orbel/src/date_time.rs`, as sqlx reads a date of each database its own way | `src/database/` `src/postgres/` `src/mysql/` |
