@@ -157,6 +157,7 @@ The same names everywhere. A version that lacks one says so in "State" below.
 | `DATABASE_URL` | `sqlite:storage/database.sqlite` | `sqlite:path`, `postgres://...`, `mysql://...` |
 | `CACHE_PATH`, `UPLOAD_PATH` | folders of `storage/` | Where files are written |
 | `SESSION_LIFETIME`, `SESSION_COOKIE` | `7200`, `false` | Sessions |
+| `DATABASE_MAX_CONNECTIONS` | `25` | Open connections of a process; PHP has one by worker, Node.js and Rust to add |
 | `TRUSTED_PROXIES` | none | Proxies whose `X-Forwarded-For` is read |
 
 A limit of requests is code, in `routes/api`: `throttle(60 requests, 1 minute)`.
@@ -236,8 +237,8 @@ What a version still misses is written here, never hidden. An entry leaves with 
 
 ### Every version
 
-The cores of Node.js and of PHP (3.0, on `main`) have these fixes, except the transaction in Node.js; each skeleton follows
-with the next release of its core.
+The cores of Node.js, of PHP (3.0, on `main`) and of Go (2.0, on `main`) have these fixes, except the transaction in
+Node.js, and so do the skeletons of Node.js and PHP. That of Go follows its core, then Rust.
 
 | Drift | Fix |
 | --- | --- |
@@ -249,19 +250,6 @@ with the next release of its core.
 | No `deactivate` in the example, except in Rust | The business rule, refused twice with `409` |
 | Rows in JSON files, chosen by `STORAGE_DRIVER` | One SQL engine, SQLite by default |
 | Limits of 3 / 8 / 1 and 2 / 4 parameters | The limits of this page |
-
-### Go
-
-| Drift | Fix |
-| --- | --- |
-| Rules inside a nested struct ignored in silence | Checked, with the path of the field |
-| The configuration of the tests keeps the database of the environment | Built from nothing |
-| OpenAPI says `201` for each `POST` and `204` for each `DELETE` | `Created` and `None`, read from the handler |
-| `Handler.Get`, `Returns(example)` | `Show`; the example on the fields |
-| Input bound by hand; no date and no nested struct | `encoding/json` |
-| `orbel check` refuses `OrderItem` and generated files | Whole names only; generated files allowed |
-| Generators for the former layouts | They leave |
-| No refusal without HTTP, no `GET /ready` | To add |
 
 ### Rust
 

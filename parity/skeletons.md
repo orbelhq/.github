@@ -34,7 +34,7 @@ first, with a `gap:` where a version does not have it yet.
 | Command orbel | `orbel` | `cmd/orbel/` | `src/bin/orbel.rs` | `src/orbel.ts` |
 | Middlewares | `routes/api.php` gap: `bootstrap/app.php` of 2.x to remove | `routes/api.go` | `src/routes/api.rs` | `routes/api.ts` |
 | Routes: one file, a line per domain in each version | `routes/api.php` | `routes/api.go` | `src/routes/api.rs` gap: `src/context.rs` to remove; Cargo compiles src/ only | `routes/api.ts` |
-| Domain: a flat folder, a file per role | `src/Users/` gap: the four layers and the façade of 2.x to flatten | `internal/users/` gap: four layers and a façade to flatten | `src/users.rs` `src/users/` gap: four layers and a façade to flatten | `src/users/` gap: four layers and a façade to flatten |
+| Domain: a flat folder, a file per role | `src/Users/` gap: the four layers and the façade of 2.x to flatten | `internal/users/` gap: the four layers and the façade of 1.x to flatten | `src/users.rs` `src/users/` gap: four layers and a façade to flatten | `src/users/` |
 | Seeds, a file per domain | `database/seeds/` | `database/seeds/` | `src/database/seeds/` idiom: Cargo compiles src/ only | `database/seeds/` |
 | Migrations | `database/migrations/` | `database/migrations/` | `database/migrations/` | `database/migrations/` |
 | Files written by the API | `storage/` | `storage/` | `storage/` | `storage/` |
