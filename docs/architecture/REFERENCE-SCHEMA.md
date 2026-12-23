@@ -337,6 +337,8 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | A unique field: an attribute in PHP, a tag in Go, an option of the table in Node.js, the constraint alone in Rust | Where each language describes a model |
 | An applied migration that changed stops `migrate` in Rust | sqlx compares its checksum |
 | The size of a form in PHP is also that of `upload_max_filesize` and `post_max_size` | PHP reads the form before the code runs |
+| No timeouts of the server in PHP, and no line for a client that left | The server that runs PHP has the timeouts, and PHP ends a script whose client left without an error |
+| Without the table of the idempotency keys, a worker of PHP does not start, and `GET /ready` answers `500` under PHP-FPM | PHP-FPM starts the API again for each request |
 | No mutation test in Node.js | StrykerJS has no official runner for `bun test`, and running every test for each mutant takes days |
 | `bun test` runs the tests of Node.js, and `servers/` those of its server and its databases on Node.js itself | Bun is the toolchain, Node.js runs the code |
 
@@ -374,13 +376,5 @@ PHP 3.0, Go 2.0 and Node.js 0.1. Rust follows with its next release.
 | --- | --- | --- |
 | `routes/api` lists the domains and sets the middlewares | Rust | `bootstrap/app` and `bootstrap/routes` |
 | The skeleton holds the domain `users` | Rust | An empty source, and `examples/flat` and `examples/layered` checked by the CI |
-| No layers, no pure domain | Rust | The four layers and the list of the pure ones in the check |
-| No `problems`, no version of an aggregate, no `428` | Rust | As in PHP 3.0 |
-| No `idempotent`, no `orbel cache prune` | Rust | As in PHP 3.0, where `idempotent` is experimental |
-| A write that does not check `If-Match` ignores it | Rust | `412` before it runs, as in PHP 3.0 |
-| No `instance` in a problem, no `Idempotent-Replayed`, a `Retry-After` of `1` whatever is left of the lease | PHP | As in Go 2.0 |
-| A handler that takes the condition and never compares it answers a success, and a missing table of the idempotency keys shows at the first request | PHP | `500`, and an error at start with `orbel make migration idempotency`, as in Go 2.0 |
-| `?name=` is an empty text, which the rules refuse | PHP | Nothing, as in Go 2.0 |
-| A client that left is not told apart from an error | PHP | A line at the debug level, as in Go 2.0 |
-| Source out of the folders of this page, such as `config/`, and a middleware of `bootstrap/middleware` that uses the storage: the check of Go 2.0 refuses both, as Node.js 0.1.0-alpha.6 does | PHP, Rust | To compare with Go 2.0 |
-| The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | Rust, Node.js | As in Go 2.0: Node.js 0.1.0-alpha.6 and Rust 0.1.0-alpha.7 have them. In Rust, `READ_HEADER_TIMEOUT` also counts for the next request of a connection: hyper has one timer for both, so there is no `IDLE_TIMEOUT` |
+| Source out of the folders of this page, such as `config/`, a middleware of `bootstrap/middleware` that uses the storage, a use case that reaches the system: accepted | Rust | Refused by 0.1.0-alpha.7. Cargo itself reads `src/` only |
+| The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | PHP, Rust, Node.js | As in Go 2.0: PHP 3.1, Node.js 0.1.0-alpha.6 and Rust 0.1.0-alpha.7 have them. In Rust, `READ_HEADER_TIMEOUT` also counts for the next request of a connection: hyper has one timer for both, so there is no `IDLE_TIMEOUT` |
