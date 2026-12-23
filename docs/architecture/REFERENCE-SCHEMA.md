@@ -340,7 +340,7 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | No timeouts of the server in PHP, and no line for a client that left | The server that runs PHP has the timeouts, and PHP ends a script whose client left without an error |
 | Without the table of the idempotency keys, a worker of PHP does not start, and `GET /ready` answers `500` under PHP-FPM | PHP-FPM starts the API again for each request |
 | No mutation test in Node.js | StrykerJS has no official runner for `bun test`, and running every test for each mutant takes days |
-| `bun test` runs the tests of Node.js, and `servers/` those of its server and its databases on Node.js itself | Bun is the toolchain, Node.js runs the code |
+| `bun test` runs the tests of the Node.js core, and `servers/` and `bun run node` run its server, its databases and `tests/http` on Node.js itself. A project uses Node.js alone | Bun is the toolchain of the core, Node.js runs the code |
 
 ## A minute to start
 
@@ -376,4 +376,4 @@ PHP 3.0, Go 2.0, Node.js 0.1 and Rust 0.1.
 | --- | --- | --- |
 | `orbel new --lang=rust` is not in the released CLI: clone `orbelhq/rust` and delete `examples/` | CLI | Its next release |
 | Source out of the folders of this page, such as `config/`, a middleware of `bootstrap/middleware` that uses the storage, a use case that reaches the system: accepted | Rust | Refused by 0.1.0-alpha.7. Cargo itself reads `src/` only |
-| The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | PHP, Rust, Node.js | As in Go 2.0: PHP 3.1, Node.js 0.1.0-alpha.6 and Rust 0.1.0-alpha.7 have them. In Rust, `READ_HEADER_TIMEOUT` also counts for the next request of a connection: hyper has one timer for both, so there is no `IDLE_TIMEOUT` |
+| The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | PHP, Rust | As in Go 2.0 and Node.js 0.1: PHP 3.1 and Rust 0.1.0-alpha.7 have them. In Rust, `READ_HEADER_TIMEOUT` also counts for the next request of a connection: hyper has one timer for both, so there is no `IDLE_TIMEOUT` |
