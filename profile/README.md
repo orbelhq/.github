@@ -17,7 +17,7 @@ The code of an application is organised by business domain. Each domain is a mod
 façade and four layers, and the check of the project watches over their boundaries, whether a developer
 or an AI coding agent wrote the code.
 
-Orbel follows the same design in every language it supports: PHP and Go, with Rust and Node.js in alpha. The documentation is on [orbelhq.com](https://orbelhq.com/docs).
+Orbel follows the same design in every language it supports: PHP, Go, Rust and Node.js. The documentation is on [orbelhq.com](https://orbelhq.com/docs).
 
 ## Getting Started
 
@@ -29,6 +29,8 @@ brew install orbelhq/tap/orbel
 
 orbel new my-api              # in PHP, with PHP 8.4+ and Composer
 orbel new my-api --lang=go    # or in Go, with Go 1.26+ and Git
+orbel new my-api --lang=rust  # or in Rust, with rustup and Git
+orbel new my-api --lang=node  # or in TypeScript, with Node.js 26+ and Git
 ```
 
 In the folder of the project, `orbel up` starts the API with Docker on http://localhost:8000.
@@ -39,8 +41,8 @@ In the folder of the project, `orbel up` starts the API with Docker on http://lo
 | --- | --- | --- | --- |
 | PHP | [php-framework](https://github.com/orbelhq/php-framework) | [php](https://github.com/orbelhq/php) | [2.x](https://orbelhq.com/php/2.x/installation) |
 | Go | [go-framework](https://github.com/orbelhq/go-framework) | [go](https://github.com/orbelhq/go) | [1.x](https://orbelhq.com/go/1.x/installation) |
-| Rust | [rust-framework](https://github.com/orbelhq/rust-framework) | [rust](https://github.com/orbelhq/rust) | Alpha, on [crates.io](https://crates.io/crates/orbel) |
-| TypeScript (Node.js) | [node-framework](https://github.com/orbelhq/node-framework) | [node](https://github.com/orbelhq/node) | Alpha, on [npm](https://www.npmjs.com/package/@orbel/framework) |
+| Rust | [rust-framework](https://github.com/orbelhq/rust-framework) | [rust](https://github.com/orbelhq/rust) | [1.x](https://github.com/orbelhq/rust#readme), on [crates.io](https://crates.io/crates/orbel) |
+| TypeScript (Node.js) | [node-framework](https://github.com/orbelhq/node-framework) | [node](https://github.com/orbelhq/node) | [1.x](https://github.com/orbelhq/node#readme), on [npm](https://www.npmjs.com/package/@orbel/framework) |
 
 | Tool | Role |
 | --- | --- |
