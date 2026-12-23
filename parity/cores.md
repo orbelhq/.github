@@ -35,7 +35,7 @@ first, with a `gap:` where a version does not have it yet.
 | Answers and pages | `src/Http/` | `response.go` gap: 2.0 adds `output.go`, 1.x has `returns.go` | `orbel/src/reply.rs` `orbel/src/page.rs` | `src/http/` |
 | Headers, ETag and gzip | `src/Http/ETag.php` `src/Foundation/HttpSemantics.php` | `headers.go` `conditional.go` `gzip.go` gap: 1.x has `write_lock.go` and `match.go` to remove | `orbel/src/conditional.rs` `orbel/src/gzip.rs` | `src/headers/` |
 | Errors, RFC 9457 | `src/Http/ProblemDetails.php` | `problem/` gap: 2.0 adds `failure.go` | `orbel/src/problem.rs` | `src/problem/` |
-| Refusals of a business rule | `src/Domain/` | gap: 2.0 adds `domain/`, a refusal of 1.x names `problem/` | gap: the refonte adds `orbel/src/domain.rs`; today each project writes an enum of its own | `src/domain/` |
+| Refusals of a business rule | `src/Domain/` | gap: 2.0 has `domain/`, 1.x has `failure/` | gap: the refonte adds `orbel/src/domain.rs`; today each project writes an enum of its own | `src/domain/` |
 | Routing | `src/Routing/` | `tree.go` gap: 2.0 adds `route.go` and `path.go`, 1.x has `router.go` and `method.go` | `orbel/src/router.rs` `orbel/src/router/` | `src/routing/` |
 | Versions of the API | `src/Routing/` gap: 3.0 announces the end of one in `src/Routing/Deprecation.php`, 2.x in `src/Routing/VersionPolicy.php` | gap: 2.0 has `version.go`, 1.x `deprecation.go` | `orbel/src/version.rs` `orbel/src/deprecation.rs` | `src/http/` |
 | Validation | `src/Validation/` | `internal/validation/` | `orbel/src/input.rs` | `src/validation/` |
