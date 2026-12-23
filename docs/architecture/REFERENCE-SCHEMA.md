@@ -173,7 +173,7 @@ visibility follow the language. The unit tests and `ARCHITECTURE.md` name the sa
 | `Routing` | Routes as values, their tree, the OpenAPI document | |
 | `Validation` | The rules of an input | `Http` |
 | `Codec` | JSON and dates, in PHP; the standard library or `serde` is the codec of the others | every other module |
-| `Data` | Models, tables, `Page`, `PageRequest` | `Http` |
+| `Data`, called `store` in Go and Node.js | Models, tables, `Page`, `PageRequest` | `Http` |
 | `Database` | The connection, transactions, migrations | `Http` |
 | `Domain` | The refusals of a business rule, without a status | every other module |
 | `Idempotency` | The answer of a request that is sent twice, kept in the transaction of the write | |
@@ -182,6 +182,9 @@ visibility follow the language. The unit tests and `ARCHITECTURE.md` name the sa
 | `Console` | The command `orbel`, its check and its generators, whose files are `Templates` | |
 | `PHPStan`, or the linter of the language | The rules that no linter has | |
 | `Testing` | The client of the tests | |
+
+In Go and Rust, a module may be a file of the package or of the crate rather than a folder: `ARCHITECTURE.md` names the files
+of each one, and Go declares which package uses which in `graph_test.go`.
 
 A module is never called `utils`, `helpers` or `common`: its name says what it holds.
 
@@ -227,6 +230,7 @@ A project is a modular monolith. The boundaries go between the roles and between
 | `response` | the model | `service`, the storage |
 | Another domain, seeds | the service, the params it takes and the model | `routes`, `controller`, `response` |
 | `bootstrap/routes` | `routes` or the module of each domain, the seeds | everything else |
+| `bootstrap/middleware` | HTTP and the core | the storage, a domain beside its routes or its module |
 
 In a domain in layers:
 
@@ -325,6 +329,10 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | The answer of an error of a pure domain: `app.problems` in PHP, Go and Node.js, `impl From<OrderError> for Problem` in Rust | The compiler checks the conversion; a rule run in `Table::change` answers a plain `409` with its sentence |
 | A task that a handler of Rust spawns is not in its transaction | A transaction follows its Tokio task |
 | Go tests beside the code in the core | `go test` compiles them with their package |
+| The root package `orbel` of Go holds `Foundation`, `Http`, `Routing`, `Session`, `Throttle`, `Cors`, `Idempotency`, `Log`, `Filesystem`, and the parts of `Config` and `Mcp` that know the app, a file or a few each | A package of Go is a boundary of imports. These modules share the request and the route: to split them takes a cycle or exported internals, as `net/http` keeps its server, its mux and its cookies together |
+| `store` for `Data` in Go and Node.js | The check refuses `data` as a name: it says nothing of what the package does |
+| `orbeltest` for `Testing` in Go | `testing` is a package of the standard library, whose own are named so: `httptest` |
+| `problem` out of `Http` in Go | A handler imports it, and a service may not |
 | `table.update(id, params)` in PHP, Go and Node.js, `table.change(id, rule)` alone in Rust | Rust copies no field by its name at run time |
 | A unique field: an attribute in PHP, a tag in Go, an option of the table in Node.js, the constraint alone in Rust | Where each language describes a model |
 | An applied migration that changed stops `migrate` in Rust | sqlx compares its checksum |
@@ -374,4 +382,5 @@ PHP 3.0, Go 2.0 and Node.js 0.1. Rust follows with its next release.
 | A handler that takes the condition and never compares it answers a success, and a missing table of the idempotency keys shows at the first request | PHP | `500`, and an error at start with `orbel make migration idempotency`, as in Go 2.0 |
 | `?name=` is an empty text, which the rules refuse | PHP | Nothing, as in Go 2.0 |
 | A client that left is not told apart from an error | PHP | A line at the debug level, as in Go 2.0 |
+| Source out of the folders of this page, such as `config/`, and a middleware of `bootstrap/middleware` that uses the storage: the check of Go 2.0 refuses both | PHP, Rust, Node.js | To compare with Go 2.0 |
 | The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | Rust, Node.js | To compare with Go 2.0 |
