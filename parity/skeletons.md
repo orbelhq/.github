@@ -17,7 +17,7 @@ first, with a `gap:` where a version does not have it yet.
 | Hook before a commit | `.githooks/pre-commit` | `.githooks/pre-commit` | `.githooks/pre-commit` | `.githooks/pre-commit` |
 | Hook before a push | `.githooks/pre-push` | `.githooks/pre-push` | `.githooks/pre-push` | `.githooks/pre-push` |
 | Command that verifies everything | `composer.json` | `Makefile` | `xtask/` `.cargo/config.toml` | `package.json` `scripts/guard.sh` |
-| Settings of the checks | `phpstan.neon.dist` `.php-cs-fixer.dist.php` gap: `phpunit.xml.dist` stays in 2.x, whose check reads it; 3.0 has none | `.golangci.yml` | `clippy.toml` `rustfmt.toml` `rust-toolchain.toml` | `eslint.config.ts` `tsconfig.json` `.prettierrc.json` `tests/` |
+| Settings of the checks | `phpstan.neon.dist` `.php-cs-fixer.dist.php` | `.golangci.yml` | `clippy.toml` `rustfmt.toml` `rust-toolchain.toml` | `eslint.config.ts` `tsconfig.json` `.prettierrc.json` `tests/` |
 | CI | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` |
 | CI: parity | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` |
 | Release | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` |
@@ -28,14 +28,14 @@ first, with a `gap:` where a version does not have it yet.
 | Contribution guide | `CONTRIBUTING.md` | `CONTRIBUTING.md` | `CONTRIBUTING.md` | `CONTRIBUTING.md` |
 | Files of Git and the editors | `.gitignore` `.gitattributes` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` |
 | Dependencies | `composer.json` idiom: a Composer project template commits no lock | `go.mod` `go.sum` | `Cargo.toml` `Cargo.lock` | `package.json` `package-lock.json` |
-| Settings | `.env.example` gap: `config/app.php` stays in 2.x; 3.0 has none | `.env.example` | `.env.example` | `.env.example` `.env.test` |
-| Containers | `compose.yaml` `.dockerignore` `.devcontainer/` gap: 3.0 adds its `Dockerfile`, 2.x builds that of orbel/capsule | `compose.yaml` `Dockerfile` `.dockerignore` | `compose.yaml` `Dockerfile` `.dockerignore` | `compose.yaml` `Dockerfile` `.dockerignore` |
+| Settings | `.env.example` | `.env.example` | `.env.example` | `.env.example` `.env.test` |
+| Containers | `compose.yaml` `Dockerfile` `.dockerignore` `.devcontainer/` | `compose.yaml` `Dockerfile` `.dockerignore` | `compose.yaml` `Dockerfile` `.dockerignore` | `compose.yaml` `Dockerfile` `.dockerignore` |
 | Start of the API | `public/index.php` idiom: the web server runs this file | `cmd/api/` idiom: Go builds a command from cmd/ | `src/main.rs` `src/lib.rs` `build.rs` idiom: Cargo builds a binary from src/ | `src/main.ts` |
 | Command orbel | `orbel` | `cmd/orbel/` | `src/bin/orbel.rs` | `src/orbel.ts` |
-| What every domain shares, as typed code | gap: 3.0 has `bootstrap/app.php`, `routes/api.php` to remove | gap: 2.0 has `bootstrap/app.go`, 1.x `routes/api.go` | `src/bootstrap/app.rs` | `bootstrap/app.ts` |
-| List of the domains, a line each | gap: 3.0 has `bootstrap/routes.php`, `routes/api.php` to remove | gap: 2.0 has `bootstrap/routes.go`, 1.x `routes/api.go` | `src/bootstrap/routes.rs` `src/bootstrap.rs` | `bootstrap/routes.ts` |
-| Source of the domains, empty in a new project | gap: 3.0 has `src/.gitkeep` alone, `src/Users/` moves to `examples/flat/` | gap: 2.0 has `internal/.gitkeep` alone, 1.x `internal/users/` | idiom: Cargo reads `src/lib.rs`, and each domain is a module beside it | idiom: `src/main.ts` and `src/orbel.ts` keep the folder in Git |
-| Examples, out of a new project: a flat domain and one in layers | gap: 3.0 adds `examples/` | gap: 2.0 has `examples/`, checked by `scripts/examples.sh` | `examples/` `scripts/examples.sh` | `examples/` `scripts/examples.sh` |
+| What every domain shares, as typed code | `bootstrap/app.php` | `bootstrap/app.go` | `src/bootstrap/app.rs` | `bootstrap/app.ts` |
+| List of the domains, a line each | `bootstrap/routes.php` | `bootstrap/routes.go` | `src/bootstrap/routes.rs` `src/bootstrap.rs` | `bootstrap/routes.ts` |
+| Source of the domains, empty in a new project | `src/.gitkeep` | `internal/.gitkeep` | idiom: Cargo reads `src/lib.rs`, and each domain is a module beside it | idiom: `src/main.ts` and `src/orbel.ts` keep the folder in Git |
+| Examples, out of a new project: a flat domain and one in layers | `examples/` | `examples/` `scripts/examples.sh` | `examples/` `scripts/examples.sh` | `examples/` `scripts/examples.sh` |
 | Seeds, a file per domain | `database/seeds/` | `database/seeds/` | `src/database/seeds/` idiom: Cargo compiles src/ only | `database/seeds/` |
 | Migrations | `database/migrations/` | `database/migrations/` | `database/migrations/` | `database/migrations/` |
 | Files written by the API | `storage/` | `storage/` | `storage/` | `storage/` |

@@ -1,6 +1,8 @@
 name: Parity
 
-# Every core and every skeleton calls this workflow: a change that leaves the table of parity/ does not merge.
+# Every core and every skeleton calls this workflow: a change that leaves the table of parity/ does not merge. The tables
+# describe the current version and the next one: an older line, `2.x` beside a default branch `3.x`, only gets fixes, and
+# keeps the files that it was released with.
 on:
   workflow_call:
 
@@ -10,6 +12,7 @@ permissions:
 jobs:
   check:
     name: Check
+    if: (github.base_ref || github.ref_name) == github.event.repository.default_branch || !endsWith(github.base_ref || github.ref_name, '.x')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
