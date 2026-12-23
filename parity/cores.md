@@ -17,7 +17,7 @@ first, with a `gap:` where a version does not have it yet.
 | CI | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` |
 | CI: parity | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` |
 | CI: mutation of the code | `.github/workflows/mutation.yml` | `.github/workflows/mutation.yml` | `.github/workflows/mutation.yml` `.cargo/mutants.toml` | gap: no mutation test |
-| CI: duplicated code | `.github/jscpd/` | `.golangci.yml` | gap: `.github/jscpd/` moves to `tools/jscpd/`, where Dependabot can update it | gap: no check of duplicated code |
+| CI: duplicated code | `.github/jscpd/` | `.golangci.yml` | `tools/jscpd/` | gap: no check of duplicated code |
 | Release | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` |
 | Protection of the branches and tags | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` |
 | Updates and pull requests | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` |
