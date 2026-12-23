@@ -296,7 +296,8 @@ deployment chooses when its tables change.
 
 ## Limits
 
-Errors of the check, in the core and in the project, tests included. No exemption.
+Errors of the check, in the core and in the project, tests included. No exemption: the limits hold for what decides, and
+leave out what only declares.
 
 | Measure | Limit |
 | --- | --- |
@@ -311,6 +312,20 @@ Errors of the check, in the core and in the project, tests included. No exemptio
 The receiver of Go, a leading `context.Context` and the `self` of Rust are not counted. *Clean Code* aims at two parameters
 or fewer, avoids three and refuses more: past three, a type groups what goes together. Complexity, statements and lines of a
 file are measures of the linters, not of the book.
+
+Two things are left out of a count, and the other limits still hold for them:
+
+- The parameters of a constructor that only carries data: its body puts each one in a field, and computes nothing. In
+  Go, a function that returns `T{...}`; one that returns `&T{...}`, or that takes a pointer, a function, an interface or a
+  channel, receives dependencies, and its parameters count. In PHP, the empty constructor of a `readonly` class whose
+  parameters are all promoted `public`; a `private` one is a dependency, and all of them count. Node.js counts them all.
+- The lines of the list of routes that a function returns, unless a function is written inside the list. In Go, the
+  `orbel.Routes{...}` at the end of a function, whose other lines count. In PHP, a function that only returns a list of
+  `Route` and `Group`. In Node.js, the `return [...]` of a function whose written return type is `RouteList`, whose other
+  lines count.
+
+No parameter hides another one: PHP refuses a variadic parameter that is read by position. The function given to
+`set_error_handler()` takes the four parameters that PHP gives it.
 
 ## Allowed differences
 
