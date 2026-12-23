@@ -42,6 +42,23 @@ response ◄── {"data": ...} or problem+json ◄─────────�
 | Database that cannot answer | `503`. With `Retry-After` when nothing changed: down, too many connections, a lock or a deadlock. Without it when the connection broke before the answer |
 | Business refusal | `409`, thrown or returned by the model without naming HTTP |
 | `If-Match` that no longer matches | `412`, compared by the core while the row is locked |
+| `If-Match` sent to a route that declares the check, whose handler compares nothing | `500`, logged: never a success |
+| Empty text in a body | A value, that every rule of the field checks: `422`. Only `null` and a field left out are nothing. In a query string, `?name=` is nothing |
+| Client that left before its answer | Logged at the debug level, never an error of the server |
+| Instance of a problem | `urn:orbel:request:<id>`, the id of `X-Request-Id` |
+
+### What the core leaves out, on purpose
+
+Each one is a choice, the same in every version. A project that needs one writes it in a middleware or a handler.
+
+| Of HTTP | Choice | Reason |
+| --- | --- | --- |
+| `406 Not Acceptable` | Never answered: `Accept` is not read | There is one representation, JSON. RFC 9110 §12.4.1 lets a server send it whatever `Accept` says |
+| `Last-Modified`, `If-Modified-Since` | Not sent, not read | `ETag` says more: a date is precise to the second, and two changes in one second would look the same |
+| `Accept-Language` | Not read: the messages are in English | A client shows its own text, from the `type` of a problem and the names of the wrong fields |
+| `Link` of a page (`first`, `prev`, `next`, `last`) | Not sent | `meta` already gives `page` and `last_page`, and a client keeps its filters in the address that it builds. `Link` only announces the end of a version |
+| `PATCH` | `application/json` alone: the fields sent change, and `null` clears one that takes it. `application/merge-patch+json` and `application/json-patch+json` answer `415` with `Accept-Patch: application/json` | The body is checked by the rules of the route, field by field, which is less than what the two formats promise |
+| Strong `ETag` of an aggregate | Its version alone | It is what a write compares. A release that writes other JSON for the same version keeps the tag: a client that revalidates gets `304` until the next change |
 
 ## Routing
 
@@ -190,9 +207,9 @@ In Go, the package gives the noun: `users.Service`, not `users.UserService`.
 | Input | rules on the fields of a type | `params` | The type is the contract; the OpenAPI document and the MCP tools are read from it |
 | Storage | the table of a model, in SQL: SQLite, PostgreSQL or MySQL | `service` | One engine, one code. A service opens its tables itself. A query of its own or the client of another API gets its own file |
 | Refusals | refused, not found, taken: errors without a status | `user`, `service` | The core answers `409`, `404` and `422` |
-| Errors of a pure domain | `app.problems`: an error of the project, its status, `type` and `title` | `bootstrap/app`, or the module of the domain | The domain imports nothing of Orbel |
-| Version of an aggregate | `Precondition.version`, `Response.etag` | `controller` | Strong comparison: `412`, or `428` when the route requires `If-Match` |
-| Request sent twice | `route.idempotent()`, experimental | `routes` | The key belongs to a client, a method and a path. `400` without it, `409` while the first one runs, `422` with another body |
+| Errors of a pure domain | `app.problems`: an error of the project, its status, `type` and `title` | `bootstrap/app`, or the module of the domain | The domain imports nothing of Orbel. In Go, a type (`ProblemOf`) or one error (`ProblemIs`) |
+| Version of an aggregate | `Precondition.version`, `Response.etag`; the version itself for a use case that compares it, `IfMatchVersion` in Go | `controller` | Strong comparison: `412`, or `428` when the route requires `If-Match` |
+| Request sent twice | `route.idempotent()`, experimental | `routes` | The key belongs to a client, a method and a path. `400` without it, `409` while the first one runs, with what is left of its lease in `Retry-After`, `422` with another body. A second answer says `Idempotent-Replayed: true`. The start fails without its table |
 | Events and outbox | none | none | A domain calls the service of another one. An outbox enters this page with the first need |
 | Security | sessions, throttle, CORS, hosts, proxies, limits, headers | `bootstrap/app`, `requireSession` on a group or a route | Safe by default; a project opens what it needs |
 | Configuration | the settings read once at start | `.env` | A wrong value stops the start |
@@ -241,6 +258,9 @@ The same names everywhere. A version that lacks one says so in "State" below.
 | `CACHE_PATH`, `UPLOAD_PATH` | folders of `storage/` | Where files are written |
 | `SESSION_LIFETIME`, `SESSION_COOKIE` | `7200`, `false` | Sessions |
 | `DATABASE_MAX_CONNECTIONS` | `25` | Open connections of a process; PHP opens one by worker, and does not read it |
+| `IDEMPOTENCY_LIFETIME` | `86400` | Seconds that the answer of an idempotent route is kept |
+| `READ_HEADER_TIMEOUT`, `READ_TIMEOUT`, `WRITE_TIMEOUT`, `IDLE_TIMEOUT` | `10`, `60`, `60`, `120` | Seconds that the server waits for a client; in PHP, FrankenPHP has its own |
+| `SHUTDOWN_TIMEOUT` | `10` | Seconds that the requests in flight get when the API stops; in PHP, FrankenPHP decides |
 | `TRUSTED_PROXIES` | none | Proxies whose `X-Forwarded-For` is read |
 
 A limit of requests is code, in `bootstrap/app`: `throttle(60 requests, 1 minute)`.
@@ -338,13 +358,18 @@ their upgrade guide lists each break. A skeleton is a starting point: a project 
 What a version still misses is written here, never hidden. An entry leaves with the pull request that fixes it.
 
 The tree of this page, `bootstrap`, an empty source, `examples/`, the two forms of a domain and the modules of a core, reaches
-PHP first, with 3.0. The other versions follow it in their next major version.
+PHP with 3.0 and Go with 2.0. The other versions follow it in their next major version.
 
 | Drift | Where | Fix |
 | --- | --- | --- |
-| `routes/api` lists the domains and sets the middlewares | Go, Rust, Node.js | `bootstrap/app` and `bootstrap/routes` |
-| The skeleton holds the domain `users` | Go, Rust, Node.js | An empty source, and `examples/flat` and `examples/layered` checked by the CI |
+| `routes/api` lists the domains and sets the middlewares | Rust, Node.js | `bootstrap/app` and `bootstrap/routes` |
+| The skeleton holds the domain `users` | Rust, Node.js | An empty source, and `examples/flat` and `examples/layered` checked by the CI |
 | No layers, no pure domain | Rust | The four layers and the list of the pure ones in the check |
 | No `problems`, no version of an aggregate, no `428` | Rust | As in PHP 3.0 |
-| No `idempotent`, no `orbel cache prune` | Go, Rust, Node.js | As in PHP 3.0, where `idempotent` is experimental |
+| No `idempotent`, no `orbel cache prune` | Rust, Node.js | As in PHP 3.0, where `idempotent` is experimental |
 | A write that does not check `If-Match` ignores it | Rust | `412` before it runs, as in PHP 3.0 |
+| No `instance` in a problem, no `Idempotent-Replayed`, a `Retry-After` of `1` whatever is left of the lease | PHP | As in Go 2.0 |
+| A handler that takes the condition and never compares it answers a success, and a missing table of the idempotency keys shows at the first request | PHP | `500`, and an error at start with `orbel make migration idempotency`, as in Go 2.0 |
+| `?name=` is an empty text, which the rules refuse | PHP | Nothing, as in Go 2.0 |
+| A client that left is not told apart from an error | PHP | A line at the debug level, as in Go 2.0 |
+| The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | Rust, Node.js | To compare with Go 2.0 |
