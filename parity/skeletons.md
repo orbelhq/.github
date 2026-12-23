@@ -37,6 +37,6 @@ first, with a `gap:` where a version does not have it yet.
 | Source of the domains, empty in a new project | `src/.gitkeep` | `internal/.gitkeep` | idiom: Cargo reads `src/lib.rs`, and each domain is a module beside it | idiom: `src/main.ts` and `src/orbel.ts` keep the folder in Git |
 | Examples, out of a new project: a flat domain and one in layers | `examples/` | `examples/` `scripts/examples.sh` | `examples/` `scripts/examples.sh` idiom: the pure `domain/` of `examples/layered/` derives its error with `thiserror`, from 0.1.0-alpha.7 | `examples/` `scripts/examples.sh` |
 | Seeds, a file per domain | `database/seeds/` | `database/seeds/` | `src/database/seeds/` idiom: Cargo compiles src/ only | `database/seeds/` |
-| Migrations | `database/migrations/` | `database/migrations/` | `database/migrations/` | `database/migrations/` |
+| Migrations | `database/migrations/` | `database/migrations/` | gap: `database/migrations/` moves to `src/database/migrations/`, beside the seeds | `database/migrations/` |
 | Files written by the API | `storage/` | `storage/` | `storage/` | `storage/` |
 | Tests, in one folder with a file per domain | `tests/` | `tests/` | `tests/feature/` `tests/` | `tests/feature/` `tests/` |
