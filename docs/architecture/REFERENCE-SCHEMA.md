@@ -335,7 +335,8 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | The root package `orbel` of Go holds `Foundation`, `Http`, `Routing`, `Session`, `Throttle`, `Cors`, `Idempotency`, `Log`, `Filesystem`, and the parts of `Config` and `Mcp` that know the app, a file or a few each | A package of Go is a boundary of imports. These modules share the request and the route: to split them takes a cycle or exported internals, as `net/http` keeps its server, its mux and its cookies together |
 | `store` for `Data` in Go | The check refuses `data` as a name: it says nothing of what the package does |
 | `orbeltest` for `Testing` in Go | `testing` is a package of the standard library, whose own are named so: `httptest` |
-| `problem` out of `Http` in Go | A handler imports it, and a service may not |
+| `problem` out of `Http` in Go and Node.js, and `headers` too in Node.js | In Go, a handler imports it, and a service may not. In Node.js, `session`, `idempotency`, `mcp` and `throttle` use one or both, and `http` uses most of these modules: inside `http` they would make a cycle |
+| The application in `http` in Node.js, and `docs`, the page of the routes, as a module | `foundation` is what needs the server of Node.js: the client of the tests calls the application without it. `http` serves the page, so inside `foundation` it would make a cycle |
 | `table.update(id, params)` in PHP, Go and Node.js, `table.change(id, rule)` alone in Rust | Rust copies no field by its name at run time |
 | A unique field: an attribute in PHP, a tag in Go, an option of the table in Node.js, the constraint alone in Rust | Where each language describes a model |
 | An applied migration that changed stops `migrate` in Rust | sqlx compares its checksum |
