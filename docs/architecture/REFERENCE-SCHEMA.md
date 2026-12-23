@@ -173,7 +173,7 @@ visibility follow the language. The unit tests and `ARCHITECTURE.md` name the sa
 | `Routing` | Routes as values, their tree, the OpenAPI document | |
 | `Validation` | The rules of an input | `Http` |
 | `Codec` | JSON and dates, in PHP; the standard library or `serde` is the codec of the others | every other module |
-| `Data`, called `store` in Go and Node.js | Models, tables, `Page`, `PageRequest` | `Http` |
+| `Data`, called `store` in Go | Models, tables, `Page`, `PageRequest` | `Http` |
 | `Database` | The connection, transactions, migrations | `Http` |
 | `Domain` | The refusals of a business rule, without a status | every other module |
 | `Idempotency` | The answer of a request that is sent twice, kept in the transaction of the write | |
@@ -330,7 +330,7 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | A task that a handler of Rust spawns is not in its transaction | A transaction follows its Tokio task |
 | Go tests beside the code in the core | `go test` compiles them with their package |
 | The root package `orbel` of Go holds `Foundation`, `Http`, `Routing`, `Session`, `Throttle`, `Cors`, `Idempotency`, `Log`, `Filesystem`, and the parts of `Config` and `Mcp` that know the app, a file or a few each | A package of Go is a boundary of imports. These modules share the request and the route: to split them takes a cycle or exported internals, as `net/http` keeps its server, its mux and its cookies together |
-| `store` for `Data` in Go and Node.js | The check refuses `data` as a name: it says nothing of what the package does |
+| `store` for `Data` in Go | The check refuses `data` as a name: it says nothing of what the package does |
 | `orbeltest` for `Testing` in Go | `testing` is a package of the standard library, whose own are named so: `httptest` |
 | `problem` out of `Http` in Go | A handler imports it, and a service may not |
 | `table.update(id, params)` in PHP, Go and Node.js, `table.change(id, rule)` alone in Rust | Rust copies no field by its name at run time |
@@ -382,5 +382,5 @@ PHP 3.0, Go 2.0 and Node.js 0.1. Rust follows with its next release.
 | A handler that takes the condition and never compares it answers a success, and a missing table of the idempotency keys shows at the first request | PHP | `500`, and an error at start with `orbel make migration idempotency`, as in Go 2.0 |
 | `?name=` is an empty text, which the rules refuse | PHP | Nothing, as in Go 2.0 |
 | A client that left is not told apart from an error | PHP | A line at the debug level, as in Go 2.0 |
-| Source out of the folders of this page, such as `config/`, and a middleware of `bootstrap/middleware` that uses the storage: the check of Go 2.0 refuses both | PHP, Rust, Node.js | To compare with Go 2.0 |
+| Source out of the folders of this page, such as `config/`, and a middleware of `bootstrap/middleware` that uses the storage: the check of Go 2.0 refuses both, as Node.js 0.1.0-alpha.6 does | PHP, Rust | To compare with Go 2.0 |
 | The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | Rust, Node.js | As in Go 2.0: Node.js 0.1.0-alpha.6 and Rust 0.1.0-alpha.7 have them. In Rust, `READ_HEADER_TIMEOUT` also counts for the next request of a connection: hyper has one timer for both, so there is no `IDLE_TIMEOUT` |
