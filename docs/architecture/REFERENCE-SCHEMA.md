@@ -255,8 +255,6 @@ Node.js, and so do the skeletons of Node.js and PHP. That of Go follows its core
 
 | Drift | Fix |
 | --- | --- |
-| A cached value of an older type is an error, a session of an older type a `500` | A miss, and `401` |
-| `Accept-Version` hides `/docs` and `/openapi.json` | The path first |
 | A tool call runs the middlewares twice; the API is built twice | Once |
 | `Users`, `CreateUser` | `UserService`, `CreateParams` |
 | Migrations applied at start, `SESSION_PATH` | `orbel migrate`; sessions in the folder of the cache |
