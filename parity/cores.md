@@ -16,8 +16,8 @@ first, with a `gap:` where a version does not have it yet.
 | Strict rules that no linter has | `src/PHPStan/` `extension.neon` `fixtures/PHPStan/` | `internal/strictlint/` | `orbel-check/` | `eslint.config.ts` `src/eslint/` |
 | CI | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` |
 | CI: parity | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` |
-| CI: mutation of the code | `.github/workflows/mutation.yml` | `.github/workflows/mutation.yml` | gap: no mutation test | gap: no mutation test |
-| CI: duplicated code | `.github/jscpd/` | `.golangci.yml` | gap: no check of duplicated code | gap: no check of duplicated code |
+| CI: mutation of the code | `.github/workflows/mutation.yml` | `.github/workflows/mutation.yml` | gap: `.github/workflows/mutation.yml` and `.cargo/mutants.toml` to merge | gap: no mutation test |
+| CI: duplicated code | `.github/jscpd/` | `.golangci.yml` | gap: `.github/jscpd/` to merge | gap: no check of duplicated code |
 | Release | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` |
 | Protection of the branches and tags | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` |
 | Updates and pull requests | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` |
