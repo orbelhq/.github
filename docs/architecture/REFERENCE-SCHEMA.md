@@ -345,7 +345,7 @@ Each one has its reason in the language or its official tools. Any other is a dr
 ## A minute to start
 
 ```bash
-orbel new shop --lang=go         # php, go or node; Rust: clone orbelhq/rust
+orbel new shop --lang=go         # php, go, node or rust
 cd shop && orbel migrate         # the tables, in SQLite
 orbel serve                      # http://localhost:8000/health
 orbel make resource Product name:string price:number
@@ -369,12 +369,11 @@ their upgrade guide lists each break. A skeleton is a starting point: a project 
 
 What a version still misses is written here, never hidden. An entry leaves with the pull request that fixes it.
 
-The tree of this page, `bootstrap`, an empty source, `examples/`, the two forms of a domain and the modules of a core, reaches
-PHP 3.0, Go 2.0 and Node.js 0.1. Rust follows with its next release.
+The tree of this page, `bootstrap`, an empty source, `examples/`, the two forms of a domain and the modules of a core, is in
+PHP 3.0, Go 2.0, Node.js 0.1 and Rust 0.1.
 
 | Drift | Where | Fix |
 | --- | --- | --- |
-| `routes/api` lists the domains and sets the middlewares | Rust | `bootstrap/app` and `bootstrap/routes` |
-| The skeleton holds the domain `users` | Rust | An empty source, and `examples/flat` and `examples/layered` checked by the CI |
+| `orbel new --lang=rust` is not in the released CLI: clone `orbelhq/rust` and delete `examples/` | CLI | Its next release |
 | Source out of the folders of this page, such as `config/`, a middleware of `bootstrap/middleware` that uses the storage, a use case that reaches the system: accepted | Rust | Refused by 0.1.0-alpha.7. Cargo itself reads `src/` only |
 | The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | PHP, Rust, Node.js | As in Go 2.0: PHP 3.1, Node.js 0.1.0-alpha.6 and Rust 0.1.0-alpha.7 have them. In Rust, `READ_HEADER_TIMEOUT` also counts for the next request of a connection: hyper has one timer for both, so there is no `IDLE_TIMEOUT` |
