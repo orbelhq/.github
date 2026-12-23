@@ -16,16 +16,16 @@ first, with a `gap:` where a version does not have it yet.
 | Strict rules that no linter has | `src/PHPStan/` `extension.neon` `fixtures/PHPStan/` | `internal/strictlint/` | `orbel-check/` | `eslint.config.ts` `src/eslint/` |
 | CI | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` |
 | CI: parity | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` |
-| CI: mutation of the code | `.github/workflows/mutation.yml` | `.github/workflows/mutation.yml` | gap: `.github/workflows/mutation.yml` and `.cargo/mutants.toml` to merge | gap: no mutation test |
-| CI: duplicated code | `.github/jscpd/` | `.golangci.yml` | gap: `.github/jscpd/` to merge | gap: no check of duplicated code |
+| CI: mutation of the code | `.github/workflows/mutation.yml` | `.github/workflows/mutation.yml` | `.github/workflows/mutation.yml` `.cargo/mutants.toml` | gap: no mutation test |
+| CI: duplicated code | `.github/jscpd/` | `.golangci.yml` | `.github/jscpd/` | gap: no check of duplicated code |
 | Release | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` | `.github/workflows/release.yml` |
 | Protection of the branches and tags | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` | `.github/rulesets/` `.github/CODEOWNERS` |
 | Updates and pull requests | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` | `.github/dependabot.yml` `.github/pull_request_template.md` |
 | Issues and logo | `.github/ISSUE_TEMPLATE/` `.github/art/` | `.github/ISSUE_TEMPLATE/` `.github/art/` | `.github/art/` gap: the issues follow the template of the organisation, no `.github/ISSUE_TEMPLATE/` here | `.github/art/` gap: the issues follow the template of the organisation, no `.github/ISSUE_TEMPLATE/` here |
 | Documents | `README.md` `CHANGELOG.md` `RELEASES.md` `SECURITY.md` `LICENSE` | `README.md` `CHANGELOG.md` `RELEASES.md` `SECURITY.md` `LICENSE` | `README.md` `CHANGELOG.md` `RELEASES.md` `SECURITY.md` `LICENSE` | `README.md` `CHANGELOG.md` `RELEASES.md` `SECURITY.md` `LICENSE` |
 | Contribution guide | `CONTRIBUTING.md` | `CONTRIBUTING.md` | `CONTRIBUTING.md` | `CONTRIBUTING.md` |
-| Architecture | `ARCHITECTURE.md` | `ARCHITECTURE.md` | gap: a part of AGENTS.md, `ARCHITECTURE.md` to write | gap: a part of AGENTS.md, `ARCHITECTURE.md` to write |
-| Upgrade guide | `UPGRADE.md` | `UPGRADE.md` | gap: `UPGRADE.md` to write with the first breaking release | gap: `UPGRADE.md` to write with the first breaking release |
+| Architecture | `ARCHITECTURE.md` | `ARCHITECTURE.md` | `ARCHITECTURE.md` | gap: a part of AGENTS.md, `ARCHITECTURE.md` to write |
+| Upgrade guide | `UPGRADE.md` | `UPGRADE.md` | `UPGRADE.md` | gap: `UPGRADE.md` to write with the first breaking release |
 | Files of Git and the editors | `.gitignore` `.gitattributes` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` |
 | Dependencies | `composer.json` idiom: a Composer library commits no lock | `go.mod` `go.sum` | `Cargo.toml` `Cargo.lock` `orbel/Cargo.toml` | `package.json` `bun.lock` |
 | Application and life of a request | `src/Foundation/` | `orbel.go` `handler.go` `accesslog.go` `requestid.go` gap: 2.0 adds `probes.go`, 1.x has `typed.go` and `middleware.go` | `orbel/src/lib.rs` `orbel/src/app.rs` `orbel/src/api.rs` `orbel/src/outgoing.rs` | `src/index.ts` `src/http/` |
