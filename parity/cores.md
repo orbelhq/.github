@@ -28,7 +28,7 @@ first, with a `gap:` where a version does not have it yet.
 | Upgrade guide | `UPGRADE.md` | `UPGRADE.md` | `UPGRADE.md` | `UPGRADE.md` |
 | Guide | idiom: on orbelhq.com, from the repository docs | idiom: on orbelhq.com, from the repository docs | gap: the `README.md` of orbelhq/rust, until it is on orbelhq.com | gap: `docs/guide.md`, until it is on orbelhq.com |
 | Files of Git and the editors | `.gitignore` `.gitattributes` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` |
-| Dependencies | `composer.json` idiom: a Composer library commits no lock | `go.mod` `go.sum` | `Cargo.toml` `Cargo.lock` `orbel/Cargo.toml` gap: 0.1.0-alpha.7 adds `orbel/build.rs`, which refuses a build without a database: each one is a feature of the crate | `package.json` `bun.lock` |
+| Dependencies | `composer.json` idiom: a Composer library commits no lock | `go.mod` `go.sum` | `Cargo.toml` `Cargo.lock` `orbel/Cargo.toml` `orbel/build.rs` idiom: each database is a feature of the crate, and `build.rs` refuses a build without one | `package.json` `bun.lock` |
 | Application and life of a request | `src/Foundation/` | `orbel.go` `handler.go` `accesslog.go` `requestid.go` `probes.go` | `orbel/src/lib.rs` `orbel/src/app.rs` `orbel/src/api.rs` `orbel/src/outgoing.rs` `orbel/src/health.rs` | `src/index.ts` `src/http/` |
 | Server | `src/Foundation/WorkerRunner.php` idiom: FrankenPHP is the server | `serve.go` | `orbel/src/server.rs` | `src/foundation/` |
 | Dependency container | `src/Container/` idiom: PHP frameworks autowire by PSR-11 | idiom: Go passes its dependencies to constructors | idiom: Rust passes its dependencies as values | idiom: the modules of JavaScript are passed to constructors |
@@ -50,7 +50,7 @@ first, with a `gap:` where a version does not have it yet.
 | JSON and dates | `src/Codec/` | `response.go` idiom: `encoding/json` and `time` are the codec, and what they lack is with the answers | `orbel/src/date_time.rs` idiom: `serde` and `time` are the codec | `src/http/reply.ts` idiom: `JSON` and `Date` are the codec |
 | Request sent twice, `Idempotency-Key` | `src/Idempotency/` | `idempotency.go` `idempotency_store.go` | `orbel/src/idempotency.rs` `orbel/src/idempotency/` | `src/idempotency/` |
 | Tables of the models | `src/Data/` | `store/` | `orbel/src/storage.rs` `orbel/src/storage/` | `src/data/` |
-| Database and migrations | `src/Database/` idiom: one PDO connection per worker, so no pool to limit | `database/` | `orbel/src/database.rs` `orbel/src/date_time.rs` gap: 0.1.0-alpha.7 adds `orbel/src/database/`, a file for each feature; sqlx reads a date of each database its own way | `src/database/` `src/postgres/` `src/mysql/` |
+| Database and migrations | `src/Database/` idiom: one PDO connection per worker, so no pool to limit | `database/` | `orbel/src/database.rs` `orbel/src/database/` `orbel/src/date_time.rs` idiom: a file for each feature of Cargo; sqlx reads a date of each database its own way | `src/database/` `src/postgres/` `src/mysql/` |
 | Files and uploads | `src/Filesystem/` | `upload.go` `internal/atomicfile/` | `orbel/src/file.rs` `orbel/src/upload.rs` `orbel/src/upload/` | `src/filesystem/` |
 | Settings of the environment | `src/Config/` | `config/` `config.go` | `orbel/src/config.rs` `orbel/src/config/` | `src/config/` |
 | Trusted proxies | `src/Http/TrustedProxies.php` | `proxy.go` | `orbel/src/client.rs` | `src/config/` |
