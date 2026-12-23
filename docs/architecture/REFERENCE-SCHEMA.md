@@ -225,6 +225,8 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | A unique field: an attribute in PHP, a tag in Go, an option of the table in Node.js, the constraint alone in Rust | Where each language describes a model |
 | An applied migration that changed stops `migrate` in Rust | sqlx compares its checksum |
 | The size of a form in PHP is also that of `upload_max_filesize` and `post_max_size` | PHP reads the form before the code runs |
+| No mutation test in Node.js | StrykerJS has no official runner for `bun test`, and running every test for each mutant takes days |
+| `bun test` runs the tests of Node.js, and `servers/` those of its server and its databases on Node.js itself | Bun is the toolchain, Node.js runs the code |
 | No Dockerfile in the PHP skeleton | The image is that of `orbel/capsule` |
 
 ## A minute to start
@@ -258,10 +260,9 @@ The four cores follow this page. So do the skeletons, that of Rust with the next
 
 | Drift | Where | Fix |
 | --- | --- | --- |
-| The tests of a project run on SQLite only | Go, Rust, Node.js | On the engine of `DATABASE_URL`, as PHP does |
-| `Uploads` stores a file, without finding nor deleting it | PHP, Go, Node.js | `locate` and `delete`, as in Rust |
-| A session starts without the name of its account, so all those of an account cannot end at once | PHP, Go, Node.js | `start(account, values)` and `endAll(account)`, as in Rust |
-| Sessions in the database, for several instances of the API | PHP, Go, Node.js | `DatabaseSessions`, as in Rust |
-| The revision 2026-07-28 of MCP | PHP, Go, Node.js | Rust speaks it; the others speak those from 2024-11-05 to 2025-11-25 |
-| Tests run on Bun only, except those of the database servers | Node.js | On Node.js too |
-| No mutation test, no check of duplicated code | Node.js | As in the three others |
+| The tests of a project run on SQLite only | Go, Rust | On the engine of `DATABASE_URL`, as PHP does |
+| `Uploads` stores a file, without finding nor deleting it | PHP, Go | `locate` and `delete`, as in Rust and Node.js |
+| A session starts without the name of its account, so all those of an account cannot end at once | PHP, Go | `start(account, values)` and `endAll(account)`, as in Rust and Node.js |
+| Sessions in the database, for several instances of the API | PHP, Go | `DatabaseSessions`, as in Rust and Node.js |
+| The revision 2026-07-28 of MCP | PHP, Go | Rust and Node.js speak it; the others speak those from 2024-11-05 to 2025-11-25 |
+| Some processes that open a new SQLite file together fail with `database is locked` | PHP, Go, Rust | Ask again for the write-ahead log, as Node.js does |
