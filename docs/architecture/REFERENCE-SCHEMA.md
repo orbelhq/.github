@@ -257,8 +257,8 @@ The same names everywhere. A version that lacks one says so in "State" below.
 | `DATABASE_URL` | `sqlite:storage/database.sqlite` | `sqlite:path`, `postgres://...`, `mysql://...` |
 | `CACHE_PATH`, `UPLOAD_PATH` | folders of `storage/` | Where files are written |
 | `SESSION_LIFETIME`, `SESSION_COOKIE` | `7200`, `false` | Sessions |
-| `DATABASE_MAX_CONNECTIONS` | `25` | Open connections of a process; PHP opens one by worker, and does not read it |
 | `IDEMPOTENCY_LIFETIME` | `86400` | Seconds that the answer of an idempotent route is kept |
+| `DATABASE_MAX_CONNECTIONS` | `25` | Open connections of a process; PHP opens one by worker, and does not read it |
 | `READ_HEADER_TIMEOUT`, `READ_TIMEOUT`, `WRITE_TIMEOUT`, `IDLE_TIMEOUT` | `10`, `60`, `60`, `120` | Seconds that the server waits for a client; in PHP, FrankenPHP has its own |
 | `SHUTDOWN_TIMEOUT` | `10` | Seconds that the requests in flight get when the API stops; in PHP, FrankenPHP decides |
 | `TRUSTED_PROXIES` | none | Proxies whose `X-Forwarded-For` is read |
@@ -322,6 +322,8 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | `public/index.php` | The web server runs this file |
 | The output read from the handler in PHP, Go and Rust, given on the route in Node.js (`returns(schema)`) | TypeScript erases its types. PHP has no generics: `returns(UserResponse::class)` says what a `Page` or a `Created` holds |
 | Refusals: exceptions in PHP and Node.js, errors in Go, an enum in Rust | The error model of each language |
+| The answer of an error of a pure domain: `app.problems` in PHP, Go and Node.js, `impl From<OrderError> for Problem` in Rust | The compiler checks the conversion; a rule run in `Table::change` answers a plain `409` with its sentence |
+| A task that a handler of Rust spawns is not in its transaction | A transaction follows its Tokio task |
 | Go tests beside the code in the core | `go test` compiles them with their package |
 | `table.update(id, params)` in PHP, Go and Node.js, `table.change(id, rule)` alone in Rust | Rust copies no field by its name at run time |
 | A unique field: an attribute in PHP, a tag in Go, an option of the table in Node.js, the constraint alone in Rust | Where each language describes a model |
@@ -358,15 +360,15 @@ their upgrade guide lists each break. A skeleton is a starting point: a project 
 What a version still misses is written here, never hidden. An entry leaves with the pull request that fixes it.
 
 The tree of this page, `bootstrap`, an empty source, `examples/`, the two forms of a domain and the modules of a core, reaches
-PHP with 3.0 and Go with 2.0. The other versions follow it in their next major version.
+PHP 3.0, Go 2.0 and Node.js 0.1. Rust follows with its next release.
 
 | Drift | Where | Fix |
 | --- | --- | --- |
-| `routes/api` lists the domains and sets the middlewares | Rust, Node.js | `bootstrap/app` and `bootstrap/routes` |
-| The skeleton holds the domain `users` | Rust, Node.js | An empty source, and `examples/flat` and `examples/layered` checked by the CI |
+| `routes/api` lists the domains and sets the middlewares | Rust | `bootstrap/app` and `bootstrap/routes` |
+| The skeleton holds the domain `users` | Rust | An empty source, and `examples/flat` and `examples/layered` checked by the CI |
 | No layers, no pure domain | Rust | The four layers and the list of the pure ones in the check |
 | No `problems`, no version of an aggregate, no `428` | Rust | As in PHP 3.0 |
-| No `idempotent`, no `orbel cache prune` | Rust, Node.js | As in PHP 3.0, where `idempotent` is experimental |
+| No `idempotent`, no `orbel cache prune` | Rust | As in PHP 3.0, where `idempotent` is experimental |
 | A write that does not check `If-Match` ignores it | Rust | `412` before it runs, as in PHP 3.0 |
 | No `instance` in a problem, no `Idempotent-Replayed`, a `Retry-After` of `1` whatever is left of the lease | PHP | As in Go 2.0 |
 | A handler that takes the condition and never compares it answers a success, and a missing table of the idempotency keys shows at the first request | PHP | `500`, and an error at start with `orbel make migration idempotency`, as in Go 2.0 |
