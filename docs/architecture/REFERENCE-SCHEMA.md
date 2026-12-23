@@ -49,6 +49,27 @@ response ◄── {"data": ...} or problem+json ◄─────────�
 | Client that left before its answer | Logged at the debug level, never an error of the server |
 | Instance of a problem | `urn:orbel:request:<id>`, the id of `X-Request-Id` |
 
+### What a client may write
+
+About 900 requests, sent to the four languages at once, give the same answer but for the differences listed under
+[Allowed differences](#allowed-differences).
+
+| Of the request | The same everywhere |
+| --- | --- |
+| A key repeated in the query | A list takes all the values, `?tags=a&tags=b`. Any other field takes the last one. An empty value counts for nothing, and `[]` in a name means nothing |
+| A number of the query | Written as in JSON: `7`, `-1.5`, `1e3`. Not `+1`, `01`, `.5`, nor with a space. An integer has no fraction and fits in 64 bits |
+| A boolean of the query | `true` or `false`, nothing else |
+| `page` and `per_page` | From 1 to 1000000000, and from 1 to 100. Any other answers `400`, before the fields of the query are read |
+| A body | `400` when it is not JSON, holds a byte that is not UTF-8 or half a character, or is not an object. `[]` is no object, and `{"0": "a"}` no list |
+| A text | `422` with a NUL character |
+| An email address | A domain with a dot, without a name nor quotes: neither `ada@localhost` nor `Ada <ada@example.com>` |
+| A parameter of the path | `404` when, once decoded, it is `.` or `..`, or holds `/`, `\` or a control character |
+| `Host` | `421` when it is not one of the API, `400` when it is malformed or sent twice |
+| An entry point | A slash at its end counts for nothing: `/health/` is `/health` |
+| `Accept-Version: 1` on `/users` | Finds `/v1/users`, and the `Location` of what is created is `/v1/users/7` |
+| `POST /mcp` | `-32700` when the body is not JSON; `-32600` when the `id` is neither a text nor an integer. A wrong argument is a result with `isError`, which the agent reads |
+| `GET /openapi.json` | OpenAPI 3.1.0, the scheme `Session`, the schema `PageMeta`, no tags |
+
 ### What the core leaves out, on purpose
 
 Each one is a choice, the same in every version. A project that needs one writes it in a middleware or a handler.
@@ -381,12 +402,28 @@ The types of a field: `string`, `integer`, `number`, `boolean`, `date`, `datetim
 
 Then read `bootstrap/routes`, and follow one line down: `routes`, controller or handler, `service`, model.
 An AI agent reads `AGENTS.md`, then the skill of its task in `.ai/skills/`.
+| `401` without a challenge gets `WWW-Authenticate: Bearer` in PHP, Go and Node.js, and is a logged `500` in Rust | `Problem::unauthorized(challenge)` asks for it in Rust; only a problem built by hand can miss it |
+
+Those of the bytes of a request come from the parsers, that Orbel does not write again:
+
+| Difference | Reason |
+| --- | --- |
+| `null` for a field that may be left out is accepted in PHP | `?string $note = null` is how PHP writes an optional field |
+| A list of a form with files is `tags[]` in PHP | PHP reads the form itself, and keeps one value of any other repeated name |
+| `//v1/users` is `/v1/users` in PHP, `404` elsewhere; PHP answers `400` to `/v1/files/%2e%2e`, and `400` to an empty `Host` | PSR-7 joins the slashes, and FrankenPHP refuses the path first |
+| A date is given back in UTC without its fraction in PHP | `DateTimeImmutable` is written by the core as `Z` |
+| `1.0` and `1e2` are integers in the JSON of Node.js, and an integer beyond 2^53 is refused | JavaScript has one number type |
+| `1e400` in a body is `400` in Rust, `422` elsewhere, and `-0` is no integer there | serde_json refuses it as it reads |
+| A byte that is not UTF-8 in a query is replaced in Node.js and Rust, `422` in PHP and Go | The URL parsers of the two languages replace it |
+| The grammar of `url`, `uuid` and of the rare email addresses and dates | Zod in Node.js, `url` and `time` in Rust, `net/url` in Go, `filter_var` in PHP |
+| `OPTIONS` answers `200` in Rust once CORS is on, `204` elsewhere; `/mcp` names `OPTIONS` in its `Allow` | tower-http and Axum |
+| The size of the headers, and the text of a `400` of the server itself | Each server has its limits, and answers before the code runs |
 
 ## Compatibility
 
 No project runs on Orbel yet, so the cores follow this page by breaking what differs: the old name leaves with the
-change, without an alias or a deprecated copy. The next release of the PHP and Go cores is therefore a major version, and
-their upgrade guide lists each break. A skeleton is a starting point: a project already created from it changes nothing.
+change, without an alias or a deprecated copy. The upgrade guide of each core lists the breaks. A skeleton
+is a starting point: a project already created from it changes nothing.
 
 ## State
 
@@ -397,8 +434,4 @@ PHP 3.0, Go 2.0, Node.js 0.1 and Rust 0.1.
 
 | Drift | Where | Fix |
 | --- | --- | --- |
-| `orbel new --lang=rust` is not in the released CLI: clone `orbelhq/rust` and delete `examples/` | CLI | Its next release |
-| Source out of the folders of this page, such as `config/`, a middleware of `bootstrap/middleware` that uses the storage, a use case that reaches the system: accepted | Rust | Refused by 0.1.0-alpha.7. Cargo itself reads `src/` only |
-| The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | PHP, Rust | As in Go 2.0 and Node.js 0.1: PHP 3.1 and Rust 0.1.0-alpha.7 have them. |
-| A handler that answers `401` without `WWW-Authenticate`, or `405` without `Allow` (RFC 9110 §15.5.2, §15.5.6) | PHP, Go, Node.js | To compare with Rust 0.1.0-alpha.7, where it is a logged `500` |
-| `app.checks`, `ACCESS_LOG_LEVEL`, `415` to another charset than UTF-8, `Accept-Patch` on `OPTIONS`, a `Vary` that does not depend on the length of a text | All | PHP 3.1, Go 2.1, Node.js 0.1.0-alpha.6 and Rust 0.1.0-alpha.7 have them |
+| What a client may write, above | The released versions | Merged in Go and Node.js, in review in PHP and Rust: their next version |
