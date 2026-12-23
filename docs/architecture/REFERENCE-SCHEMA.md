@@ -437,6 +437,4 @@ The tree of this page, `bootstrap`, an empty source, `examples/`, the two forms 
 PHP 3.0, Go 2.0, Node.js 0.1 and Rust 0.1. "What a client may write" is in PHP 3.2, Go 2.2, Node.js 0.1.0-alpha.8 and
 Rust 0.1.0-alpha.8.
 
-| Version | What it misses |
-| --- | --- |
-| Rust | The migrations are still in `database/migrations/`: 0.1.0-alpha.10 moves them to `src/database/migrations/` |
+No version misses anything today.
