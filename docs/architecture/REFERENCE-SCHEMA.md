@@ -34,6 +34,7 @@ response ◄── {"data": ...} or problem+json ◄─────────�
 | Body | `{"data": ...}`, with `meta` for a page |
 | Error | `application/problem+json` (RFC 9457) |
 | Unknown id | `404`, without a check in the handler |
+| Database that cannot answer | `503`. With `Retry-After` when nothing changed: down, too many connections, a lock or a deadlock. Without it when the connection broke before the answer |
 | Business refusal | `409`, thrown or returned by the model without naming HTTP |
 | `If-Match` that no longer matches | `412`, compared by the core while the row is locked |
 
@@ -56,11 +57,12 @@ return [
 
 | Rule | Behaviour in the four versions |
 | --- | --- |
-| Type of a parameter | In the path: `{name}` is text, `{id:int}` a positive integer, `{key:uuid}` a UUID. No type is guessed from a name |
+| Type of a parameter | In the path: `{name}` is text, `{id:int}` a positive integer, `{key:uuid}` a UUID. No type is guessed from a name. Rust writes `{id}`: the type of the handler says it |
 | Value of a parameter | Decoded once, per segment. `/`, a control character, `.` and `..` are refused; so is `007` for an integer |
 | Order | The path is resolved first, then the method: `405` with `Allow` when only the method is wrong |
 | Precedence | A literal segment, then a parameter. Two parameters of different names or types at one place stop the start |
 | Version | `/v1/users`, or `/users` with `Accept-Version: 1`. The header never changes a path that a route already matches |
+| No version | `app.routes(...)` mounts routes at their own path, such as `/webhooks/stripe` |
 | Slashes | One at the end is ignored; `//` is not collapsed |
 | `HEAD`, `OPTIONS` | Answered by the core from the `GET` and from the routes of the path |
 | Middlewares | On the application, a group or a route. The first declared is the outermost |
@@ -157,7 +159,7 @@ The same names everywhere. A version that lacks one says so in "State" below.
 | `DATABASE_URL` | `sqlite:storage/database.sqlite` | `sqlite:path`, `postgres://...`, `mysql://...` |
 | `CACHE_PATH`, `UPLOAD_PATH` | folders of `storage/` | Where files are written |
 | `SESSION_LIFETIME`, `SESSION_COOKIE` | `7200`, `false` | Sessions |
-| `DATABASE_MAX_CONNECTIONS` | `25` | Open connections of a process; PHP has one by worker, Node.js and Rust to add |
+| `DATABASE_MAX_CONNECTIONS` | `25` | Open connections of a process; PHP opens one by worker, and does not read it |
 | `TRUSTED_PROXIES` | none | Proxies whose `X-Forwarded-For` is read |
 
 A limit of requests is code, in `routes/api`: `throttle(60 requests, 1 minute)`.
@@ -168,6 +170,18 @@ A limit of requests is code, in `routes/api`: `throttle(60 requests, 1 minute)`.
 `about`, `ai install`, `cache clear`, `check`, `db seed`, `down`, `list`, `logs`, `make api`, `make migration`,
 `make resource`, `mcp`, `migrate`, `migrate status`, `openapi`, `routes`, `serve`, `up`, `version deprecate`,
 `version new`.
+
+The answers of `--json` have the same keys:
+
+| Command | Answer |
+| --- | --- |
+| `routes` | `{"routes": [{method, path, version, handler, summary, tool, input}]}`: `version` is `null` without one, `input` a JSON Schema |
+| `list` | `{"version": "...", "commands": [{name, description}]}` |
+| `make resource`, `make migration`, `version new`, `version deprecate` | `{"files": [...], "next": "..."}`; `make api` adds `skipped` and `refused` |
+| `migrate status` | `{"migrations": [{name, applied_at}]}`: `applied_at` is `null` while pending |
+| `about` | `database` is `sqlite`, `postgres` or `mysql` |
+
+A line that is not written well exits with `2`, a failure with `1`. `db seed` runs in one transaction: all the rows or none.
 
 A migration is applied by `orbel migrate`, never by the start of the API: several instances start at once, and a
 deployment chooses when its tables change.
@@ -207,6 +221,11 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | The output read from the handler in PHP, Go and Rust, given on the route in Node.js (`returns(schema)`) | TypeScript erases its types. PHP has no generics: `returns(UserResponse::class)` says what a `Page` or a `Created` holds |
 | Refusals: exceptions in PHP and Node.js, errors in Go, an enum in Rust | The error model of each language |
 | Go tests beside the code in the core | `go test` compiles them with their package |
+| `table.update(id, params)` in PHP, Go and Node.js, `table.change(id, rule)` alone in Rust | Rust copies no field by its name at run time |
+| A unique field: an attribute in PHP, a tag in Go, an option of the table in Node.js, the constraint alone in Rust | Where each language describes a model |
+| An applied migration that changed stops `migrate` in Rust | sqlx compares its checksum |
+| The size of a form in PHP is also that of `upload_max_filesize` and `post_max_size` | PHP reads the form before the code runs |
+| No Dockerfile in the PHP skeleton | The image is that of `orbel/capsule` |
 
 ## A minute to start
 
@@ -235,34 +254,14 @@ their upgrade guide lists each break. A skeleton is a starting point: a project 
 
 What a version still misses is written here, never hidden. An entry leaves with the pull request that fixes it.
 
-### Every version
+The four cores follow this page. So do the skeletons, that of Rust with the next release of its core on crates.io.
 
-The cores of Node.js, of PHP (3.0, on `main`) and of Go (2.0, on `main`) have these fixes, except the transaction in
-Node.js, and so do the skeletons of Node.js and PHP. That of Go follows its core, then Rust.
-
-| Drift | Fix |
-| --- | --- |
-| Domains in four layers and a façade | The flat folder of this page, in the example and in `make resource` |
-| Routes registered one by one on a router, guards on a route only | Routes as values and groups, with the rules of "Routing" |
-| `If-Match` compared outside the write | In the core, while the row is locked |
-| Unique value checked before the write | A constraint of the table, answered with `422` |
-| No transaction over several tables, except in PHP and Rust | `transaction`, before any outbox |
-| No `deactivate` in the example, except in Rust | The business rule, refused twice with `409` |
-| Rows in JSON files, chosen by `STORAGE_DRIVER` | One SQL engine, SQLite by default |
-| Limits of 3 / 8 / 1 and 2 / 4 parameters | The limits of this page |
-
-### Rust
-
-| Drift | Fix |
-| --- | --- |
-| A tool call runs the middlewares twice; the API is built twice | Once |
-| `Users`, `CreateUser` | `UserService`, `CreateParams` |
-| Migrations applied at start, `SESSION_PATH` | `orbel migrate`; sessions in the folder of the cache |
-| No `about`, `list`, `check`, `serve`, `up`, `down`, `logs`; no `DATABASE_MAX_CONNECTIONS` | To add |
-
-### Node.js
-
-| Drift | Fix |
-| --- | --- |
-| Tests run on Bun only, except those of the database servers | On Node.js too |
-| No `DATABASE_MAX_CONNECTIONS` | To add |
+| Drift | Where | Fix |
+| --- | --- | --- |
+| The tests of a project run on SQLite only | Go, Rust, Node.js | On the engine of `DATABASE_URL`, as PHP does |
+| `Uploads` stores a file, without finding nor deleting it | PHP, Go, Node.js | `locate` and `delete`, as in Rust |
+| A session starts without the name of its account, so all those of an account cannot end at once | PHP, Go, Node.js | `start(account, values)` and `endAll(account)`, as in Rust |
+| Sessions in the database, for several instances of the API | PHP, Go, Node.js | `DatabaseSessions`, as in Rust |
+| The revision 2026-07-28 of MCP | PHP, Go, Node.js | Rust speaks it; the others speak those from 2024-11-05 to 2025-11-25 |
+| Tests run on Bun only, except those of the database servers | Node.js | On Node.js too |
+| No mutation test, no check of duplicated code | Node.js | As in the three others |
