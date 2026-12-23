@@ -138,7 +138,7 @@ A project is a modular monolith. The boundaries go between the roles and between
 | `service` | `params`, the model, the storage, the service of another domain | HTTP, `controller`, `response` |
 | `params`, model | themselves | every other role |
 | `response` | the model | `service`, the storage |
-| Another domain, seeds | the service and the model | `controller`, `params`, `response` |
+| Another domain, seeds | the service, the params it takes and the model | `routes`, `controller`, `response` |
 | `routes/api` | `routes` of each domain, the seeds | everything else |
 
 Each version enforces it on the name of the file: PHPStan rules, `strictlint`, `orbel-check`, ESLint.
@@ -203,7 +203,7 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | Dependencies by the container in PHP, by hand elsewhere | PSR-11 autowiring is the idiom of PHP |
 | Path, query and body in one tagged struct in Go | A handler of Go takes one input; its tags say where each field comes from |
 | `public/index.php` | The web server runs this file |
-| The output read from the handler in PHP, Go and Rust, given on the route in Node.js (`returns(schema)`) | TypeScript erases its types |
+| The output read from the handler in PHP, Go and Rust, given on the route in Node.js (`returns(schema)`) | TypeScript erases its types. PHP has no generics: `returns(UserResponse::class)` says what a `Page` or a `Created` holds |
 | Refusals: exceptions in PHP and Node.js, errors in Go, an enum in Rust | The error model of each language |
 | Go tests beside the code in the core | `go test` compiles them with their package |
 
@@ -213,11 +213,13 @@ Each one has its reason in the language or its official tools. Any other is a dr
 orbel new shop --lang=go         # php, go or node; Rust: clone orbelhq/rust
 cd shop && orbel migrate         # the tables, in SQLite
 orbel serve                      # http://localhost:8000/v1/users
-orbel make resource Product name:string price:float
+orbel make resource Product name:string price:number
 orbel migrate                    # the table of the products
 orbel routes                     # the new routes, with their rules
 orbel check                      # done when it passes
 ```
+
+The types of a field: `string`, `integer`, `number`, `boolean`, `date`, `datetime`, `email`, `url` and `uuid`.
 
 Then read `routes/api`, and follow one line down: `routes`, controller or handler, `service`, model.
 An AI agent reads `AGENTS.md`, then the skill of its task in `.ai/skills/`.
@@ -234,7 +236,8 @@ What a version still misses is written here, never hidden. An entry leaves with 
 
 ### Every version
 
-The core of Node.js has these fixes, except the transaction; its skeleton follows with the next release of the core.
+The cores of Node.js and of PHP (3.0, on `main`) have these fixes, except the transaction in Node.js; each skeleton follows
+with the next release of its core.
 
 | Drift | Fix |
 | --- | --- |
@@ -242,26 +245,10 @@ The core of Node.js has these fixes, except the transaction; its skeleton follow
 | Routes registered one by one on a router, guards on a route only | Routes as values and groups, with the rules of "Routing" |
 | `If-Match` compared outside the write | In the core, while the row is locked |
 | Unique value checked before the write | A constraint of the table, answered with `422` |
-| No transaction over several tables, except in Rust | `transaction`, before any outbox |
+| No transaction over several tables, except in PHP and Rust | `transaction`, before any outbox |
 | No `deactivate` in the example, except in Rust | The business rule, refused twice with `409` |
 | Rows in JSON files, chosen by `STORAGE_DRIVER` | One SQL engine, SQLite by default |
 | Limits of 3 / 8 / 1 and 2 / 4 parameters | The limits of this page |
-
-### PHP
-
-| Drift | Fix |
-| --- | --- |
-| Two `orbel migrate` at once apply the same file | One at a time |
-| `DELETE` with rules: documented in the query, read in the body | The query |
-| Rules as text, parsed on each request; `Orbel\Http\Input` given to the service | `Params`: a class whose properties carry their rules, compiled once |
-| The schema of an answer guessed from comments and a sample | `UserResponse` with typed properties |
-| `index`, `store`, `destroy`, `change`, `UserResource` | The names of the vocabulary |
-| `POST` answers `201` by itself | `Created` |
-| `bootstrap/app.php`, `config/app.php`, `routes/v1.php` and their loaders | `routes/api.php` receives the application |
-| Dispatcher, validator and reflection rebuilt on each request | Once per worker |
-| `DB_*`; no `APP_VERSION`, `CACHE_PATH`, `UPLOAD_PATH`; `LOG_LEVEL` is `debug` | The settings of this page |
-| Commands with `:`; `make:controller`, `make:middleware`, `make:command`, `make:test` | Words; `make resource` only |
-| No `GET /ready` | To add |
 
 ### Go
 
