@@ -28,14 +28,14 @@ first, with a `gap:` where a version does not have it yet.
 | Upgrade guide | `UPGRADE.md` | `UPGRADE.md` | `UPGRADE.md` | `UPGRADE.md` |
 | Files of Git and the editors | `.gitignore` `.gitattributes` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` | `.gitignore` `.editorconfig` |
 | Dependencies | `composer.json` idiom: a Composer library commits no lock | `go.mod` `go.sum` | `Cargo.toml` `Cargo.lock` `orbel/Cargo.toml` | `package.json` `bun.lock` |
-| Application and life of a request | `src/Foundation/` | `orbel.go` `handler.go` `accesslog.go` `requestid.go` gap: 2.0 adds `probes.go`, 1.x has `typed.go` and `middleware.go` | `orbel/src/lib.rs` `orbel/src/app.rs` `orbel/src/api.rs` `orbel/src/outgoing.rs` gap: the refonte adds `orbel/src/health.rs`, to answer `/ready` from the database | `src/index.ts` `src/http/` |
+| Application and life of a request | `src/Foundation/` | `orbel.go` `handler.go` `accesslog.go` `requestid.go` gap: 2.0 adds `probes.go`, 1.x has `typed.go` and `middleware.go` | `orbel/src/lib.rs` `orbel/src/app.rs` `orbel/src/api.rs` `orbel/src/outgoing.rs` `orbel/src/health.rs` | `src/index.ts` `src/http/` |
 | Server | `src/Foundation/WorkerRunner.php` idiom: FrankenPHP is the server | `serve.go` | `orbel/src/server.rs` | `src/server/` |
 | Dependency container | `src/Container/` idiom: PHP frameworks autowire by PSR-11 | idiom: Go passes its dependencies to constructors | idiom: Rust passes its dependencies as values | idiom: the modules of JavaScript are passed to constructors |
 | Input of a request | `src/Validation/` gap: 2.x reads it in `src/Http/Input.php` | `input.go` `request.go` `nullable/` gap: 2.0 adds `body.go`, 1.x has `bind.go` and `bind_scalar.go` | `orbel/src/extract.rs` `orbel/src/extract/` `orbel/src/input.rs` `orbel/src/input/` `orbel/src/handler.rs` | `src/http/` |
 | Answers and pages | `src/Http/` | `response.go` gap: 2.0 adds `output.go`, 1.x has `returns.go`; 1.x and 2.0 add `file_response.go` and the empty lists, `emptylists*.go` | `orbel/src/reply.rs` `orbel/src/page.rs` | `src/http/` |
 | Headers, ETag and gzip | `src/Http/ETag.php` `src/Foundation/HttpSemantics.php` | `headers.go` `conditional.go` `gzip.go` gap: 1.x has `write_lock.go` and `match.go` to remove | `orbel/src/conditional.rs` `orbel/src/gzip.rs` | `src/headers/` |
 | Errors, RFC 9457 | `src/Http/ProblemDetails.php` | `problem/` gap: 2.0 adds `failure.go` | `orbel/src/problem.rs` | `src/problem/` |
-| Refusals of a business rule | `src/Domain/` | gap: 2.0 has `domain/`, 1.x has `failure/` | gap: the refonte adds `orbel/src/domain.rs`; today each project writes an enum of its own | `src/domain/` |
+| Refusals of a business rule | `src/Domain/` | gap: 2.0 has `domain/`, 1.x has `failure/` | `orbel/src/domain.rs` | `src/domain/` |
 | Routing | `src/Routing/` | `tree.go` gap: 2.0 adds `route.go` and `path.go`, 1.x has `router.go` and `method.go` | `orbel/src/router.rs` `orbel/src/router/` | `src/routing/` |
 | Versions of the API | `src/Routing/` gap: 3.0 announces the end of one in `src/Routing/Deprecation.php`, 2.x in `src/Routing/VersionPolicy.php` | gap: 2.0 has `version.go`, 1.x `deprecation.go` | `orbel/src/version.rs` `orbel/src/deprecation.rs` | `src/http/` |
 | Validation | `src/Validation/` | `internal/validation/` | `orbel/src/input.rs` | `src/validation/` |
@@ -46,10 +46,10 @@ first, with a `gap:` where a version does not have it yet.
 | Limit of requests | `src/Throttle/` | `throttle.go` | `orbel/src/middleware/` | `src/middleware/` |
 | Sessions | `src/Session/` | `session.go` `session_rotate.go` gap: 2.0 adds `session_account.go` and `session_store.go`, for the sessions of an account and the store of several instances | `orbel/src/session.rs` `orbel/src/session/` `orbel/src/token.rs` | `src/sessions/` |
 | Cache | `src/Cache/` | `cache/` | `orbel/src/cache.rs` `orbel/src/cache/` | `src/cache/` |
-| JSON and dates | gap: 3.0 has them in `src/Codec/`, 2.x in `src/Http/` | gap: `internal/noun/` and `response.go` hold them, not a module of their own | gap: `orbel/src/reply.rs` holds them, not a module of its own | gap: `src/http/` holds them, not a module of their own |
-| Request sent twice, `Idempotency-Key` | gap: 3.0 adds `src/Idempotency/`, experimental | gap: not written yet | gap: not written yet | gap: not written yet |
+| JSON and dates | gap: 3.0 has them in `src/Codec/`, 2.x in `src/Http/` | `response.go` idiom: `encoding/json` and `time` are the codec, and what they lack is with the answers | `orbel/src/date_time.rs` idiom: `serde` and `time` are the codec | `src/http/reply.ts` idiom: `JSON` and `Date` are the codec |
+| Request sent twice, `Idempotency-Key` | gap: 3.0 adds `src/Idempotency/`, experimental | gap: 2.0 adds `idempotency.go` and `idempotency_store.go` | gap: to add in `orbel/src/idempotency.rs` and `orbel/src/idempotency/` | gap: to add in `src/idempotency/` |
 | Tables of the models | `src/Data/` | `store/` | `orbel/src/storage.rs` `orbel/src/storage/` | `src/store/` |
-| Database and migrations | `src/Database/` idiom: one PDO connection per worker, so no pool to limit | `database/` | `orbel/src/database.rs` gap: the refonte adds `orbel/src/date_time.rs`, as sqlx reads a date of each database its own way | `src/database/` `src/postgres/` `src/mysql/` |
+| Database and migrations | `src/Database/` idiom: one PDO connection per worker, so no pool to limit | `database/` | `orbel/src/database.rs` `orbel/src/date_time.rs` idiom: sqlx reads a date of each database its own way | `src/database/` `src/postgres/` `src/mysql/` |
 | Files and uploads | `src/Filesystem/` | `upload.go` `internal/atomicfile/` gap: 1.x and 2.0 add `upload_files.go` | `orbel/src/file.rs` `orbel/src/upload.rs` `orbel/src/upload/` | `src/files/` |
 | Settings of the environment | `src/Config/` | `config/` `config.go` gap: `config_database.go` of 1.x to remove | `orbel/src/config.rs` `orbel/src/config/` | `src/config/` |
 | Trusted proxies | `src/Http/TrustedProxies.php` | `proxy.go` | `orbel/src/client.rs` | `src/config/` |
