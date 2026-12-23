@@ -13,7 +13,7 @@ first, with a `gap:` where a version does not have it yet.
 | Hook before a push | `.githooks/pre-push` | `.githooks/pre-push` | `.githooks/pre-push` | `.githooks/pre-push` |
 | Command that verifies everything | `composer.json` | `Makefile` `scripts/` | `xtask/` `.cargo/config.toml` | `package.json` `scripts/` |
 | Settings of the checks | `phpstan.neon.dist` `.php-cs-fixer.dist.php` `phpunit.xml.dist` `psalm-taint.xml` `infection.json5` `stubs/` | `.golangci.yml` | `clippy.toml` `rustfmt.toml` `rust-toolchain.toml` | `eslint.config.ts` `tsconfig.json` `.prettierrc.json` `bunfig.toml` `tests/` |
-| Strict rules that no linter has | `src/PHPStan/` `extension.neon` `fixtures/PHPStan/` | `internal/strictlint/` | `orbel-check/` | `eslint.config.ts` |
+| Strict rules that no linter has | `src/PHPStan/` `extension.neon` `fixtures/PHPStan/` | `internal/strictlint/` | `orbel-check/` | `eslint.config.ts` gap: `src/eslint/` to add, the rules that the projects share |
 | CI | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` |
 | CI: parity | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` | `.github/workflows/parity.yml` |
 | CI: mutation of the code | `.github/workflows/mutation.yml` | `.github/workflows/mutation.yml` | gap: no mutation test | gap: no mutation test |
@@ -51,7 +51,7 @@ first, with a `gap:` where a version does not have it yet.
 | Files and uploads | `src/Filesystem/` | `upload.go` `internal/atomicfile/` | `orbel/src/file.rs` `orbel/src/upload.rs` `orbel/src/upload/` | `src/files/` |
 | Settings of the environment | `src/Config/` | `config/` `config.go` `config_database.go` | `orbel/src/config.rs` `orbel/src/config/` | `src/config/` |
 | Trusted proxies | `src/Http/TrustedProxies.php` | `proxy.go` | `orbel/src/client.rs` | `src/config/` |
-| Hosts of the API, `421` | `src/Foundation/Hosts.php` | `hosts.go` | `orbel/src/middleware/hosts.rs` | `src/server/listener.ts` gap: only localhost, no APP_HOSTS |
+| Hosts of the API, `421` | `src/Foundation/Hosts.php` | `hosts.go` | `orbel/src/middleware/hosts.rs` | `src/server/listener.ts` |
 | Log | `src/Log/` | `accesslog.go` idiom: log/slog of the standard library | `orbel/src/outgoing.rs` idiom: tracing | `src/config/` |
 | Command orbel | `src/Console/` `bin/orbel` | `console/` `internal/noun/` `internal/jsonconv/` | `orbel-console/` | `src/console/` |
 | Client of the tests | `src/Testing/` | `orbeltest/` | `orbel/src/testing.rs` `orbel/src/testing/` | `src/testing/` |

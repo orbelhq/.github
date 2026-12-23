@@ -45,9 +45,9 @@ route inside can miss it.
 
 ```ts
 return [
-  get('/users').summary('List the users').query(ListParams).returns(pageOf(UserResponse)).handle(users.list),
-  get('/users/{id:int}').summary('Show a user').returns(UserResponse).handle(users.show),
-  group('/users/{id:int}').requireSession().routes((user) => [
+  route.get('/users').summary('List the users').query(ListParams).returns(pageOf(UserResponse)).handle(users.list),
+  route.get('/users/{id:int}').summary('Show a user').returns(UserResponse).handle(users.show),
+  route.group('/users/{id:int}').requireSession(sessions).routes((user) => [
     user.delete('').summary('Delete a user').handle(users.delete),
     user.post('/deactivate').summary('Deactivate a user').returns(UserResponse).handle(users.deactivate),
   ]),
@@ -82,7 +82,7 @@ routes/api            the only file of routes: middlewares, one line per domain 
   user                the model and its business rules
 database/migrations/  SQL files, applied by `orbel migrate`
 database/seeds/       rows for development, a file per domain
-storage/              files written by the API: data, cache, uploads
+storage/              files written by the API: the SQLite database, cache, uploads
 tests/feature/        tests that call the API as a client does
 .env.example          every setting
 ```
@@ -121,7 +121,7 @@ In Go, the package gives the noun: `users.Service`, not `users.UserService`.
 | Routing | routes, groups, versions, guards | `routes/api`, `routes` of a domain | Everything served is read there |
 | Request and response | typed input, page, `Created`, problem | `controller`, `response` | The only files that know HTTP |
 | Input | rules on the fields of a type | `params` | The type is the contract; the OpenAPI document and the MCP tools are read from it |
-| Storage | the table of a model | `service` | A service opens its tables itself. A query of its own or the client of another API gets its own file |
+| Storage | the table of a model, in SQL: SQLite, PostgreSQL or MySQL | `service` | One engine, one code. A service opens its tables itself. A query of its own or the client of another API gets its own file |
 | Refusals | refused, not found, taken: errors without a status | `user`, `service` | The core answers `409`, `404` and `422` |
 | Events and outbox | none | none | A domain calls the service of another one. An outbox enters this page with the first need |
 | Security | sessions, throttle, CORS, hosts, proxies, limits, headers | `routes/api`, `requireSession` on a group or a route | Safe by default; a project opens what it needs |
@@ -154,9 +154,8 @@ The same names everywhere. A version that lacks one says so in "State" below.
 | `APP_HOSTS` | none | Hosts that the API answers, `421` to another |
 | `HOST`, `PORT` | `127.0.0.1`, `8000` | Address of the API |
 | `LOG_LEVEL` | `info`, `debug` in `.env.example` | Lowest level logged |
-| `STORAGE_DRIVER` | `json` | `json` or `database` |
-| `DATABASE_URL` | none | `sqlite:path`, `postgres://...`, `mysql://...` |
-| `STORAGE_PATH`, `CACHE_PATH`, `UPLOAD_PATH` | folders of `storage/` | Where files are written |
+| `DATABASE_URL` | `sqlite:storage/database.sqlite` | `sqlite:path`, `postgres://...`, `mysql://...` |
+| `CACHE_PATH`, `UPLOAD_PATH` | folders of `storage/` | Where files are written |
 | `SESSION_LIFETIME`, `SESSION_COOKIE` | `7200`, `false` | Sessions |
 | `TRUSTED_PROXIES` | none | Proxies whose `X-Forwarded-For` is read |
 
@@ -178,13 +177,17 @@ Errors of the check, in the core and in the project, tests included. No exemptio
 
 | Measure | Limit |
 | --- | --- |
-| Cyclomatic complexity of a function | 3 |
-| Statements of a function | 8 |
+| Cyclomatic complexity of a function | 5 |
+| Statements of a function | 12 |
 | Lines of a function | 20 (a shorter one is welcome) |
-| Nesting of blocks, closures included | 1 |
-| Parameters of a constructor / of another function | 2 / 4 |
+| Nesting of blocks, closures included | 2 |
+| Parameters of a function or a constructor | 3 |
 | Lines of a file / characters of a line | 300 / 120 |
 | `data`, `item`, `temp`, `helper`, `manager`, `util` in a name | 0 |
+
+The receiver of Go, a leading `context.Context` and the `self` of Rust are not counted. *Clean Code* aims at two parameters
+or fewer, avoids three and refuses more: past three, a type groups what goes together. Complexity, statements and lines of a
+file are measures of the linters, not of the book.
 
 ## Allowed differences
 
@@ -208,8 +211,10 @@ Each one has its reason in the language or its official tools. Any other is a dr
 
 ```bash
 orbel new shop --lang=go         # php, go or node; Rust: clone orbelhq/rust
-cd shop && orbel serve           # http://localhost:8000/v1/users
+cd shop && orbel migrate         # the tables, in SQLite
+orbel serve                      # http://localhost:8000/v1/users
 orbel make resource Product name:string price:float
+orbel migrate                    # the table of the products
 orbel routes                     # the new routes, with their rules
 orbel check                      # done when it passes
 ```
@@ -229,6 +234,8 @@ What a version still misses is written here, never hidden. An entry leaves with 
 
 ### Every version
 
+The core of Node.js has these fixes, except the transaction; its skeleton follows with the next release of the core.
+
 | Drift | Fix |
 | --- | --- |
 | Domains in four layers and a façade | The flat folder of this page, in the example and in `make resource` |
@@ -237,12 +244,13 @@ What a version still misses is written here, never hidden. An entry leaves with 
 | Unique value checked before the write | A constraint of the table, answered with `422` |
 | No transaction over several tables, except in Rust | `transaction`, before any outbox |
 | No `deactivate` in the example, except in Rust | The business rule, refused twice with `409` |
+| Rows in JSON files, chosen by `STORAGE_DRIVER` | One SQL engine, SQLite by default |
+| Limits of 3 / 8 / 1 and 2 / 4 parameters | The limits of this page |
 
 ### PHP
 
 | Drift | Fix |
 | --- | --- |
-| `unserialize` without a list of classes in the cache | No object is ever restored |
 | Two `orbel migrate` at once apply the same file | One at a time |
 | `DELETE` with rules: documented in the query, read in the body | The query |
 | Rules as text, parsed on each request; `Orbel\Http\Input` given to the service | `Params`: a class whose properties carry their rules, compiled once |
@@ -283,11 +291,5 @@ What a version still misses is written here, never hidden. An entry leaves with 
 
 | Drift | Fix |
 | --- | --- |
-| Debug starts with any `APP_ENV` other than `production` | `local`, `development` and `testing` only |
-| `/mcp` skips the middlewares | Behind them |
-| Any constraint of the database answers `409` and is not logged | `422` when taken, `409` for a link, `500` logged for the rest |
-| `POST` answers `201` by itself | `Created` |
-| Types of the request repeated by the controller | Read from the route |
-| Tests run on Bun only | On Node.js too |
-| The lint configuration copied into each project | Exported by the core |
-| No `APP_HOSTS`, no `GET /ready`, no `DATABASE_MAX_CONNECTIONS` | To add |
+| Tests run on Bun only, except those of the database servers | On Node.js too |
+| No `DATABASE_MAX_CONNECTIONS` | To add |
