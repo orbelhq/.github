@@ -1,22 +1,27 @@
 # Reference schema of Orbel
 
-Orbel is one framework, written once in each language: PHP, Go, Rust and Node.js (TypeScript). This page is the
-canonical source of what the four versions share. Whoever knows one version, a person or an AI agent, finds the same
+Orbel is one framework, written once in each language: PHP, Go, Rust and Node.js (TypeScript), then Kotlin and C#. This
+page is the canonical source of what the versions share. Whoever knows one version, a person or an AI agent, finds the same
 concept, under the same name, at the same place in another.
 
 - This page says **what is the same and why something differs**.
 - [parity/cores.md](../../parity/cores.md) and [parity/skeletons.md](../../parity/skeletons.md) say **which file holds
   each concept**; the CI of the eight repositories checks them.
-- A change starts here, then reaches the four versions. A difference that this page does not explain is a drift to fix.
+- A change starts here, then reaches every version. A difference that this page does not explain is a drift to fix.
 
 ## Principles
 
 1. **One approach, four idioms.** The concepts, their names, the folders, the HTTP behaviour, the settings and the
    commands are the same. Case, files, visibility and types follow the language. Never write PHP in Go.
-2. **Explicit.** Everything the API serves is read from one file, `routes/api`. No discovery, no hidden registration.
-3. **Few concepts.** An interface, an event or a second model exists only once a project has a use for it.
-4. **The example is the generator.** `orbel make resource` writes the code that the example domain `users` shows.
-5. **Proven.** The limits below are errors of the check of each version, never advice.
+2. **API first.** No HTML view, no template, no `views`, `web` or `ui` folder. What faces the client is called `http`.
+3. **The source is the business.** Each folder of the source of a project is a domain. The start, the middlewares and the
+   list of the domains live out of it, in `bootstrap`.
+4. **Explicit.** Everything the API serves is read from one file, `bootstrap/routes`. No discovery, no hidden
+   registration.
+5. **Few concepts.** An interface, an event or a second model exists only once a project has a use for it.
+6. **A new project is empty.** It answers `/health` and `/ready`. The examples stay out of it, in `examples/`, and the CI
+   checks them as projects. `orbel make resource` writes the code that `examples/flat` shows.
+7. **Proven.** The limits below are errors of the check of each version, never advice.
 
 ## A request
 
@@ -55,7 +60,7 @@ return [
 ];
 ```
 
-| Rule | Behaviour in the four versions |
+| Rule | Behaviour in the versions |
 | --- | --- |
 | Type of a parameter | In the path: `{name}` is text, `{id:int}` a positive integer, `{key:uuid}` a UUID. No type is guessed from a name. Rust writes `{id}`: the type of the handler says it |
 | Value of a parameter | Decoded once, per segment. `/`, a control character, `.` and `..` are refused; so is `007` for an integer |
@@ -71,10 +76,31 @@ return [
 
 ## The canonical tree of a project
 
-A domain is one flat folder, with a file per role. A file whose role is empty does not exist.
+```text
+bootstrap/
+  app                 what every domain shares: middlewares, limits, the status of the errors, as typed code
+  routes              one line per domain, per version, then the seeds
+  middleware/         the technical middlewares of the project, when it has some
+<source>/             the domains, and nothing else: empty in a new project
+database/migrations/  SQL files, applied by `orbel migrate`
+database/seeds/       rows for development, a file per domain
+storage/              files written by the API: the SQLite database, cache, uploads
+tests/unit/           tests of the rules, without HTTP nor a database
+tests/feature/        tests that call the API as a client does
+Dockerfile            the image of development and of production
+compose.yaml          the API, and its database when it needs a server
+.env.example          every setting
+```
+
+There is no `config` folder. What changes with the server is an environment variable, read and checked at start into typed
+objects of the core. What does not is typed code, in `bootstrap/app`. A setting of one domain is a read-only object that its
+domain receives; no function reads a setting by its name from anywhere.
+
+### A domain, flat: the default
+
+One folder, with a file per role. A file whose role is empty does not exist.
 
 ```text
-routes/api            the only file of routes: middlewares, one line per domain per version, seeds
 <source>/users/
   routes              the list of the routes
   controller          reads the request, calls one use case, shapes the answer (handler in Go and Rust)
@@ -82,26 +108,65 @@ routes/api            the only file of routes: middlewares, one line per domain 
   response            the output
   service             the use cases, over the table
   user                the model and its business rules
-database/migrations/  SQL files, applied by `orbel migrate`
-database/seeds/       rows for development, a file per domain
-storage/              files written by the API: the SQLite database, cache, uploads
-tests/feature/        tests that call the API as a client does
-.env.example          every setting
 ```
 
-| Place | PHP (PSR-4) | Go (`cmd/`, `internal/`) | Rust (Cargo) | Node.js (ESM) |
-| --- | --- | --- | --- | --- |
-| Routes of the API | `routes/api.php` | `routes/api.go` | `src/routes/api.rs` | `routes/api.ts` |
-| Domain | `src/Users/` | `internal/users/` | `src/users.rs`, `src/users/` | `src/users/` |
-| ↳ routes | `UserRoutes.php` | `routes.go` | `routes.rs` | `routes.ts` |
-| ↳ entry | `UserController.php` | `handler.go` | `handlers.rs` | `controller.ts` |
-| ↳ input | `CreateParams.php`, `UpdateParams.php`, `ListParams.php` | `params.go` | `params.rs` | `params.ts` |
-| ↳ output | `UserResponse.php` | `response.go` | `response.rs` | `response.ts` |
-| ↳ use cases | `UserService.php` | `service.go` | `service.rs` | `service.ts` |
-| ↳ model | `User.php` | `user.go` | `user.rs` | `user.ts` |
-| Seeds | `database/seeds/users.php` | `database/seeds/users.go` | `src/database/seeds/users.rs` | `database/seeds/users.ts` |
-| Start of the API | `public/index.php` | `cmd/api/main.go` | `src/main.rs` | `src/main.ts` |
-| Command `orbel` | `orbel` | `cmd/orbel/main.go` | `src/bin/orbel.rs` | `src/orbel.ts` |
+### A domain, in layers: when its rules weigh more than its storage
+
+```text
+<source>/orders/
+  domain/             entities, values, errors and ports: nothing of Orbel, of a database or of HTTP
+  application/        the use cases, one each: no HTTP and no storage
+  infrastructure/     the adapters of the ports: SQL, the clients of other APIs
+  http/               the routes, the controller, the params and the responses
+  module              binds each port to its adapter, gives the errors a status, declares the routes
+```
+
+Both forms live side by side in a project, and the check of each version holds both. The layers have these four names
+everywhere. The routes, the params and the responses of a domain stay in it, whatever its form.
+
+### In each language
+
+| Place | PHP (PSR-4) | Go (`cmd/`, `internal/`) | Rust (Cargo) | Node.js (ESM) | Kotlin (Gradle) | C# (.NET) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Start of the API | `public/index.php` | `cmd/api/main.go` | `src/main.rs` | `src/main.ts` | `src/main/kotlin/Main.kt` | `Program.cs` |
+| What every domain shares | `bootstrap/app.php` | `bootstrap/app.go` | `src/bootstrap/app.rs` | `bootstrap/app.ts` | `bootstrap/App.kt` | `bootstrap/App.cs` |
+| The list of the domains | `bootstrap/routes.php` | `bootstrap/routes.go` | `src/bootstrap/routes.rs` | `bootstrap/routes.ts` | `bootstrap/Routes.kt` | `bootstrap/Routes.cs` |
+| Domain | `src/Users/` | `internal/users/` | `src/users.rs`, `src/users/` | `src/users/` | `users/` under its package | `src/Users/` |
+| ↳ routes | `UserRoutes.php` | `routes.go` | `routes.rs` | `routes.ts` | `UserRoutes.kt` | `UserRoutes.cs` |
+| ↳ entry | `UserController.php` | `handler.go` | `handlers.rs` | `controller.ts` | `UserController.kt` | `UserController.cs` |
+| ↳ input | `CreateUserParams.php`, one file each | `params.go` | `params.rs` | `params.ts` | `UserParams.kt` | `CreateUserParams.cs`, one file each |
+| ↳ output | `UserResponse.php` | `response.go` | `response.rs` | `response.ts` | `UserResponse.kt` | `UserResponse.cs` |
+| ↳ use cases | `UserService.php` | `service.go` | `service.rs` | `service.ts` | `UserService.kt` | `UserService.cs` |
+| ↳ model | `User.php` | `user.go` | `user.rs` | `user.ts` | `User.kt` | `User.cs` |
+| Layers | `Domain/`, `Application/`, `Infrastructure/`, `Http/` | `domain/`, `application/`, `infrastructure/`, `http/` | the same, in lower case | the same, in lower case | the same, in lower case | as in PHP |
+| Seeds | `database/seeds/users.php` | `database/seeds/users.go` | `src/database/seeds/users.rs` | `database/seeds/users.ts` | `database/seeds/Users.kt` | `database/seeds/Users.cs` |
+| Command `orbel` | `orbel` | `cmd/orbel/main.go` | `src/bin/orbel.rs` | `src/orbel.ts` | `orbel` | `orbel` |
+
+Kotlin and C# are not written yet: their columns say where they start from.
+
+## The tree of a core
+
+One level of modules, with a declared graph and no cycle. The modules have the same names in every version; the case and the
+visibility follow the language. The unit tests and `ARCHITECTURE.md` name the same modules as the source.
+
+| Module | Holds | Never uses |
+| --- | --- | --- |
+| `Foundation` | The start, the life of a request, the worker. It alone wires the others | |
+| `Http` | What the RFCs define: `ETag`, `Precondition`, `ProblemDetails`, `Created`, `Deprecation` | the database |
+| `Routing` | Routes as values, their tree, the OpenAPI document | |
+| `Validation` | The rules of an input | `Http` |
+| `Codec` | JSON and dates | every other module |
+| `Data` | Models, tables, `Page`, `PageRequest` | `Http` |
+| `Database` | The connection, transactions, migrations | `Http` |
+| `Domain` | The refusals of a business rule, without a status | every other module |
+| `Idempotency` | The answer of a request that is sent twice, kept in the transaction of the write | |
+| `Cache`, `Session`, `Throttle`, `Cors` | One concern each | |
+| `Container`, `Config`, `Log`, `Filesystem`, `Mcp` | One concern each | |
+| `Console` | The command `orbel`, its check and its generators, whose files are `Templates` | |
+| `PHPStan`, or the linter of the language | The rules that no linter has | |
+| `Testing` | The client of the tests | |
+
+A module is never called `utils`, `helpers` or `common`: its name says what it holds.
 
 ## The vocabulary
 
@@ -109,7 +174,7 @@ tests/feature/        tests that call the API as a client does
 | --- | --- | --- | --- | --- | --- |
 | Actions of a controller | `list`, `show`, `create`, `update`, `delete`, then the verbs of the domain | same | `List`, `Show`... | same | same |
 | Use cases | `list`, `find`, `create`, `update`, `delete`, then the verbs of the domain | same | `List`, `Find`... | same | same |
-| Input | `CreateParams`, `UpdateParams`, `ListParams` | same | same | same | same |
+| Input | `CreateUserParams`, `UpdateUserParams`, `ListUsersParams` | same | `users.CreateParams` | `users::CreateParams` | same |
 | Output | `UserResponse` | same | `users.Response` | same | same |
 | Use cases of a domain | `UserService` | same | `users.Service` | same | same |
 | Entry of a route | controller | `UserController` | `Handler` | free functions | `UserController` |
@@ -120,13 +185,16 @@ In Go, the package gives the noun: `users.Service`, not `users.UserService`.
 
 | Concept | Core | In the project | Rule |
 | --- | --- | --- | --- |
-| Routing | routes, groups, versions, guards | `routes/api`, `routes` of a domain | Everything served is read there |
+| Routing | routes, groups, versions, guards | `bootstrap/routes`, `routes` of a domain | Everything served is read there |
 | Request and response | typed input, page, `Created`, problem | `controller`, `response` | The only files that know HTTP |
 | Input | rules on the fields of a type | `params` | The type is the contract; the OpenAPI document and the MCP tools are read from it |
 | Storage | the table of a model, in SQL: SQLite, PostgreSQL or MySQL | `service` | One engine, one code. A service opens its tables itself. A query of its own or the client of another API gets its own file |
 | Refusals | refused, not found, taken: errors without a status | `user`, `service` | The core answers `409`, `404` and `422` |
+| Errors of a pure domain | `app.problems`: an error of the project, its status, `type` and `title` | `bootstrap/app`, or the module of the domain | The domain imports nothing of Orbel |
+| Version of an aggregate | `Precondition.version`, `Response.etag` | `controller` | Strong comparison: `412`, or `428` when the route requires `If-Match` |
+| Request sent twice | `route.idempotent()`, experimental | `routes` | The key belongs to a client, a method and a path. `400` without it, `409` while the first one runs, `422` with another body |
 | Events and outbox | none | none | A domain calls the service of another one. An outbox enters this page with the first need |
-| Security | sessions, throttle, CORS, hosts, proxies, limits, headers | `routes/api`, `requireSession` on a group or a route | Safe by default; a project opens what it needs |
+| Security | sessions, throttle, CORS, hosts, proxies, limits, headers | `bootstrap/app`, `requireSession` on a group or a route | Safe by default; a project opens what it needs |
 | Configuration | the settings read once at start | `.env` | A wrong value stops the start |
 
 ## Boundaries
@@ -141,7 +209,20 @@ A project is a modular monolith. The boundaries go between the roles and between
 | `params`, model | themselves | every other role |
 | `response` | the model | `service`, the storage |
 | Another domain, seeds | the service, the params it takes and the model | `routes`, `controller`, `response` |
-| `routes/api` | `routes` of each domain, the seeds | everything else |
+| `bootstrap/routes` | `routes` or the module of each domain, the seeds | everything else |
+
+In a domain in layers:
+
+| From | May use | Never |
+| --- | --- | --- |
+| `domain` | itself and the values of the language | Orbel, a library, the storage, HTTP, every other layer |
+| `application` | `domain`, the use cases of another domain | `infrastructure`, `http`, the storage, HTTP |
+| `infrastructure` | `domain`, `application`, the storage, the clients of other APIs | `http` |
+| `http` | `application`, `domain` | `infrastructure`, the storage |
+| the module | every layer of its domain | another domain |
+
+`orbel.pure` lists the namespaces of the first line: PHP reads it in `phpstan.neon.dist`, each other version in the settings
+of its own check.
 
 Each version enforces it on the name of the file: PHPStan rules, `strictlint`, `orbel-check`, ESLint.
 
@@ -162,12 +243,12 @@ The same names everywhere. A version that lacks one says so in "State" below.
 | `DATABASE_MAX_CONNECTIONS` | `25` | Open connections of a process; PHP opens one by worker, and does not read it |
 | `TRUSTED_PROXIES` | none | Proxies whose `X-Forwarded-For` is read |
 
-A limit of requests is code, in `routes/api`: `throttle(60 requests, 1 minute)`.
+A limit of requests is code, in `bootstrap/app`: `throttle(60 requests, 1 minute)`.
 
 ## Commands
 
 `orbel <words>`, the same words in every project, `--json` for a program:
-`about`, `ai install`, `cache clear`, `check`, `db seed`, `down`, `list`, `logs`, `make api`, `make migration`,
+`about`, `ai install`, `cache clear`, `cache prune`, `check`, `db seed`, `down`, `list`, `logs`, `make api`, `make migration`,
 `make resource`, `mcp`, `migrate`, `migrate status`, `openapi`, `routes`, `serve`, `up`, `version deprecate`,
 `version new`.
 
@@ -212,8 +293,9 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | --- | --- |
 | Case of files and names | PSR-4 in PHP, exported names in Go, `snake_case` in Rust, `camelCase` in TypeScript |
 | `users.rs` beside `users/` in Rust | The module style of the 2018 edition; Clippy refuses `mod.rs` |
-| `src/routes/`, `src/database/seeds/` in Rust | Cargo compiles `src/` only |
-| One class per file, so three params files, in PHP | PSR-4 |
+| `src/bootstrap/`, `src/database/seeds/` in Rust | Cargo compiles `src/` only |
+| One class per file, so three params files, in PHP and C# | PSR-4 in PHP, the convention of .NET in C# |
+| `CreateUserParams` in PHP and Node.js, `users.CreateParams` in Go and Rust | The package or the module gives the noun |
 | Handlers in Go and Rust, a controller in PHP and Node.js | `net/http` and Axum name them so; PHP and TypeScript group them in a class |
 | Dependencies by the container in PHP, by hand elsewhere | PSR-11 autowiring is the idiom of PHP |
 | Path, query and body in one tagged struct in Go | A handler of Go takes one input; its tags say where each field comes from |
@@ -227,14 +309,13 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | The size of a form in PHP is also that of `upload_max_filesize` and `post_max_size` | PHP reads the form before the code runs |
 | No mutation test in Node.js | StrykerJS has no official runner for `bun test`, and running every test for each mutant takes days |
 | `bun test` runs the tests of Node.js, and `servers/` those of its server and its databases on Node.js itself | Bun is the toolchain, Node.js runs the code |
-| No Dockerfile in the PHP skeleton | The image is that of `orbel/capsule` |
 
 ## A minute to start
 
 ```bash
 orbel new shop --lang=go         # php, go or node; Rust: clone orbelhq/rust
 cd shop && orbel migrate         # the tables, in SQLite
-orbel serve                      # http://localhost:8000/v1/users
+orbel serve                      # http://localhost:8000/health
 orbel make resource Product name:string price:number
 orbel migrate                    # the table of the products
 orbel routes                     # the new routes, with their rules
@@ -243,12 +324,12 @@ orbel check                      # done when it passes
 
 The types of a field: `string`, `integer`, `number`, `boolean`, `date`, `datetime`, `email`, `url` and `uuid`.
 
-Then read `routes/api`, and follow one line down: `routes`, controller or handler, `service`, model.
+Then read `bootstrap/routes`, and follow one line down: `routes`, controller or handler, `service`, model.
 An AI agent reads `AGENTS.md`, then the skill of its task in `.ai/skills/`.
 
 ## Compatibility
 
-No project runs on Orbel yet, so the four cores follow this page by breaking what differs: the old name leaves with the
+No project runs on Orbel yet, so the cores follow this page by breaking what differs: the old name leaves with the
 change, without an alias or a deprecated copy. The next release of the PHP and Go cores is therefore a major version, and
 their upgrade guide lists each break. A skeleton is a starting point: a project already created from it changes nothing.
 
@@ -256,13 +337,20 @@ their upgrade guide lists each break. A skeleton is a starting point: a project 
 
 What a version still misses is written here, never hidden. An entry leaves with the pull request that fixes it.
 
-The four cores follow this page. So do the skeletons, that of Rust with the next release of its core on crates.io.
+The tree of this page, `bootstrap`, an empty source, `examples/`, the two forms of a domain and the modules of a core, reaches
+PHP first, with 3.0. The other versions follow it in their next major version.
 
 | Drift | Where | Fix |
 | --- | --- | --- |
+| `routes/api` lists the domains and sets the middlewares | Go, Rust, Node.js | `bootstrap/app` and `bootstrap/routes` |
+| The skeleton holds the domain `users` | Go, Rust, Node.js | An empty source, and `examples/flat` and `examples/layered` checked by the CI |
+| No layers, no pure domain | Go, Rust, Node.js | The four layers and the list of the pure ones in the check |
+| JSON and dates are helpers of HTTP, and `Page` is beside the refusals | Go, Rust, Node.js | `Codec`, and `Page` with the tables |
+| No `problems`, no version of an aggregate, no `428`, no `idempotent` | Go, Rust, Node.js | As in PHP 3.0 |
+| A write that does not check `If-Match` ignores it | Go, Rust, Node.js | `412` before it runs, as in PHP 3.0 |
 | The tests of a project run on SQLite only | Go, Rust | On the engine of `DATABASE_URL`, as PHP does |
-| `Uploads` stores a file, without finding nor deleting it | PHP, Go | `locate` and `delete`, as in Rust and Node.js |
-| A session starts without the name of its account, so all those of an account cannot end at once | PHP, Go | `start(account, values)` and `endAll(account)`, as in Rust and Node.js |
-| Sessions in the database, for several instances of the API | PHP, Go | `DatabaseSessions`, as in Rust and Node.js |
-| The revision 2026-07-28 of MCP | PHP, Go | Rust and Node.js speak it; the others speak those from 2024-11-05 to 2025-11-25 |
-| Some processes that open a new SQLite file together fail with `database is locked` | PHP, Go, Rust | Ask again for the write-ahead log, as Node.js does |
+| `Uploads` stores a file, without finding nor deleting it | Go | `locate` and `delete`, as in Rust and Node.js |
+| A session starts without the name of its account, so all those of an account cannot end at once | Go | `start(account, values)` and `endAll(account)`, as in Rust and Node.js |
+| Sessions in the database, for several instances of the API | Go | `DatabaseSessions`, as in Rust and Node.js |
+| The revision 2026-07-28 of MCP | Go | PHP, Rust and Node.js speak it; Go speaks those from 2024-11-05 to 2025-11-25 |
+| Some processes that open a new SQLite file together fail with `database is locked` | Go, Rust | Ask again for the write-ahead log, as PHP and Node.js do |
