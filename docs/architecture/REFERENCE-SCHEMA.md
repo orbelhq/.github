@@ -433,8 +433,7 @@ is a starting point: a project already created from it changes nothing.
 What a version still misses is written here, never hidden. An entry leaves with the pull request that fixes it.
 
 The tree of this page, `bootstrap`, an empty source, `examples/`, the two forms of a domain and the modules of a core, is in
-PHP 3.0, Go 2.0, Node.js 0.1 and Rust 0.1.
+PHP 3.0, Go 2.0, Node.js 0.1 and Rust 0.1. "What a client may write" is in PHP 3.2, Go 2.2, Node.js 0.1.0-alpha.8 and
+Rust 0.1.0-alpha.8.
 
-| Drift | Where | Fix |
-| --- | --- | --- |
-| What a client may write, above | The released versions | Merged in Go and Node.js, in review in PHP and Rust: their next version |
+No version misses anything today.
