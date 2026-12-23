@@ -383,4 +383,4 @@ PHP 3.0, Go 2.0 and Node.js 0.1. Rust follows with its next release.
 | `?name=` is an empty text, which the rules refuse | PHP | Nothing, as in Go 2.0 |
 | A client that left is not told apart from an error | PHP | A line at the debug level, as in Go 2.0 |
 | Source out of the folders of this page, such as `config/`, and a middleware of `bootstrap/middleware` that uses the storage: the check of Go 2.0 refuses both | PHP, Rust, Node.js | To compare with Go 2.0 |
-| The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | Rust, Node.js | To compare with Go 2.0 |
+| The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | Rust, Node.js | As in Go 2.0: Node.js 0.1.0-alpha.6 and Rust 0.1.0-alpha.7 have them. In Rust, `READ_HEADER_TIMEOUT` also counts for the next request of a connection: hyper has one timer for both, so there is no `IDLE_TIMEOUT` |
