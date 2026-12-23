@@ -31,13 +31,13 @@ first, with a `gap:` where a version does not have it yet.
 | Application and life of a request | `src/Foundation/` | `orbel.go` `handler.go` `typed.go` `middleware.go` `accesslog.go` `requestid.go` | `orbel/src/lib.rs` `orbel/src/app.rs` `orbel/src/api.rs` `orbel/src/outgoing.rs` | `src/index.ts` `src/http/` |
 | Server | `src/Foundation/WorkerRunner.php` idiom: FrankenPHP is the server | `serve.go` | `orbel/src/server.rs` | `src/server/` |
 | Dependency container | `src/Container/` idiom: PHP frameworks autowire by PSR-11 | idiom: Go passes its dependencies to constructors | idiom: Rust passes its dependencies as values | idiom: the modules of JavaScript are passed to constructors |
-| Input of a request | `src/Http/Input.php` | `input.go` `bind.go` `bind_scalar.go` `request.go` `nullable/` | `orbel/src/extract.rs` `orbel/src/extract/` `orbel/src/input.rs` `orbel/src/input/` `orbel/src/handler.rs` | `src/http/` |
+| Input of a request | `src/Validation/` gap: 2.x reads it in `src/Http/Input.php` | `input.go` `bind.go` `bind_scalar.go` `request.go` `nullable/` | `orbel/src/extract.rs` `orbel/src/extract/` `orbel/src/input.rs` `orbel/src/input/` `orbel/src/handler.rs` | `src/http/` |
 | Answers and pages | `src/Http/` | `response.go` `returns.go` | `orbel/src/reply.rs` `orbel/src/page.rs` | `src/http/` |
 | Headers, ETag and gzip | `src/Http/ETag.php` `src/Foundation/HttpSemantics.php` | `headers.go` `conditional.go` `write_lock.go` `match.go` `gzip.go` | `orbel/src/conditional.rs` `orbel/src/gzip.rs` | `src/headers/` |
 | Errors, RFC 9457 | `src/Http/ProblemDetails.php` | `problem/` | `orbel/src/problem.rs` | `src/problem/` |
-| Refusals of a business rule | gap: `src/Domain/` to add, its errors name no status | gap: a refusal names `problem/` | idiom: an enum of the project, whose status an exhaustive match of the interface layer chooses | gap: `src/domain/` to add, its errors name no status |
+| Refusals of a business rule | `src/Domain/` | gap: a refusal names `problem/` | idiom: an enum of the project, whose status an exhaustive match of the interface layer chooses | gap: `src/domain/` to add, its errors name no status |
 | Routing | `src/Routing/` | `router.go` `tree.go` `method.go` | `orbel/src/router.rs` `orbel/src/router/` | `src/routing/` |
-| Versions of the API | `src/Routing/VersionPolicy.php` | `deprecation.go` | `orbel/src/version.rs` `orbel/src/deprecation.rs` | `src/http/` |
+| Versions of the API | `src/Routing/` gap: 3.0 announces the end of one in `src/Routing/Deprecation.php`, 2.x in `src/Routing/VersionPolicy.php` | `deprecation.go` | `orbel/src/version.rs` `orbel/src/deprecation.rs` | `src/http/` |
 | Validation | `src/Validation/` | `internal/validation/` | `orbel/src/input.rs` | `src/validation/` |
 | OpenAPI | `src/Routing/OpenApi.php` | `openapi.go` `jsonschema.go` | `orbel/src/openapi.rs` `orbel/src/openapi/` | `src/openapi/` |
 | Page of the routes | `src/Foundation/ApiDocs.php` | `docs.go` `docs/` | `orbel/src/docs.rs` `orbel/src/docs/` | `src/docs/` |
@@ -47,7 +47,7 @@ first, with a `gap:` where a version does not have it yet.
 | Sessions | `src/Session/` | `session.go` `session_rotate.go` | `orbel/src/session.rs` `orbel/src/session/` `orbel/src/token.rs` | `src/sessions/` |
 | Cache | `src/Cache/` | `cache/` | `orbel/src/cache.rs` `orbel/src/cache/` | `src/cache/` |
 | Tables of the models | `src/Data/` | `store/` | `orbel/src/storage.rs` `orbel/src/storage/` | `src/store/` |
-| Database and migrations | `src/Database/` gap: no deadline when the database does not answer at start; the foreign keys of SQLite stay off, and a migration that leaves rows without their parent row is not refused; two `orbel migrate` at once can apply a file twice. idiom: one PDO connection per worker, so no pool to limit | `database/` | `orbel/src/database.rs` | `src/database/` `src/postgres/` `src/mysql/` |
+| Database and migrations | `src/Database/` idiom: one PDO connection per worker, so no pool to limit | `database/` | `orbel/src/database.rs` | `src/database/` `src/postgres/` `src/mysql/` |
 | Files and uploads | `src/Filesystem/` | `upload.go` `internal/atomicfile/` | `orbel/src/file.rs` `orbel/src/upload.rs` `orbel/src/upload/` | `src/files/` |
 | Settings of the environment | `src/Config/` | `config/` `config.go` `config_database.go` | `orbel/src/config.rs` `orbel/src/config/` | `src/config/` |
 | Trusted proxies | `src/Http/TrustedProxies.php` | `proxy.go` | `orbel/src/client.rs` | `src/config/` |
@@ -56,4 +56,4 @@ first, with a `gap:` where a version does not have it yet.
 | Command orbel | `src/Console/` `bin/orbel` | `console/` `internal/noun/` `internal/jsonconv/` | `orbel-console/` | `src/console/` |
 | Client of the tests | `src/Testing/` | `orbeltest/` | `orbel/src/testing.rs` `orbel/src/testing/` | `src/testing/` |
 | Tests | `tests/` | `*_test.go` idiom: `go test` compiles a test with the package of its folder, whose private names it may use | `orbel/tests/` | `tests/` |
-| Tests on database servers | gap: `tests/Servers/` moves to `server-tests/`, out of the tests that `orbel check` runs | `servers/` | `orbel/tests/databases.rs` | `servers/` |
+| Tests on database servers | `server-tests/` gap: 3.0 runs the same tests on SQLite, from `tests/Contracts/` | `servers/` | `orbel/tests/databases.rs` | `servers/` |
