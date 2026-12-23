@@ -370,8 +370,8 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | The output read from the handler in PHP, Go and Rust, given on the route in Node.js (`returns(schema)`) | TypeScript erases its types. PHP has no generics: `returns(UserResponse::class)` says what a `Page` or a `Created` holds |
 | Refusals: exceptions in PHP and Node.js, errors in Go, an enum in Rust | The error model of each language |
 | The answer of an error of a pure domain: `app.problems` in PHP, Go and Node.js, `impl From<OrderError> for Problem` in Rust | The compiler checks the conversion, and asks for a status for each error. `Table::change` gives the error of the rule back, from 0.1.0-alpha.7. `app.problems` refuses an error listed twice, as the compiler does |
-| `thiserror` in the `domain` of a Rust domain in layers, from 0.1.0-alpha.7 | It is compiled away: it writes the `Display` and the `Error` of the enum, and leaves nothing in the program. By hand, the `match` of a `Display` passes the complexity of 5 with a few errors. The check allows it by its name, and no other crate |
-| The databases, `POST /mcp` and `GET /docs` are features of the crate in Rust, from 0.1.0-alpha.7: `sqlite`, by default, `postgres`, `mysql`, `mcp`, `docs` | Cargo compiles a dependency whole, unless a feature leaves a part out |
+| `thiserror` in the `domain` of a Rust domain in layers | It is compiled away: it writes the `Display` and the `Error` of the enum, and leaves nothing in the program. By hand, the `match` of a `Display` passes the complexity of 5 with a few errors. The check allows it by its name, and no other crate |
+| The databases, `POST /mcp` and `GET /docs` are features of the crate in Rust: `sqlite`, by default, `postgres`, `mysql`, `mcp`, `docs` | Cargo compiles a dependency whole, unless a feature leaves a part out |
 | No `IDLE_TIMEOUT` in Rust: `READ_HEADER_TIMEOUT` also counts for the next request of a connection | Hyper has one timer for both |
 | A task that a handler of Rust spawns is not in its transaction | A transaction follows its Tokio task |
 | Go tests beside the code in the core | `go test` compiles them with their package |
@@ -434,7 +434,6 @@ is a starting point: a project already created from it changes nothing.
 What a version still misses is written here, never hidden. An entry leaves with the pull request that fixes it.
 
 The tree of this page, `bootstrap`, an empty source, `examples/`, the two forms of a domain and the modules of a core, is in
-PHP 3.0, Go 2.0, Node.js 0.1 and Rust 0.1. "What a client may write" is in PHP 3.2, Go 2.2, Node.js 0.1.0-alpha.8 and
-Rust 0.1.0-alpha.8.
+PHP 3.0, Go 2.0, Node.js 1.0 and Rust 1.0. "What a client may write" is in PHP 3.2, Go 2.2, Node.js 1.0 and Rust 1.0.
 
 No version misses anything today.
