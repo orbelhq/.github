@@ -155,7 +155,7 @@ visibility follow the language. The unit tests and `ARCHITECTURE.md` name the sa
 | `Http` | What the RFCs define: `ETag`, `Precondition`, `ProblemDetails`, `Created`, `Deprecation` | the database |
 | `Routing` | Routes as values, their tree, the OpenAPI document | |
 | `Validation` | The rules of an input | `Http` |
-| `Codec` | JSON and dates | every other module |
+| `Codec` | JSON and dates, in PHP; the standard library or `serde` is the codec of the others | every other module |
 | `Data` | Models, tables, `Page`, `PageRequest` | `Http` |
 | `Database` | The connection, transactions, migrations | `Http` |
 | `Domain` | The refusals of a business rule, without a status | every other module |
@@ -221,8 +221,8 @@ In a domain in layers:
 | `http` | `application`, `domain` | `infrastructure`, the storage |
 | the module | every layer of its domain | another domain |
 
-`orbel.pure` lists the namespaces of the first line: PHP reads it in `phpstan.neon.dist`, each other version in the settings
-of its own check.
+PHP lists the namespaces of the first line in `orbel.pure` of `phpstan.neon.dist`, as a namespace may have any name. In the
+other versions the folder `domain` says it, so there is nothing to set.
 
 Each version enforces it on the name of the file: PHPStan rules, `strictlint`, `orbel-check`, ESLint.
 
@@ -344,13 +344,7 @@ PHP first, with 3.0. The other versions follow it in their next major version.
 | --- | --- | --- |
 | `routes/api` lists the domains and sets the middlewares | Go, Rust, Node.js | `bootstrap/app` and `bootstrap/routes` |
 | The skeleton holds the domain `users` | Go, Rust, Node.js | An empty source, and `examples/flat` and `examples/layered` checked by the CI |
-| No layers, no pure domain | Go, Rust, Node.js | The four layers and the list of the pure ones in the check |
-| JSON and dates are helpers of HTTP, and `Page` is beside the refusals | Go, Rust, Node.js | `Codec`, and `Page` with the tables |
-| No `problems`, no version of an aggregate, no `428`, no `idempotent` | Go, Rust, Node.js | As in PHP 3.0 |
-| A write that does not check `If-Match` ignores it | Go, Rust, Node.js | `412` before it runs, as in PHP 3.0 |
-| The tests of a project run on SQLite only | Go, Rust | On the engine of `DATABASE_URL`, as PHP does |
-| `Uploads` stores a file, without finding nor deleting it | Go | `locate` and `delete`, as in Rust and Node.js |
-| A session starts without the name of its account, so all those of an account cannot end at once | Go | `start(account, values)` and `endAll(account)`, as in Rust and Node.js |
-| Sessions in the database, for several instances of the API | Go | `DatabaseSessions`, as in Rust and Node.js |
-| The revision 2026-07-28 of MCP | Go | PHP, Rust and Node.js speak it; Go speaks those from 2024-11-05 to 2025-11-25 |
-| Some processes that open a new SQLite file together fail with `database is locked` | Go, Rust | Ask again for the write-ahead log, as PHP and Node.js do |
+| No layers, no pure domain | Rust | The four layers and the list of the pure ones in the check |
+| No `problems`, no version of an aggregate, no `428` | Rust | As in PHP 3.0 |
+| No `idempotent`, no `orbel cache prune` | Go, Rust, Node.js | As in PHP 3.0, where `idempotent` is experimental |
+| A write that does not check `If-Match` ignores it | Rust | `412` before it runs, as in PHP 3.0 |
