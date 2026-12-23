@@ -33,8 +33,10 @@ response ◄── {"data": ...} or problem+json ◄─────────�
 
 | Step | The same everywhere |
 | --- | --- |
-| Entry points before the middlewares | `GET /health`, `GET /ready`; `GET /docs` and `GET /openapi.json` in debug only |
-| Input | Checked before the handler: `400` unreadable, `413` too large, `415` not JSON, `422` with every wrong field |
+| Entry points before the middlewares | `GET /health`, `GET /ready`; `GET /docs` and `GET /openapi.json` in debug only. Any other method answers `405` with `Allow` |
+| Ready | `503` while the database, or what the project adds with `app.checks(pingQueue)`, does not answer. The server does not start without them |
+| A method without a route | `405`, or `204` to `OPTIONS`, with `Allow`, and `Accept-Patch` when the path has a `PATCH` |
+| Input | Checked before the handler: `400` unreadable, `413` too large, `415` not JSON or not UTF-8, `422` with every wrong field |
 | Success | `200`; `201` with `Location` only when the handler answers `Created`; `204` when it answers nothing |
 | Body | `{"data": ...}`, with `meta` for a page |
 | Error | `application/problem+json` (RFC 9457) |
@@ -258,6 +260,7 @@ The same names everywhere. A version that lacks one says so in "State" below.
 | `APP_HOSTS` | none | Hosts that the API answers, `421` to another |
 | `HOST`, `PORT` | `127.0.0.1`, `8000` | Address of the API |
 | `LOG_LEVEL` | `info`, `debug` in `.env.example` | Lowest level logged |
+| `ACCESS_LOG_LEVEL` | `debug` | Level of the line that each request writes in the log |
 | `DATABASE_URL` | `sqlite:storage/database.sqlite` | `sqlite:path`, `postgres://...`, `mysql://...` |
 | `CACHE_PATH`, `UPLOAD_PATH` | folders of `storage/` | Where files are written |
 | `SESSION_LIFETIME`, `SESSION_COOKIE` | `7200`, `false` | Sessions |
@@ -326,7 +329,7 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | `public/index.php` | The web server runs this file |
 | The output read from the handler in PHP, Go and Rust, given on the route in Node.js (`returns(schema)`) | TypeScript erases its types. PHP has no generics: `returns(UserResponse::class)` says what a `Page` or a `Created` holds |
 | Refusals: exceptions in PHP and Node.js, errors in Go, an enum in Rust | The error model of each language |
-| The answer of an error of a pure domain: `app.problems` in PHP, Go and Node.js, `impl From<OrderError> for Problem` in Rust | The compiler checks the conversion; a rule run in `Table::change` answers a plain `409` with its sentence |
+| The answer of an error of a pure domain: `app.problems` in PHP, Go and Node.js, `impl From<OrderError> for Problem` in Rust | The compiler checks the conversion; a rule run in `Table::change` answers a plain `409` with its sentence. `app.problems` refuses an error listed twice, as the compiler does |
 | A task that a handler of Rust spawns is not in its transaction | A transaction follows its Tokio task |
 | Go tests beside the code in the core | `go test` compiles them with their package |
 | The root package `orbel` of Go holds `Foundation`, `Http`, `Routing`, `Session`, `Throttle`, `Cors`, `Idempotency`, `Log`, `Filesystem`, and the parts of `Config` and `Mcp` that know the app, a file or a few each | A package of Go is a boundary of imports. These modules share the request and the route: to split them takes a cycle or exported internals, as `net/http` keeps its server, its mux and its cookies together |
@@ -338,6 +341,7 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | An applied migration that changed stops `migrate` in Rust | sqlx compares its checksum |
 | The size of a form in PHP is also that of `upload_max_filesize` and `post_max_size` | PHP reads the form before the code runs |
 | No timeouts of the server in PHP, and no line for a client that left | The server that runs PHP has the timeouts, and PHP ends a script whose client left without an error |
+| A worker of PHP starts while the database or a check fails; `GET /ready` tells | A server of PHP restarts its workers all along: one that refused to start would stop an API that runs |
 | Without the table of the idempotency keys, a worker of PHP does not start, and `GET /ready` answers `500` under PHP-FPM | PHP-FPM starts the API again for each request |
 | No mutation test in Node.js | StrykerJS has no official runner for `bun test`, and running every test for each mutant takes days |
 | `bun test` runs the tests of the Node.js core, and `servers/` and `bun run node` run its server, its databases and `tests/http` on Node.js itself. A project uses Node.js alone | Bun is the toolchain of the core, Node.js runs the code |
@@ -377,3 +381,4 @@ PHP 3.0, Go 2.0, Node.js 0.1 and Rust 0.1.
 | `orbel new --lang=rust` is not in the released CLI: clone `orbelhq/rust` and delete `examples/` | CLI | Its next release |
 | Source out of the folders of this page, such as `config/`, a middleware of `bootstrap/middleware` that uses the storage, a use case that reaches the system: accepted | Rust | Refused by 0.1.0-alpha.7. Cargo itself reads `src/` only |
 | The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | PHP, Rust | As in Go 2.0 and Node.js 0.1: PHP 3.1 and Rust 0.1.0-alpha.7 have them. In Rust, `READ_HEADER_TIMEOUT` also counts for the next request of a connection: hyper has one timer for both, so there is no `IDLE_TIMEOUT` |
+| `app.checks`, `ACCESS_LOG_LEVEL`, `415` to another charset than UTF-8, `Accept-Patch` on `OPTIONS`, a `Vary` that does not depend on the length of a text | All | PHP 3.1, Go 2.1, Node.js 0.1.0-alpha.6 and Rust 0.1.0-alpha.7 have them |
