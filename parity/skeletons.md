@@ -38,4 +38,4 @@ first, with a `gap:` where a version does not have it yet.
 | Seeds, a file per domain | `database/seeds/` | `database/seeds/` | `src/database/seeds/` idiom: Cargo compiles src/ only | `database/seeds/` |
 | Migrations | `database/migrations/` | `database/migrations/` | `database/migrations/` | `database/migrations/` |
 | Files written by the API | `storage/` | `storage/` | `storage/` | `storage/` |
-| Tests, in one folder with a file per domain | `tests/` | `tests/feature/` | `tests/feature/` `tests/` | `tests/feature/` `tests/unit/` `tests/` |
+| Tests, in one folder with a file per domain | `tests/` | `tests/feature/` | `tests/feature/` `tests/` | `tests/feature/` `tests/` |
