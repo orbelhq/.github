@@ -40,7 +40,7 @@ first, with a `gap:` where a version does not have it yet.
 | Routing | `src/Routing/` | `route.go` `path.go` `tree.go` | `orbel/src/router.rs` `orbel/src/router/` | `src/routing/` |
 | Versions of the API | `src/Routing/` `src/Http/Deprecation.php` | `version.go` | `orbel/src/version.rs` `orbel/src/deprecation.rs` | `src/http/` |
 | Validation | `src/Validation/` | `internal/validation/` | `orbel/src/input.rs` | `src/validation/` |
-| OpenAPI | `src/Routing/OpenApi.php` | `openapi.go` `jsonschema.go` | `orbel/src/openapi.rs` `orbel/src/openapi/` | gap: `src/routing/openapi.ts`, until 0.1.0-alpha.6 `src/openapi/` |
+| OpenAPI | `src/Routing/OpenApi.php` | `openapi.go` `jsonschema.go` | `orbel/src/openapi.rs` `orbel/src/openapi/` | `src/routing/openapi.ts` |
 | Page of the routes | `src/Foundation/ApiDocs.php` | `docs.go` `docs/` | `orbel/src/docs.rs` `orbel/src/docs/` | `src/docs/` |
 | MCP | `src/Mcp/` | `mcp.go` `mcp_call.go` `internal/mcp/` | `orbel/src/mcp.rs` `orbel/src/mcp/` | `src/mcp/` |
 | CORS | `src/Cors/` | `cors.go` | `orbel/src/middleware.rs` | `src/cors/` |
@@ -55,7 +55,7 @@ first, with a `gap:` where a version does not have it yet.
 | Settings of the environment | `src/Config/` | `config/` `config.go` | `orbel/src/config.rs` `orbel/src/config/` | `src/config/` |
 | Trusted proxies | `src/Http/TrustedProxies.php` | `proxy.go` | `orbel/src/client.rs` | `src/config/` |
 | Hosts of the API, `421` | `src/Foundation/Hosts.php` | `hosts.go` | `orbel/src/middleware/hosts.rs` | `src/foundation/listener.ts` |
-| Log | `src/Log/` | `accesslog.go` idiom: log/slog of the standard library | `orbel/src/outgoing.rs` idiom: tracing | gap: `src/log/`, until 0.1.0-alpha.6 in `src/config/` |
+| Log | `src/Log/` | `accesslog.go` idiom: log/slog of the standard library | `orbel/src/outgoing.rs` idiom: tracing | `src/log/` |
 | Command orbel | `src/Console/` `bin/orbel` | `console/` `internal/noun/` | `orbel-console/` | `src/console/` |
 | Client of the tests | `src/Testing/` | `orbeltest/` | `orbel/src/testing.rs` `orbel/src/testing/` | `src/testing/` |
 | Tests | `tests/` | `*_test.go` idiom: `go test` compiles a test with the package of its folder, whose private names it may use | `orbel/tests/` | `tests/` |
