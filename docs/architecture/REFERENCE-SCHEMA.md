@@ -179,6 +179,7 @@ everywhere. The routes, the params and the responses of a domain stay in it, wha
 | ↳ use cases | `UserService.php` | `service.go` | `service.rs` | `service.ts` | `UserService.kt` | `UserService.cs` |
 | ↳ model | `User.php` | `user.go` | `user.rs` | `user.ts` | `User.kt` | `User.cs` |
 | Layers | `Domain/`, `Application/`, `Infrastructure/`, `Http/` | `domain/`, `application/`, `infrastructure/`, `http/` | the same, in lower case | the same, in lower case | the same, in lower case | as in PHP |
+| Migrations | `database/migrations/` | `database/migrations/` | `src/database/migrations/` | `database/migrations/` | `database/migrations/` | `database/migrations/` |
 | Seeds | `database/seeds/users.php` | `database/seeds/users.go` | `src/database/seeds/users.rs` | `database/seeds/users.ts` | `database/seeds/Users.kt` | `database/seeds/Users.cs` |
 | Command `orbel` | `orbel` | `cmd/orbel/main.go` | `src/bin/orbel.rs` | `src/orbel.ts` | `orbel` | `orbel` |
 
@@ -359,7 +360,7 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | --- | --- |
 | Case of files and names | PSR-4 in PHP, exported names in Go, `snake_case` in Rust, `camelCase` in TypeScript |
 | `users.rs` beside `users/` in Rust | The module style of the 2018 edition; Clippy refuses `mod.rs` |
-| `src/bootstrap/`, `src/database/seeds/` in Rust | Cargo compiles `src/` only |
+| `src/bootstrap/` and `src/database/`, migrations included, in Rust | Cargo looks for the code in `src/`, seeds included, and one folder holds the database |
 | One class per file, so three params files, in PHP and C# | PSR-4 in PHP, the convention of .NET in C# |
 | `CreateUserParams` in PHP and Node.js, `users.CreateParams` in Go and Rust | The package or the module gives the noun |
 | Handlers in Go and Rust, a controller in PHP and Node.js | `net/http` and Axum name them so; PHP and TypeScript group them in a class |
@@ -436,4 +437,6 @@ The tree of this page, `bootstrap`, an empty source, `examples/`, the two forms 
 PHP 3.0, Go 2.0, Node.js 0.1 and Rust 0.1. "What a client may write" is in PHP 3.2, Go 2.2, Node.js 0.1.0-alpha.8 and
 Rust 0.1.0-alpha.8.
 
-No version misses anything today.
+| Version | What it misses |
+| --- | --- |
+| Rust | The migrations are still in `database/migrations/`: 0.1.0-alpha.10 moves them to `src/database/migrations/` |
