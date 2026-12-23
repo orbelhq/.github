@@ -329,7 +329,10 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | `public/index.php` | The web server runs this file |
 | The output read from the handler in PHP, Go and Rust, given on the route in Node.js (`returns(schema)`) | TypeScript erases its types. PHP has no generics: `returns(UserResponse::class)` says what a `Page` or a `Created` holds |
 | Refusals: exceptions in PHP and Node.js, errors in Go, an enum in Rust | The error model of each language |
-| The answer of an error of a pure domain: `app.problems` in PHP, Go and Node.js, `impl From<OrderError> for Problem` in Rust | The compiler checks the conversion; a rule run in `Table::change` answers a plain `409` with its sentence. `app.problems` refuses an error listed twice, as the compiler does |
+| The answer of an error of a pure domain: `app.problems` in PHP, Go and Node.js, `impl From<OrderError> for Problem` in Rust | The compiler checks the conversion, and asks for a status for each error. `Table::change` gives the error of the rule back, from 0.1.0-alpha.7. `app.problems` refuses an error listed twice, as the compiler does |
+| `thiserror` in the `domain` of a Rust domain in layers, from 0.1.0-alpha.7 | It is compiled away: it writes the `Display` and the `Error` of the enum, and leaves nothing in the program. By hand, the `match` of a `Display` passes the complexity of 5 with a few errors. The check allows it by its name, and no other crate |
+| The databases, `POST /mcp` and `GET /docs` are features of the crate in Rust, from 0.1.0-alpha.7: `sqlite`, by default, `postgres`, `mysql`, `mcp`, `docs` | Cargo compiles a dependency whole, unless a feature leaves a part out |
+| No `IDLE_TIMEOUT` in Rust: `READ_HEADER_TIMEOUT` also counts for the next request of a connection | Hyper has one timer for both |
 | A task that a handler of Rust spawns is not in its transaction | A transaction follows its Tokio task |
 | Go tests beside the code in the core | `go test` compiles them with their package |
 | The root package `orbel` of Go holds `Foundation`, `Http`, `Routing`, `Session`, `Throttle`, `Cors`, `Idempotency`, `Log`, `Filesystem`, and the parts of `Config` and `Mcp` that know the app, a file or a few each | A package of Go is a boundary of imports. These modules share the request and the route: to split them takes a cycle or exported internals, as `net/http` keeps its server, its mux and its cookies together |
@@ -381,5 +384,6 @@ PHP 3.0, Go 2.0, Node.js 0.1 and Rust 0.1.
 | --- | --- | --- |
 | `orbel new --lang=rust` is not in the released CLI: clone `orbelhq/rust` and delete `examples/` | CLI | Its next release |
 | Source out of the folders of this page, such as `config/`, a middleware of `bootstrap/middleware` that uses the storage, a use case that reaches the system: accepted | Rust | Refused by 0.1.0-alpha.7. Cargo itself reads `src/` only |
-| The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | PHP, Rust | As in Go 2.0 and Node.js 0.1: PHP 3.1 and Rust 0.1.0-alpha.7 have them. In Rust, `READ_HEADER_TIMEOUT` also counts for the next request of a connection: hyper has one timer for both, so there is no `IDLE_TIMEOUT` |
+| The `instance` of a problem, the replay of a kept answer, a comparison forgotten, an empty text, a client that left, and the timeouts of the server | PHP, Rust | As in Go 2.0 and Node.js 0.1: PHP 3.1 and Rust 0.1.0-alpha.7 have them. |
+| A handler that answers `401` without `WWW-Authenticate`, or `405` without `Allow` (RFC 9110 §15.5.2, §15.5.6) | PHP, Go, Node.js | To compare with Rust 0.1.0-alpha.7, where it is a logged `500` |
 | `app.checks`, `ACCESS_LOG_LEVEL`, `415` to another charset than UTF-8, `Accept-Patch` on `OPTIONS`, a `Vary` that does not depend on the length of a text | All | PHP 3.1, Go 2.1, Node.js 0.1.0-alpha.6 and Rust 0.1.0-alpha.7 have them |
