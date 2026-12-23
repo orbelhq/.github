@@ -32,14 +32,14 @@ first, with a `gap:` where a version does not have it yet.
 | Server | `src/Foundation/WorkerRunner.php` idiom: FrankenPHP is the server | `serve.go` | `orbel/src/server.rs` | `src/server/` |
 | Dependency container | `src/Container/` idiom: PHP frameworks autowire by PSR-11 | idiom: Go passes its dependencies to constructors | idiom: Rust passes its dependencies as values | idiom: the modules of JavaScript are passed to constructors |
 | Input of a request | `src/Validation/` gap: 2.x reads it in `src/Http/Input.php` | `input.go` `request.go` `nullable/` gap: 2.0 adds `body.go`, 1.x has `bind.go` and `bind_scalar.go` | `orbel/src/extract.rs` `orbel/src/extract/` `orbel/src/input.rs` `orbel/src/input/` `orbel/src/handler.rs` | `src/http/` |
-| Answers and pages | `src/Http/` | `response.go` gap: 2.0 adds `output.go`, 1.x has `returns.go` | `orbel/src/reply.rs` `orbel/src/page.rs` | `src/http/` |
+| Answers and pages | `src/Http/` | `response.go` gap: 2.0 adds `output.go`, 1.x has `returns.go`; 1.x and 2.0 add `file_response.go` and the empty lists, `emptylists*.go` | `orbel/src/reply.rs` `orbel/src/page.rs` | `src/http/` |
 | Headers, ETag and gzip | `src/Http/ETag.php` `src/Foundation/HttpSemantics.php` | `headers.go` `conditional.go` `gzip.go` gap: 1.x has `write_lock.go` and `match.go` to remove | `orbel/src/conditional.rs` `orbel/src/gzip.rs` | `src/headers/` |
 | Errors, RFC 9457 | `src/Http/ProblemDetails.php` | `problem/` gap: 2.0 adds `failure.go` | `orbel/src/problem.rs` | `src/problem/` |
 | Refusals of a business rule | `src/Domain/` | gap: 2.0 has `domain/`, 1.x has `failure/` | gap: the refonte adds `orbel/src/domain.rs`; today each project writes an enum of its own | `src/domain/` |
 | Routing | `src/Routing/` | `tree.go` gap: 2.0 adds `route.go` and `path.go`, 1.x has `router.go` and `method.go` | `orbel/src/router.rs` `orbel/src/router/` | `src/routing/` |
 | Versions of the API | `src/Routing/` gap: 3.0 announces the end of one in `src/Routing/Deprecation.php`, 2.x in `src/Routing/VersionPolicy.php` | gap: 2.0 has `version.go`, 1.x `deprecation.go` | `orbel/src/version.rs` `orbel/src/deprecation.rs` | `src/http/` |
 | Validation | `src/Validation/` | `internal/validation/` | `orbel/src/input.rs` | `src/validation/` |
-| OpenAPI | `src/Routing/OpenApi.php` | `openapi.go` `jsonschema.go` | `orbel/src/openapi.rs` `orbel/src/openapi/` | `src/openapi/` |
+| OpenAPI | `src/Routing/OpenApi.php` | `openapi.go` `jsonschema.go` gap: 1.x and 2.0 add `openapi_operation.go` | `orbel/src/openapi.rs` `orbel/src/openapi/` | `src/openapi/` |
 | Page of the routes | `src/Foundation/ApiDocs.php` | `docs.go` `docs/` | `orbel/src/docs.rs` `orbel/src/docs/` | `src/docs/` |
 | MCP | `src/Mcp/` | `mcp.go` `mcp_call.go` `internal/mcp/` | `orbel/src/mcp.rs` `orbel/src/mcp/` | `src/mcp/` |
 | CORS | `src/Cors/` | `cors.go` | `orbel/src/middleware.rs` | `src/middleware/` |
@@ -48,7 +48,7 @@ first, with a `gap:` where a version does not have it yet.
 | Cache | `src/Cache/` | `cache/` | `orbel/src/cache.rs` `orbel/src/cache/` | `src/cache/` |
 | Tables of the models | `src/Data/` | `store/` | `orbel/src/storage.rs` `orbel/src/storage/` | `src/store/` |
 | Database and migrations | `src/Database/` idiom: one PDO connection per worker, so no pool to limit | `database/` | `orbel/src/database.rs` gap: the refonte adds `orbel/src/date_time.rs`, as sqlx reads a date of each database its own way | `src/database/` `src/postgres/` `src/mysql/` |
-| Files and uploads | `src/Filesystem/` | `upload.go` `internal/atomicfile/` | `orbel/src/file.rs` `orbel/src/upload.rs` `orbel/src/upload/` | `src/files/` |
+| Files and uploads | `src/Filesystem/` | `upload.go` `internal/atomicfile/` gap: 1.x and 2.0 add `upload_files.go` | `orbel/src/file.rs` `orbel/src/upload.rs` `orbel/src/upload/` | `src/files/` |
 | Settings of the environment | `src/Config/` | `config/` `config.go` gap: `config_database.go` of 1.x to remove | `orbel/src/config.rs` `orbel/src/config/` | `src/config/` |
 | Trusted proxies | `src/Http/TrustedProxies.php` | `proxy.go` | `orbel/src/client.rs` | `src/config/` |
 | Hosts of the API, `421` | `src/Foundation/Hosts.php` | `hosts.go` | `orbel/src/middleware/hosts.rs` | `src/server/listener.ts` |
