@@ -393,7 +393,7 @@ Each one has its reason in the language or its official tools. Any other is a dr
 ## A minute to start
 
 ```bash
-orbel new shop --lang=go         # php, go, node or rust
+orbel new shop --lang=go         # php, go, node, rust or kotlin
 cd shop && orbel migrate         # the tables, in SQLite
 orbel serve                      # http://localhost:8000/health
 orbel make resource Product name:string price:number
