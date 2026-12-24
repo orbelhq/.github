@@ -37,7 +37,7 @@ In the folder of the project, `orbel up` starts the API with Docker on [http://l
 | Go | [go-framework](https://github.com/orbelhq/go-framework) | [go](https://github.com/orbelhq/go) | [2.x](https://orbelhq.com/go/2.x/installation) |
 | Rust | [rust-framework](https://github.com/orbelhq/rust-framework) | [rust](https://github.com/orbelhq/rust) | [1.x](https://github.com/orbelhq/rust#readme), on [crates.io](https://crates.io/crates/orbel) |
 | TypeScript (Node.js) | [node-framework](https://github.com/orbelhq/node-framework) | [node](https://github.com/orbelhq/node) | [1.x](https://github.com/orbelhq/node#readme), on [npm](https://www.npmjs.com/package/@orbel/framework) |
-| Kotlin | [kotlin-framework](https://github.com/orbelhq/kotlin-framework) | [kotlin](https://github.com/orbelhq/kotlin) | [0.x](https://github.com/orbelhq/kotlin#readme), in alpha, on [Maven Central](https://central.sonatype.com/artifact/com.orbelhq/orbel) |
+| Kotlin | [kotlin-framework](https://github.com/orbelhq/kotlin-framework) | [kotlin](https://github.com/orbelhq/kotlin) | [0.x](https://orbelhq.com/kotlin/0.x/installation), in alpha, on [Maven Central](https://central.sonatype.com/artifact/com.orbelhq/orbel) |
 
 | Tool | Role |
 | --- | --- |
