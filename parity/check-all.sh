@@ -7,7 +7,7 @@ clones=$(mktemp -d)
 trap 'rm -rf "$clones"' EXIT
 status=0
 
-for language in php go rust node; do
+for language in php go rust node kotlin; do
 	for pair in "cores $language-framework" "skeletons $language"; do
 		table=${pair% *}
 		repository=${pair#* }
