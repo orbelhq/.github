@@ -459,7 +459,6 @@ PHP 3.0, Go 2.0, Node.js 1.0 and Rust 1.0. "What a client may write" is in PHP 3
 
 | Missing | Where |
 | --- | --- |
-| `orbel db reset` and `orbel make seed` | the next minor version of each core |
 | The seeds in `bootstrap/app` | the next version of the skeletons of Go and Rust: `bootstrap/routes` declares them until then |
-| The seeds found in their folder | the next minor version of the PHP and Node.js cores, then their skeletons: `bootstrap/app` names them until then |
+| The seeds found in their folder | the next version of the skeletons of PHP and Node.js: `bootstrap/app` names them until then |
 | The name of the model in each file of a domain, `user.service.ts` | the next version of the core and of the skeleton of Node.js: `service.ts` until then |
