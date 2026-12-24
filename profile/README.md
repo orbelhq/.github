@@ -17,7 +17,7 @@ The code of an application is organised by business domain. Each domain is a mod
 façade and four layers, and the check of the project watches over their boundaries, whether a developer
 or an AI coding agent wrote the code.
 
-Orbel follows the same design in every language it supports: PHP, Go, Rust and Node.js. The documentation is on [orbelhq.com](https://orbelhq.com/docs).
+Orbel follows the same design in every language it supports: PHP, Go, Rust, Node.js and Kotlin, which is in alpha. The documentation is on [orbelhq.com](https://orbelhq.com/docs).
 
 ## Getting Started
 
@@ -43,6 +43,7 @@ In the folder of the project, `orbel up` starts the API with Docker on http://lo
 | Go | [go-framework](https://github.com/orbelhq/go-framework) | [go](https://github.com/orbelhq/go) | [1.x](https://orbelhq.com/go/1.x/installation) |
 | Rust | [rust-framework](https://github.com/orbelhq/rust-framework) | [rust](https://github.com/orbelhq/rust) | [1.x](https://github.com/orbelhq/rust#readme), on [crates.io](https://crates.io/crates/orbel) |
 | TypeScript (Node.js) | [node-framework](https://github.com/orbelhq/node-framework) | [node](https://github.com/orbelhq/node) | [1.x](https://github.com/orbelhq/node#readme), on [npm](https://www.npmjs.com/package/@orbel/framework) |
+| Kotlin | [kotlin-framework](https://github.com/orbelhq/kotlin-framework) | [kotlin](https://github.com/orbelhq/kotlin) | [0.x](https://github.com/orbelhq/kotlin#readme), in alpha, on [Maven Central](https://central.sonatype.com/artifact/com.orbelhq/orbel) |
 
 | Tool | Role |
 | --- | --- |
@@ -68,7 +69,7 @@ Pick the repository that holds what you want to change:
 | The files of a new PHP project, its example domain, its recipes for AI agents | [php](https://github.com/orbelhq/php) | [`CONTRIBUTING.md`](https://github.com/orbelhq/php/blob/2.x/CONTRIBUTING.md) |
 | The same for a new Go project | [go](https://github.com/orbelhq/go) | [`AGENTS.md`](https://github.com/orbelhq/go/blob/1.x/AGENTS.md) |
 | The Docker image or its services | [capsule](https://github.com/orbelhq/capsule) | [`AGENTS.md`](https://github.com/orbelhq/capsule/blob/1.x/AGENTS.md) |
-| The same in Rust or TypeScript | [rust-framework](https://github.com/orbelhq/rust-framework), [node-framework](https://github.com/orbelhq/node-framework) | `AGENTS.md` in each repository |
+| The same in Rust, TypeScript or Kotlin | [rust-framework](https://github.com/orbelhq/rust-framework), [node-framework](https://github.com/orbelhq/node-framework), [kotlin-framework](https://github.com/orbelhq/kotlin-framework) | `AGENTS.md` in each repository |
 | The documentation | [docs](https://github.com/orbelhq/docs) | [`README.md`](https://github.com/orbelhq/docs/blob/main/README.md) |
 | The desktop app | [station](https://github.com/orbelhq/station) | [`AGENTS.md`](https://github.com/orbelhq/station/blob/0.x/AGENTS.md) |
 | The global `orbel` command | [cli](https://github.com/orbelhq/cli) | [`AGENTS.md`](https://github.com/orbelhq/cli/blob/0.x/AGENTS.md) |

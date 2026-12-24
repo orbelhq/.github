@@ -1,12 +1,12 @@
 # Reference schema of Orbel
 
-Orbel is one framework, written once in each language: PHP, Go, Rust and Node.js (TypeScript), then Kotlin and C#. This
+Orbel is one framework, written once in each language: PHP, Go, Rust, Node.js (TypeScript) and Kotlin, then C#. This
 page is the canonical source of what the versions share. Whoever knows one version, a person or an AI agent, finds the same
 concept, under the same name, at the same place in another.
 
 - This page says **what is the same and why something differs**.
 - [parity/cores.md](../../parity/cores.md) and [parity/skeletons.md](../../parity/skeletons.md) say **which file holds
-  each concept**; the CI of the eight repositories checks them.
+  each concept**; the CI of the ten repositories checks them.
 - A change starts here, then reaches every version. A difference that this page does not explain is a drift to fix.
 
 ## Principles
@@ -183,7 +183,7 @@ everywhere. The routes, the params and the responses of a domain stay in it, wha
 | Seeds | `database/seeds/users.php` | `database/seeds/users.go` | `src/database/seeds/users.rs` | `database/seeds/users.ts` | `database/seeds/Users.kt` | `database/seeds/Users.cs` |
 | Command `orbel` | `orbel` | `cmd/orbel/main.go` | `src/bin/orbel.rs` | `src/orbel.ts` | `orbel` | `orbel` |
 
-Kotlin and C# are not written yet: their columns say where they start from.
+C# is not written yet: its column says where it starts from.
 
 ## The tree of a core
 
