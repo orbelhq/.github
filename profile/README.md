@@ -27,13 +27,15 @@ Install the `orbel` command, with Homebrew on macOS and Linux
 ```bash
 brew install orbelhq/tap/orbel
 
-orbel new my-api              # in PHP, with PHP 8.4+ and Composer
-orbel new my-api --lang=go    # or in Go, with Go 1.26+ and Git
-orbel new my-api --lang=rust  # or in Rust, with rustup and Git
-orbel new my-api --lang=node  # or in TypeScript, with Node.js 26+ and Git
+orbel new my-api                # in PHP, with PHP 8.4+ and Composer
+orbel new my-api --lang=go      # or in Go, with Go 1.26+ and Git
+orbel new my-api --lang=rust    # or in Rust, with rustup and Git
+orbel new my-api --lang=node    # or in TypeScript, with Node.js 26+ and Git
+orbel new my-api --lang=kotlin  # or in Kotlin, with a JDK 21 and Git
 ```
 
-In the folder of the project, `orbel up` starts the API with Docker on http://localhost:8000.
+In the folder of the project, `orbel up` starts the API with Docker on http://localhost:8000. In Kotlin, it is `orbel serve`,
+without Docker.
 
 ## Projects
 
