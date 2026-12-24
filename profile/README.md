@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/orbelhq/.github/main/profile/art/orbel-logotype.svg" alt="Orbel" width="260">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/orbelhq/.github/main/profile/art/orbel-logotype-reverse.svg">
+    <img src="https://raw.githubusercontent.com/orbelhq/.github/main/profile/art/orbel-logotype.svg" alt="Orbel" width="260">
+  </picture>
 </p>
 
 <p align="center"><strong>Production APIs, domain by domain.</strong></p>
