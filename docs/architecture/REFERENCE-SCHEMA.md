@@ -118,8 +118,8 @@ return [
 
 ```text
 bootstrap/
-  app                 what every domain shares: middlewares, limits, the status of the errors, as typed code
-  routes              one line per domain, per version, then the seeds
+  app                 what every domain shares: middlewares, limits, the status of the errors, the seeds, as typed code
+  routes              one line per domain, per version
   middleware/         the technical middlewares of the project, when it has some
 <source>/             the domains, and nothing else: empty in a new project
 database/migrations/  SQL files, applied by `orbel migrate`
@@ -253,7 +253,8 @@ A project is a modular monolith. The boundaries go between the roles and between
 | `params`, model | themselves | every other role |
 | `response` | the model | `service`, the storage |
 | Another domain, seeds | the service, the params it takes and the model | `routes`, `controller`, `response` |
-| `bootstrap/routes` | `routes` or the module of each domain, the seeds | everything else |
+| `bootstrap/routes` | `routes` or the module of each domain | everything else |
+| `bootstrap/app` | the core, `bootstrap/middleware`, the errors of the domains, the migrations and the seeds | their `routes`, the storage |
 | `bootstrap/middleware` | HTTP and the core | the storage, a domain beside its routes or its module |
 
 In a domain in layers:
@@ -297,9 +298,9 @@ A limit of requests is code, in `bootstrap/app`: `throttle(60 requests, 1 minute
 ## Commands
 
 `orbel <words>`, the same words in every project, `--json` for a program:
-`about`, `ai install`, `cache clear`, `cache prune`, `check`, `db seed`, `down`, `list`, `logs`, `make api`, `make migration`,
-`make resource`, `mcp`, `migrate`, `migrate status`, `openapi`, `routes`, `serve`, `up`, `version deprecate`,
-`version new`.
+`about`, `ai install`, `cache clear`, `cache prune`, `check`, `db reset`, `db seed`, `down`, `list`, `logs`, `make api`,
+`make migration`, `make resource`, `mcp`, `migrate`, `migrate status`, `openapi`, `routes`, `serve`, `up`,
+`version deprecate`, `version new`.
 
 The answers of `--json` have the same keys:
 
@@ -308,10 +309,19 @@ The answers of `--json` have the same keys:
 | `routes` | `{"routes": [{method, path, version, handler, summary, tool, input}]}`: `version` is `null` without one, `input` a JSON Schema |
 | `list` | `{"version": "...", "commands": [{name, description}]}` |
 | `make resource`, `make migration`, `version new`, `version deprecate` | `{"files": [...], "next": "..."}`; `make api` adds `skipped` and `refused` |
+| `migrate`, `db reset` | `{"applied": [...]}`: the files of the migrations that it applied |
 | `migrate status` | `{"migrations": [{name, applied_at}]}`: `applied_at` is `null` while pending |
 | `about` | `database` is `sqlite`, `postgres` or `mysql` |
 
 A line that is not written well exits with `2`, a failure with `1`. `db seed` runs in one transaction: all the rows or none.
+
+`db reset` erases the whole database, then applies the migrations again; `db seed` then fills it afresh. It erases the file
+of SQLite, the open schema of PostgreSQL and the database of MySQL. It runs with `APP_ENV` at `local`, `development` or
+`testing` only: any other value exits with `1` before it erases anything, and `production` is the default. It asks nothing,
+takes no option that forces it, and is not a tool of `orbel mcp`.
+
+The seeds concern the database, not the routes: `bootstrap/app` declares them, in their order, and `database/seeds/` holds
+them.
 
 A migration is applied by `orbel migrate`, never by the start of the API: several instances start at once, and a
 deployment chooses when its tables change.
@@ -436,4 +446,7 @@ What a version still misses is written here, never hidden. An entry leaves with 
 The tree of this page, `bootstrap`, an empty source, `examples/`, the two forms of a domain and the modules of a core, is in
 PHP 3.0, Go 2.0, Node.js 1.0 and Rust 1.0. "What a client may write" is in PHP 3.2, Go 2.2, Node.js 1.0 and Rust 1.0.
 
-No version misses anything today.
+| Missing | Where |
+| --- | --- |
+| `orbel db reset` | the next minor version of each core |
+| The seeds in `bootstrap/app` | the next version of each skeleton: `bootstrap/routes` declares them until then |
