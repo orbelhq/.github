@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/orbelhq/.github/main/profile/art/orbel-logotype-reverse.svg">
-    <img src="https://raw.githubusercontent.com/orbelhq/.github/main/profile/art/orbel-logotype.svg" alt="Orbel" width="260">
+    <img src="https://raw.githubusercontent.com/orbelhq/.github/main/profile/art/orbel-logotype.svg" alt="Orbel" width="300">
   </picture>
 </p>
 
@@ -19,13 +19,15 @@ Orbel follows the same design in every language it supports: PHP, Go, Rust, Type
 
 Install the `orbel` command with Homebrew on macOS and Linux ([other systems](https://github.com/orbelhq/cli#installation)), then create a project:
 
-    brew install orbelhq/tap/orbel
+```bash
+brew install orbelhq/tap/orbel
 
-    orbel new my-api                # in PHP, with PHP 8.4+ and Composer
-    orbel new my-api --lang=go      # or in Go, with Go 1.26+ and Git
-    orbel new my-api --lang=rust    # or in Rust, with rustup and Git
-    orbel new my-api --lang=node    # or in TypeScript, with Node.js 26+ and Git
-    orbel new my-api --lang=kotlin  # or in Kotlin, with JDK 21 and Git
+orbel new my-api                # in PHP, with PHP 8.4+ and Composer
+orbel new my-api --lang=go      # or in Go, with Go 1.26+ and Git
+orbel new my-api --lang=rust    # or in Rust, with rustup and Git
+orbel new my-api --lang=node    # or in TypeScript, with Node.js 26+ and Git
+orbel new my-api --lang=kotlin  # or in Kotlin, with JDK 21 and Git
+```
 
 In the folder of the project, `orbel up` starts the API with Docker on [http://localhost:8000](http://localhost:8000). In Kotlin, run `orbel serve` without Docker.
 
@@ -61,6 +63,7 @@ Pick the repository that holds what you want to change:
 | The same in Go | [go-framework](https://github.com/orbelhq/go-framework) | [`ARCHITECTURE.md`](https://github.com/orbelhq/go-framework/blob/2.x/ARCHITECTURE.md) |
 | The files of a new PHP project, examples, recipes for AI agents | [php](https://github.com/orbelhq/php) | [`CONTRIBUTING.md`](https://github.com/orbelhq/php/blob/3.x/CONTRIBUTING.md) |
 | The same for a new Go project | [go](https://github.com/orbelhq/go) | [`AGENTS.md`](https://github.com/orbelhq/go/blob/2.x/AGENTS.md) |
+| The Docker image or its services | [capsule](https://github.com/orbelhq/capsule) | [`AGENTS.md`](https://github.com/orbelhq/capsule/blob/3.x/AGENTS.md) |
 | The same in Rust, TypeScript or Kotlin | [rust-framework](https://github.com/orbelhq/rust-framework), [node-framework](https://github.com/orbelhq/node-framework), [kotlin-framework](https://github.com/orbelhq/kotlin-framework) | `AGENTS.md` in each repository |
 | The documentation | [docs](https://github.com/orbelhq/docs) | [`README.md`](https://github.com/orbelhq/docs/blob/main/README.md) |
 | The desktop app | [station](https://github.com/orbelhq/station) | [`AGENTS.md`](https://github.com/orbelhq/station/blob/0.x/AGENTS.md) |
