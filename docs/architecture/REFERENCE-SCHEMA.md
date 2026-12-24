@@ -118,12 +118,12 @@ return [
 
 ```text
 bootstrap/
-  app                 what every domain shares: middlewares, limits, the status of the errors, the seeds, as typed code
+  app                 what every domain shares: middlewares, limits, the status of the errors, as typed code
   routes              one line per domain, per version
   middleware/         the technical middlewares of the project, when it has some
 <source>/             the domains, and nothing else: empty in a new project
 database/migrations/  SQL files, applied by `orbel migrate`
-database/seeds/       rows for development, a file per domain
+database/seeds/       rows for development, a file per domain, added by `orbel db seed`
 storage/              files written by the API: the SQLite database, cache, uploads
 tests/unit/           tests of the rules, without HTTP nor a database
 tests/feature/        tests that call the API as a client does
@@ -181,7 +181,7 @@ everywhere. The routes, the params and the responses of a domain stay in it, wha
 | ↳ model | `User.php` | `user.go` | `user.rs` | `user.ts` | `User.kt` | `User.cs` |
 | Layers | `Domain/`, `Application/`, `Infrastructure/`, `Http/` | `domain/`, `application/`, `infrastructure/`, `http/` | the same, in lower case | the same, in lower case | the same, in lower case | as in PHP |
 | Migrations | `database/migrations/` | `database/migrations/` | `src/database/migrations/` | `database/migrations/` | `database/migrations/` | `database/migrations/` |
-| Seeds | `database/seeds/users.php` | `database/seeds/users.go` | `src/database/seeds/users.rs` | `database/seeds/users.ts` | `database/seeds/Users.kt` | `database/seeds/Users.cs` |
+| Seeds | `database/seeds/0001_users.php` | `database/seeds/users.go` | `src/database/seeds/users.rs` | `database/seeds/0001_users.ts` | `database/seeds/Users.kt` | `database/seeds/Users.cs` |
 | Command `orbel` | `orbel` | `cmd/orbel/main.go` | `src/bin/orbel.rs` | `src/orbel.ts` | `orbel` | `orbel` |
 
 C# is not written yet: its column says where it starts from.
@@ -256,7 +256,7 @@ A project is a modular monolith. The boundaries go between the roles and between
 | `response` | the model | `service`, the storage |
 | Another domain, seeds | the service, the params it takes and the model | `routes`, `controller`, `response` |
 | `bootstrap/routes` | `routes` or the module of each domain | everything else |
-| `bootstrap/app` | the core, `bootstrap/middleware`, the errors of the domains, the migrations and the seeds | their `routes`, the storage |
+| `bootstrap/app` | the core, `bootstrap/middleware`, the errors of the domains, and in Go and Rust the seeds, with the migrations in Rust | their `routes`, the storage |
 | `bootstrap/middleware` | HTTP and the core | the storage, a domain beside its routes or its module |
 
 In a domain in layers:
@@ -306,7 +306,7 @@ A limit of requests is code, in `bootstrap/app`: `throttle(60 requests, 1 minute
 
 `orbel <words>`, the same words in every project, `--json` for a program:
 `about`, `ai install`, `cache clear`, `cache prune`, `check`, `db reset`, `db seed`, `down`, `list`, `logs`, `make api`,
-`make migration`, `make resource`, `mcp`, `migrate`, `migrate status`, `openapi`, `routes`, `serve`, `up`,
+`make migration`, `make resource`, `make seed`, `mcp`, `migrate`, `migrate status`, `openapi`, `routes`, `serve`, `up`,
 `version deprecate`, `version new`.
 
 The answers of `--json` have the same keys:
@@ -315,7 +315,7 @@ The answers of `--json` have the same keys:
 | --- | --- |
 | `routes` | `{"routes": [{method, path, version, handler, summary, tool, input}]}`: `version` is `null` without one, `input` a JSON Schema |
 | `list` | `{"version": "...", "commands": [{name, description}]}` |
-| `make resource`, `make migration`, `version new`, `version deprecate` | `{"files": [...], "next": "..."}`; `make api` adds `skipped` and `refused` |
+| `make resource`, `make migration`, `make seed`, `version new`, `version deprecate` | `{"files": [...], "next": "..."}`; `make api` adds `skipped` and `refused` |
 | `migrate`, `db reset` | `{"applied": [...]}`: the files of the migrations that it applied |
 | `migrate status` | `{"migrations": [{name, applied_at}]}`: `applied_at` is `null` while pending |
 | `about` | `database` is `sqlite`, `postgres` or `mysql` |
@@ -327,8 +327,10 @@ of SQLite, the open schema of PostgreSQL and the database of MySQL. It runs with
 `testing` only: any other value exits with `1` before it erases anything, and `production` is the default. It asks nothing,
 takes no option that forces it, and is not a tool of `orbel mcp`.
 
-The seeds concern the database, not the routes: `bootstrap/app` declares them, in their order, and `database/seeds/` holds
-them.
+The seeds concern the database, not the routes, and the core finds them. In PHP and Node.js, `db seed` runs every file of
+`database/seeds/`, in the order of their numbers, as the migrations. A compiled language needs an import: in Go and Rust, a
+line of `bootstrap/app` names each seed, in the order that they run. `make seed orders` writes the file, and that line where
+there is one; the seed adds no row until its number is given.
 
 A migration is applied by `orbel migrate`, never by the start of the API: several instances start at once, and a
 deployment chooses when its tables change.
@@ -384,6 +386,7 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | Handlers in Go and Rust, a controller in PHP and Node.js | `net/http` and Axum name them so; PHP and TypeScript group them in a class |
 | Dependencies by the container in PHP, by hand elsewhere | PSR-11 autowiring is the idiom of PHP. In the other versions, the compiler or the type checker refuses a dependency that nobody gives, so none has a container |
 | Path, query and body in one tagged struct in Go | A handler of Go takes one input; its tags say where each field comes from |
+| The seeds: the files of a folder in PHP and Node.js, a line of `bootstrap/app` in Go and Rust | A compiled program holds only what its code names |
 | `public/index.php` | The web server runs this file |
 | The output read from the handler in PHP, Go and Rust, given on the route in Node.js (`returns(schema)`) | TypeScript erases its types. PHP has no generics: `returns(UserResponse::class)` says what a `Page` or a `Created` holds |
 | Refusals: exceptions in PHP and Node.js, errors in Go, an enum in Rust | The error model of each language |
@@ -456,8 +459,9 @@ PHP 3.0, Go 2.0, Node.js 1.0 and Rust 1.0. "What a client may write" is in PHP 3
 
 | Missing | Where |
 | --- | --- |
-| `orbel db reset` | the next minor version of each core |
+| `orbel db reset` and `orbel make seed` | the next minor version of each core |
 | `app.services`, and the port without an adapter that stops a worker | the next minor version of the PHP core |
 | The variables of a project in the configuration | the next minor version of the Go and Node.js cores |
-| The seeds in `bootstrap/app` | the next version of each skeleton: `bootstrap/routes` declares them until then |
+| The seeds in `bootstrap/app` | the next version of the skeletons of Go and Rust: `bootstrap/routes` declares them until then |
+| The seeds found in their folder | the next minor version of the PHP and Node.js cores, then their skeletons: `bootstrap/app` names them until then |
 | The name of the model in each file of a domain, `user.service.ts` | the next version of the core and of the skeleton of Node.js: `service.ts` until then |
