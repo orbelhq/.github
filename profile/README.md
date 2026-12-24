@@ -42,6 +42,7 @@ In the folder of the project, `orbel up` starts the API with Docker on [http://l
 | Tool | Role |
 | --- | --- |
 | [cli](https://github.com/orbelhq/cli) | The global `orbel` command: creates projects and runs their commands |
+| [capsule](https://github.com/orbelhq/capsule) | The Docker tool of Orbel projects in PHP for development: picks the PHP version, adds PostgreSQL or MySQL |
 | [station](https://github.com/orbelhq/station) | The desktop app that runs Orbel projects in PHP without installing PHP or Docker, in early development |
 | [docs](https://github.com/orbelhq/docs) | The documentation site, [orbelhq.com](https://orbelhq.com) |
 | [homebrew-tap](https://github.com/orbelhq/homebrew-tap) | The Homebrew formula of the `orbel` command |
