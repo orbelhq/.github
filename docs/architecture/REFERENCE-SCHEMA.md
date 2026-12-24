@@ -159,6 +159,7 @@ One folder, with a file per role. A file whose role is empty does not exist.
   infrastructure/     the adapters of the ports: SQL, the clients of other APIs
   http/               the routes, the controller, the params and the responses
   module              binds each port to its adapter, gives the errors a status, declares the routes
+  service             only when another domain calls this one: the use cases that it may call, ready to use
 ```
 
 Both forms live side by side in a project, and the check of each version holds both. The layers have these four names
@@ -239,7 +240,8 @@ In Go, the package gives the noun: `users.Service`, not `users.UserService`.
 | Request sent twice | `route.idempotent()`, experimental | `routes` | The key belongs to a client, a method and a path. `400` without it, `409` while the first one runs, with what is left of its lease in `Retry-After`, `422` with another body. A second answer says `Idempotent-Replayed: true`. The start fails without its table |
 | Events and outbox | none | none | A domain calls the service of another one. An outbox enters this page with the first need |
 | Security | sessions, throttle, CORS, hosts, proxies, limits, headers | `bootstrap/app`, `requireSession` on a group or a route | Safe by default; a project opens what it needs |
-| Configuration | the settings read once at start | `.env` | A wrong value stops the start |
+| Configuration | the settings read once at start, and the variables that a project adds | `.env`; the module reads those of its adapters | A wrong value stops the start |
+| Dependencies | the constructors; in PHP, `app.services` and a container behind it | `bootstrap/app`, or the module of the domain | A class receives what it uses, and never looks it up. A missing port stops the build, or the worker in PHP |
 
 ## Boundaries
 
@@ -262,10 +264,15 @@ In a domain in layers:
 | From | May use | Never |
 | --- | --- | --- |
 | `domain` | itself and the values of the language | Orbel, a library, the storage, HTTP, every other layer |
-| `application` | `domain`, the use cases of another domain | `infrastructure`, `http`, the storage, HTTP |
-| `infrastructure` | `domain`, `application`, the storage, the clients of other APIs | `http` |
+| `application` | `domain` | `infrastructure`, `http`, the storage, HTTP |
+| `infrastructure` | `domain`, `application`, the storage, the clients of other APIs, the `service` of another domain | `http` |
 | `http` | `application`, `domain` | `infrastructure`, the storage |
-| the module | every layer of its domain | another domain |
+| the module | every layer of its domain, the `service` of another domain | everything else of another domain |
+| `service` | every layer of its domain but `http` | `http`, everything of another domain but its `service` |
+
+A domain calls another one through its `service`, whatever the form of the two. A flat domain names it in the constructor
+of its own service. In a domain in layers, a use case asks for a port, whose adapter calls that service. The `routes` or
+the module builds it, `customers.NewService(app.Storage())` in Go; in PHP, the container gives `CustomerService`.
 
 PHP lists the namespaces of the first line in `orbel.pure` of `phpstan.neon.dist`, as a namespace may have any name. In the
 other versions the folder `domain` says it, so there is nothing to set.
@@ -374,7 +381,7 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | One class per file, so three params files, in PHP and C# | PSR-4 in PHP, the convention of .NET in C# |
 | `CreateUserParams` in PHP and Node.js, `users.CreateParams` in Go and Rust | The package or the module gives the noun |
 | Handlers in Go and Rust, a controller in PHP and Node.js | `net/http` and Axum name them so; PHP and TypeScript group them in a class |
-| Dependencies by the container in PHP, by hand elsewhere | PSR-11 autowiring is the idiom of PHP |
+| Dependencies by the container in PHP, by hand elsewhere | PSR-11 autowiring is the idiom of PHP. In the other versions, the compiler or the type checker refuses a dependency that nobody gives, so none has a container |
 | Path, query and body in one tagged struct in Go | A handler of Go takes one input; its tags say where each field comes from |
 | `public/index.php` | The web server runs this file |
 | The output read from the handler in PHP, Go and Rust, given on the route in Node.js (`returns(schema)`) | TypeScript erases its types. PHP has no generics: `returns(UserResponse::class)` says what a `Page` or a `Created` holds |
@@ -449,4 +456,6 @@ PHP 3.0, Go 2.0, Node.js 1.0 and Rust 1.0. "What a client may write" is in PHP 3
 | Missing | Where |
 | --- | --- |
 | `orbel db reset` | the next minor version of each core |
+| `app.services`, and the port without an adapter that stops a worker | the next minor version of the PHP core |
+| The variables of a project in the configuration | the next minor version of the Go and Node.js cores |
 | The seeds in `bootstrap/app` | the next version of each skeleton: `bootstrap/routes` declares them until then |
