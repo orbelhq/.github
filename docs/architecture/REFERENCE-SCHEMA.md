@@ -173,11 +173,11 @@ everywhere. The routes, the params and the responses of a domain stay in it, wha
 | What every domain shares | `bootstrap/app.php` | `bootstrap/app.go` | `src/bootstrap/app.rs` | `bootstrap/app.ts` | `bootstrap/App.kt` | `bootstrap/App.cs` |
 | The list of the domains | `bootstrap/routes.php` | `bootstrap/routes.go` | `src/bootstrap/routes.rs` | `bootstrap/routes.ts` | `bootstrap/Routes.kt` | `bootstrap/Routes.cs` |
 | Domain | `src/Users/` | `internal/users/` | `src/users.rs`, `src/users/` | `src/users/` | `users/` under its package | `src/Users/` |
-| ↳ routes | `UserRoutes.php` | `routes.go` | `routes.rs` | `routes.ts` | `UserRoutes.kt` | `UserRoutes.cs` |
-| ↳ entry | `UserController.php` | `handler.go` | `handlers.rs` | `controller.ts` | `UserController.kt` | `UserController.cs` |
-| ↳ input | `CreateUserParams.php`, one file each | `params.go` | `params.rs` | `params.ts` | `UserParams.kt` | `CreateUserParams.cs`, one file each |
-| ↳ output | `UserResponse.php` | `response.go` | `response.rs` | `response.ts` | `UserResponse.kt` | `UserResponse.cs` |
-| ↳ use cases | `UserService.php` | `service.go` | `service.rs` | `service.ts` | `UserService.kt` | `UserService.cs` |
+| ↳ routes | `UserRoutes.php` | `routes.go` | `routes.rs` | `user.routes.ts` | `UserRoutes.kt` | `UserRoutes.cs` |
+| ↳ entry | `UserController.php` | `handler.go` | `handlers.rs` | `user.controller.ts` | `UserController.kt` | `UserController.cs` |
+| ↳ input | `CreateUserParams.php`, one file each | `params.go` | `params.rs` | `user.params.ts` | `UserParams.kt` | `CreateUserParams.cs`, one file each |
+| ↳ output | `UserResponse.php` | `response.go` | `response.rs` | `user.response.ts` | `UserResponse.kt` | `UserResponse.cs` |
+| ↳ use cases | `UserService.php` | `service.go` | `service.rs` | `user.service.ts` | `UserService.kt` | `UserService.cs` |
 | ↳ model | `User.php` | `user.go` | `user.rs` | `user.ts` | `User.kt` | `User.cs` |
 | Layers | `Domain/`, `Application/`, `Infrastructure/`, `Http/` | `domain/`, `application/`, `infrastructure/`, `http/` | the same, in lower case | the same, in lower case | the same, in lower case | as in PHP |
 | Migrations | `database/migrations/` | `database/migrations/` | `src/database/migrations/` | `database/migrations/` | `database/migrations/` | `database/migrations/` |
@@ -379,6 +379,7 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | `users.rs` beside `users/` in Rust | The module style of the 2018 edition; Clippy refuses `mod.rs` |
 | `src/bootstrap/` and `src/database/`, migrations included, in Rust | Cargo looks for the code in `src/`, seeds included, and one folder holds the database |
 | One class per file, so three params files, in PHP and C# | PSR-4 in PHP, the convention of .NET in C# |
+| `user.service.ts` in Node.js, `service.go` in Go, `service.rs` in Rust | An editor shows the name of a file without its folder. In Go and Rust, the package or the module is the name that the code reads |
 | `CreateUserParams` in PHP and Node.js, `users.CreateParams` in Go and Rust | The package or the module gives the noun |
 | Handlers in Go and Rust, a controller in PHP and Node.js | `net/http` and Axum name them so; PHP and TypeScript group them in a class |
 | Dependencies by the container in PHP, by hand elsewhere | PSR-11 autowiring is the idiom of PHP. In the other versions, the compiler or the type checker refuses a dependency that nobody gives, so none has a container |
@@ -459,3 +460,4 @@ PHP 3.0, Go 2.0, Node.js 1.0 and Rust 1.0. "What a client may write" is in PHP 3
 | `app.services`, and the port without an adapter that stops a worker | the next minor version of the PHP core |
 | The variables of a project in the configuration | the next minor version of the Go and Node.js cores |
 | The seeds in `bootstrap/app` | the next version of each skeleton: `bootstrap/routes` declares them until then |
+| The name of the model in each file of a domain, `user.service.ts` | the next version of the core and of the skeleton of Node.js: `service.ts` until then |
