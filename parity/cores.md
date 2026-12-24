@@ -35,7 +35,7 @@ first, with a `gap:` where a version does not have it yet.
 | Input of a request | `src/Validation/` `src/Foundation/InputReader.php` | `input.go` `body.go` `request.go` `nullable/` | `orbel/src/extract.rs` `orbel/src/extract/` `orbel/src/input.rs` `orbel/src/input/` `orbel/src/handler.rs` | `src/http/` | `src/main/kotlin/com/orbelhq/orbel/validation/` `src/main/kotlin/com/orbelhq/orbel/routing/Arguments.kt` |
 | Answers and pages | `src/Http/` | `response.go` `output.go` | `orbel/src/reply.rs` `orbel/src/page.rs` `orbel/src/reply/` | `src/http/` | `src/main/kotlin/com/orbelhq/orbel/routing/Answers.kt` `src/main/kotlin/com/orbelhq/orbel/data/Page.kt` |
 | Headers, ETag and gzip | `src/Http/ETag.php` `src/Foundation/HttpSemantics.php` | `headers.go` `conditional.go` `gzip.go` | `orbel/src/conditional.rs` `orbel/src/gzip.rs` `orbel/src/conditional/` | `src/headers/` | `src/main/kotlin/com/orbelhq/orbel/http/` |
-| Errors, RFC 9457 | `src/Http/ProblemDetails.php` | `problem/` `failure.go` | `orbel/src/problem.rs` | `src/problem/` | `src/main/kotlin/com/orbelhq/orbel/http/HttpProblem.kt` `src/main/kotlin/com/orbelhq/orbel/foundation/Problems.kt` |
+| Errors, RFC 9457 | `src/Http/ProblemDetails.php` | `problem/` `failure*.go` | `orbel/src/problem.rs` | `src/problem/` | `src/main/kotlin/com/orbelhq/orbel/http/HttpProblem.kt` `src/main/kotlin/com/orbelhq/orbel/foundation/Problems.kt` |
 | Refusals of a business rule | `src/Domain/` | `domain/` | `orbel/src/domain.rs` | `src/domain/` | `src/main/kotlin/com/orbelhq/orbel/domain/` |
 | Routing | `src/Routing/` | `route.go` `path.go` `tree.go` | `orbel/src/router.rs` `orbel/src/router/` | `src/routing/` | `src/main/kotlin/com/orbelhq/orbel/routing/` |
 | Versions of the API | `src/Routing/` `src/Http/Deprecation.php` | `version.go` | `orbel/src/version.rs` `orbel/src/deprecation.rs` | `src/http/` | `src/main/kotlin/com/orbelhq/orbel/routing/Mount.kt` `src/main/kotlin/com/orbelhq/orbel/http/Deprecation.kt` |
@@ -44,7 +44,7 @@ first, with a `gap:` where a version does not have it yet.
 | Page of the routes | `src/Foundation/ApiDocs.php` | `docs.go` `docs/` | `orbel/src/docs.rs` `orbel/src/docs/` | `src/docs/` | gap: no page yet, only `GET /openapi.json` |
 | MCP | `src/Mcp/` | `mcp.go` `mcp_call.go` `internal/mcp/` | `orbel/src/mcp.rs` `orbel/src/mcp/` | `src/mcp/` | gap: no MCP server yet |
 | CORS | `src/Cors/` | `cors.go` | `orbel/src/middleware.rs` | `src/cors/` | `src/main/kotlin/com/orbelhq/orbel/cors/` |
-| Limit of requests | `src/Throttle/` | `throttle.go` | `orbel/src/middleware/` | `src/throttle/` | `src/main/kotlin/com/orbelhq/orbel/throttle/` |
+| Limit of requests | `src/Throttle/` | `throttle*.go` | `orbel/src/middleware/` | `src/throttle/` | `src/main/kotlin/com/orbelhq/orbel/throttle/` |
 | Sessions | `src/Session/` | `session.go` `session_rotate.go` `session_account.go` `session_store.go` | `orbel/src/session.rs` `orbel/src/session/` `orbel/src/token.rs` | `src/session/` | `src/main/kotlin/com/orbelhq/orbel/session/` |
 | Cache | `src/Cache/` | `cache/` | `orbel/src/cache.rs` `orbel/src/cache/` | `src/cache/` | `src/main/kotlin/com/orbelhq/orbel/cache/` |
 | JSON and dates | `src/Codec/` | `response.go` idiom: `encoding/json` and `time` are the codec, and what they lack is with the answers | `orbel/src/date_time.rs` idiom: `serde` and `time` are the codec | `src/http/reply.ts` idiom: `JSON` and `Date` are the codec | `src/main/kotlin/com/orbelhq/orbel/codec/` |
