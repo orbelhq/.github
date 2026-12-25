@@ -241,7 +241,7 @@ In Go, the package gives the noun: `users.Service`, not `users.UserService`.
 | Errors of a pure domain | `app.problems`: an error of the project, its status, `type` and `title` | `bootstrap/app`, or the module of the domain | The domain imports nothing of Orbel. In Go, a type (`ProblemOf`) or one error (`ProblemIs`) |
 | Version of an aggregate | `Precondition.version`, `Response.etag`; the version itself for a use case that compares it, `IfMatchVersion` in Go | `controller` | Strong comparison: `412`, or `428` when the route requires `If-Match` |
 | Request sent twice | `route.idempotent()`, experimental | `routes` | The key belongs to a client, a method and a path. `400` without it, `409` while the first one runs, with what is left of its lease in `Retry-After`, `422` with another body. A second answer says `Idempotent-Replayed: true`. The start fails without its table |
-| Work that runs later | `enqueue`, `enqueueAt`, `app.jobs(...)`, the worker | `jobs`; `service` enqueues; `bootstrap/routes` declares | Recorded in the transaction of the data that asks for it. See [Background jobs](#background-jobs) |
+| Work that runs later | `enqueue`, `enqueueAt`, `cancel`, `reschedule`, `schedule`, `app.jobs(...)`, the worker | `jobs`; `service` enqueues; `bootstrap/routes` declares | Recorded in the transaction of the data that asks for it. See [Background jobs](#background-jobs) |
 | Events | none | none | A domain calls the service of another one. What must follow a write, even after a failure, is a job |
 | Security | sessions, throttle, CORS, hosts, proxies, limits, headers | `bootstrap/app`, `requireSession` on a group or a route | Safe by default; a project opens what it needs |
 | Configuration | the settings read once at start, and the variables that a project adds | `.env`; the module reads those of its adapters | A wrong value stops the start |
@@ -296,50 +296,101 @@ is a row of the database of the project, and nothing else has to be installed.
 | Recorded with its data | `enqueue` writes in the open transaction: the data and the job are both kept, or neither is. Without an open transaction, the job is recorded alone |
 | Not lost | Once its transaction is committed, a job stays in the table until it succeeds or a person deletes it. A crash of the API or of the worker loses none; the database keeps it as safely as any other row |
 | Run at least once, so **maybe twice** | A worker that stops after the work and before it deletes the row leaves a job that runs again. So does a job longer than its lease, and its two runs may then overlap |
-| Not before its time | It starts at its time or later, once a worker is free |
+| Not before its time | It starts at its time or later, once a worker is free. Without load, less than 500 ms later: a worker waits for a job, the database answers at once, and `JOB_POLL_INTERVAL` is at its default or under |
 
 A handler must therefore give the same result when it runs twice. It receives the id of the job, the same at each attempt:
 it stores that id under a unique constraint in the transaction of its own write, or sends it as the idempotency key of the
-API that it calls. The core opens no transaction around a handler.
+API that it calls. The core opens no transaction around a handler, unless the handler asks for
+[one that also ends the job](#the-effect-and-the-end-in-one-transaction).
 
-No order is guaranteed between two jobs, and no time by which a job is done.
+A priority says which job a worker takes first, not which one ends first. No other order is guaranteed between two jobs,
+and no time by which a job is done.
 
 ### Names
 
 | Concept | Name |
 | --- | --- |
-| Module, table | `Jobs`, `orbel_jobs` |
+| Module | `Jobs` |
+| Tables | `orbel_jobs`, `orbel_job_schedules`, `orbel_job_workers` |
 | Name of a job | The domain, a dot, the verb, in `snake_case`: `orders.send_receipt`, 100 characters at most. It is stored, so it is the same text in every language |
-| Record a job | `enqueue(name, payload)`, or `enqueueAt(name, payload, time)` for later; the case follows the language |
-| Declare the jobs | `app.jobs(...)` in `bootstrap/routes`, a line per domain, beside its routes. A name declared twice stops the start |
+| Record a job | `enqueue(name, payload)`, `enqueue(name, payload, options)`, or `enqueueAt(name, payload, time)`, which is `enqueue` with the option `at` alone; the case follows the language |
+| Change a job that waits | `cancel(name, key)`, `reschedule(name, key, time)` |
+| End a job with its effect | `job.complete(work)`, in its handler |
+| Declare a regular job | `schedule(name, cron, options)`, in the `jobs` of the domain |
+| Declare the jobs | `app.jobs(...)` in `bootstrap/routes`, a line per domain, beside its routes: its handlers and its schedules. A name declared twice stops the start |
 | Run them | the worker, `orbel jobs work` |
 
-`enqueue` refuses, as an error of the program and before it writes, a name that is not declared and a payload over 65535
-bytes. A payload holds ids rather than copies of the data, and never a secret: it is stored in clear.
+The options of `enqueue`, all of them optional:
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `at` | now | The time before which the job does not start |
+| `key` | none | Its [unique key](#a-unique-key): 1 to 200 characters among the letters and digits of ASCII and `.`, `_`, `:`, `/`, `-` |
+| `priority` | `normal` | `high`, `normal` or `low` |
+| `max_attempts` | `JOB_MAX_ATTEMPTS` | Attempts before it is `failed`, from 1 |
+| `retry_wait` | 30 seconds | The wait after its first failure, that doubles after each other one: from 1 second to 1 hour |
+| `lease` | `JOB_LEASE` | The time that a worker holds it for an attempt, from 1 second |
+| `expires_at` | none | The time from which no attempt starts |
+
+`enqueue` writes the values in the row, defaults included: a setting that changes later does not touch a job already
+recorded. It refuses, as an error of the program and before it writes, a name that is not declared, a payload over 65535
+bytes, an option out of its bounds, and an `expires_at` that is not after `at`. A payload holds ids rather than copies of
+the data, and never a secret: it is stored in clear. So is a key.
+
+`enqueue` answers the `id` of the job, its `state`, and `created`: `false` when a job with the same key was already there.
 
 In a domain in layers, a use case asks for a port, whose adapter enqueues.
 
-### The table
+### The tables
 
-A migration of the project creates it. A project that declares a job does not start without it, and one that declares none
-does not need it.
+One migration of the project creates the three. A project that declares a job does not start without them, and one that
+declares none does not need them.
+
+`orbel_jobs` holds the jobs:
 
 | Column | SQLite | PostgreSQL | MySQL | Holds |
 | --- | --- | --- | --- | --- |
 | `id` | `TEXT` | `CHAR(36)` | `CHAR(36)` | Primary key: a UUID given by the core, never used again |
 | `name` | `TEXT` | `VARCHAR(100)` | `VARCHAR(100)` | The name of the job |
 | `payload` | `TEXT` | `TEXT` | `TEXT` | A JSON object in UTF-8, 65535 bytes at most, the limit of `TEXT` in MySQL |
+| `unique_key` | `TEXT` | `VARCHAR(200)` | `VARCHAR(200) CHARACTER SET ascii COLLATE ascii_bin` | Its key, `NULL` without one. The collation makes MySQL tell `a` from `A`, as the two others do |
 | `state` | `TEXT` | `VARCHAR(10)` | `VARCHAR(10)` | `queued`, `running` or `failed` |
+| `priority` | `INTEGER` | `SMALLINT` | `SMALLINT` | `1` for `high`, `2` for `normal`, `3` for `low` |
 | `attempts` | `INTEGER` | `INTEGER` | `INTEGER` | Times that a worker took it, `0` at first |
+| `max_attempts` | `INTEGER` | `INTEGER` | `INTEGER` | Attempts before it is `failed` |
+| `retry_wait_ms` | `INTEGER` | `BIGINT` | `BIGINT` | The wait after its first failure, in milliseconds |
+| `lease_ms` | `INTEGER` | `BIGINT` | `BIGINT` | How long a worker holds it, in milliseconds |
+| `expires_at` | `INTEGER` | `BIGINT` | `BIGINT` | The time from which no attempt starts, `NULL` without one |
 | `available_at` | `INTEGER` | `BIGINT` | `BIGINT` | When a worker may take it: its time, its next attempt or the end of its lease. `NULL` when `failed` |
 | `lease_id` | `TEXT` | `CHAR(36)` | `CHAR(36)` | A new UUID at each attempt, that says which worker holds it. `NULL` unless `running` |
 | `last_error` | `TEXT` | `TEXT` | `TEXT` | The message of the last failure, without its trace nor a NUL character, cut at 2000 characters. `NULL` before one |
 | `created_at` | `INTEGER` | `BIGINT` | `BIGINT` | When it was recorded |
 
-Every column but `available_at`, `lease_id` and `last_error` is `NOT NULL`. One index, on `(available_at, id)`, finds the
-next job; the failed ones, whose `available_at` is `NULL`, never slow it down.
+Every column but `unique_key`, `expires_at`, `available_at`, `lease_id` and `last_error` is `NOT NULL`. It has two indexes:
 
-A time is a whole number of seconds since 1970 in UTC. "Now" is the clock of the database, so that two servers whose
+- `(priority, available_at, id)` finds the next job of each priority; the failed ones, whose `available_at` is `NULL`,
+  never slow it down.
+- `(name, unique_key)`, unique, holds one job by key. The three databases let any number of rows have a `NULL` key.
+
+`orbel_job_schedules` holds a row for each [regular job](#regular-jobs), all of its columns `NOT NULL`:
+
+| Column | SQLite | PostgreSQL | MySQL | Holds |
+| --- | --- | --- | --- | --- |
+| `name` | `TEXT` | `VARCHAR(100)` | `VARCHAR(100)` | Primary key: the name of the job |
+| `cron` | `TEXT` | `VARCHAR(200)` | `VARCHAR(200)` | The expression that gave `next_at` |
+| `time_zone` | `TEXT` | `VARCHAR(100)` | `VARCHAR(100)` | The time zone that gave `next_at` |
+| `next_at` | `INTEGER` | `BIGINT` | `BIGINT` | The time of the next run |
+
+`orbel_job_workers` holds a row for each [worker](#the-signs-of-life), all of its columns `NOT NULL`:
+
+| Column | SQLite | PostgreSQL | MySQL | Holds |
+| --- | --- | --- | --- | --- |
+| `id` | `TEXT` | `CHAR(36)` | `CHAR(36)` | Primary key: a UUID that the worker takes when it starts |
+| `started_at` | `INTEGER` | `BIGINT` | `BIGINT` | When it started |
+| `seen_at` | `INTEGER` | `BIGINT` | `BIGINT` | Its last sign of life |
+| `expected_by` | `INTEGER` | `BIGINT` | `BIGINT` | When its next sign of life is due at the latest |
+
+A time is a whole number of milliseconds since 1970 in UTC. "Now" is the clock of the database, so that two servers whose
 clocks differ agree on a lease.
 
 ### The states
@@ -349,23 +400,52 @@ enqueue ─► queued ─► running ─► the row is deleted: done
              ▲          │
              ├──────────┤ failure or end of the lease, attempts left
              │          ▼
-             └─────── failed      no attempt left
+             └─────── failed      no attempt left, or expired
           orbel jobs retry
 ```
 
 | From | To | When | What changes |
 | --- | --- | --- | --- |
-| none | `queued` | `enqueue` | `attempts` is `0`, `available_at` is now or the time asked for |
-| `queued`, or `running` whose lease ended | `running` | A worker takes it | `attempts` + 1, a new `lease_id`, `available_at` is now + `JOB_LEASE` |
-| `running` | deleted | The handler succeeds | A log line at the `info` level says it: the table keeps no history |
-| `running` | `queued` | The handler fails, attempts left | `last_error`, no `lease_id`, `available_at` is now + the wait below |
-| `running` | `failed` | The handler fails, or the lease ended, with `attempts` at `JOB_MAX_ATTEMPTS` or over | `last_error`, no `lease_id`, `available_at` is `NULL`. Logged as an error |
-| `failed` | `queued` | `orbel jobs retry` | `attempts` is `0`, `available_at` is now |
+| none | `queued` | `enqueue`, or the time of a regular job | `attempts` is `0`, `available_at` is now or the time asked for |
+| `queued` | `queued` | `reschedule` | `available_at` is the time asked for |
+| `queued` | deleted | `cancel` | A log line at the `info` level says it |
+| `queued`, or `running` whose lease ended | `running` | A worker takes it | `attempts` + 1, a new `lease_id`, `available_at` is now + `lease_ms` |
+| `running` | deleted | The handler succeeds, or `job.complete` commits | A log line at the `info` level says it: the table keeps no history |
+| `running` | `queued` | The handler fails, attempts left, and the next one starts before `expires_at` | `last_error`, no `lease_id`, `available_at` is now + the wait below |
+| `running` | `failed` | The handler fails, or the lease ended, with `attempts` at `max_attempts` or over | `last_error`, no `lease_id`, `available_at` is `NULL`. Logged as an error |
+| `queued` or `running` | `failed` | The job expired: a worker finds it at `expires_at` or after, or its next attempt would start then | The same; `last_error` is `the job expired`, after the message of the handler when it has just failed |
+| `failed` | `queued` | `orbel jobs retry` | `attempts` is `0`, `available_at` is now, `expires_at` is `NULL`: the person who asks wants it to run |
+
+### A unique key
+
+A key belongs to a name: `orders.send_receipt` and `orders.cancel_unpaid` may both use `order:42`. A job holds its key as
+long as its row exists, `running` and `failed` included; once it succeeds or is deleted, the key is free.
+
+- `enqueue` with a key already held records nothing and changes nothing: neither the payload, nor the time, nor another
+  option. It answers the `id` and the `state` of the job that is there, and `created` is `false`. The program thus sees a
+  `failed` job that holds its key.
+- `cancel` deletes a job that waits, and `reschedule` gives it another time, now when that time is past. A job that waits
+  for its next attempt is waiting too, and keeps its `attempts`.
+- The three write in the open transaction, as any `enqueue`: a rollback undoes them.
+
+`cancel` and `reschedule` answer a value, never an error, and change nothing unless it is the first one:
+
+| Answer | Meaning |
+| --- | --- |
+| `cancelled`, `rescheduled` | It was `queued`, and it is done |
+| `running` | It has already started: it goes on, and may run again if it fails |
+| `failed` | It has no attempt left: `orbel jobs retry` or `orbel jobs delete` decides |
+| `not_found` | No job holds this key: never recorded, already succeeded, or deleted |
+| `expires_first` | For `reschedule` alone: the time asked for is not before its `expires_at` |
+
+The state answered is the one that decided, whatever a worker does meanwhile: [each database](#on-each-database) has its
+way to hold the row.
 
 ### Retries
 
-- The wait after failure number `n` is `30 × 2^(n-1)` seconds, one hour at most: 30 s, 1 min, 2 min, 4 min... With the 10
-  attempts by default, a job outlives an outage of about three hours before it is `failed`.
+- The wait after failure number `n` is `retry_wait × 2^(n-1)`, one hour at most. By default: 30 s, 1 min, 2 min, 4 min...
+  With the 10 attempts by default, a job outlives an outage of about three hours before it is `failed`.
+- `expires_at` stops no handler: an attempt that started before it goes on, and may succeed after it.
 - An attempt counts when the worker takes the job, not when it ends: a job that kills its worker each time ends up
   `failed` as well, with `the lease ended` as its `last_error`.
 - A name that the worker does not know, or a payload that its handler cannot read, is a failure like another. A job that
@@ -376,37 +456,139 @@ enqueue ─► queued ─► running ─► the row is deleted: done
 
 A worker runs one job at a time; several processes run several. It repeats these steps:
 
-1. Read the first row whose `available_at` is now or before, in the order of `available_at`, then `id`. Without one, wait
-   `JOB_POLL_INTERVAL`.
+1. Record the [regular jobs](#regular-jobs) whose time has come. Then read now and, for each of the three priorities, the
+   first row whose `available_at` is not `NULL`, in the order of `available_at`, then `id`. Choose the row of the highest
+   priority among those whose `available_at` is now or before.
+   Without one, sleep until the earliest `available_at` or `next_at`, `JOB_POLL_INTERVAL` at most, and start again.
 2. Take it with one `UPDATE`, whose `WHERE` holds the `id`, the `attempts` that were read, and `available_at` still now or
-   before. One row changed: the job is its own. None: another worker was faster, so back to 1. A job whose lease ended
-   without an attempt left becomes `failed` by the same `UPDATE`, and does not run.
+   before. One row changed: the job is its own. None: another worker was faster, or the job was cancelled or moved, so back
+   to 1. A job that expired, or whose lease ended without an attempt left, becomes `failed` by an `UPDATE` with the same
+   `WHERE`, and does not run.
 3. Run the handler, out of any transaction of the worker.
 4. Delete the row, or write the failure, `WHERE` the `id` and the `lease_id` are still its own. No row changed: the lease
-   ended and the job is no longer its own, which is logged as a warning.
+   ended and the job is no longer its own, which is logged as a warning. After a `job.complete` that committed, there is
+   nothing left to write.
 
-Steps 1, 2 and 4 are each a transaction of their own. A lease is not renewed: `JOB_LEASE` is longer than the longest job,
-and a handler longer than that is split. When the database does not answer, the worker logs it and tries again after
-`JOB_POLL_INTERVAL`. When it is asked to stop, it takes no other job and gives the one in progress `SHUTDOWN_TIMEOUT`; a job
-cut there runs again at the end of its lease.
+Steps 1, 2 and 4 are each a transaction of their own, and each regular job of step 1 has its own too.
+
+- **The order.** The priority comes first, then the time, then the `id`. It is strict: a `low` job waits as long as a
+  higher one is due. Step 1 reads one row by priority through the index, however many jobs wait or are planned for later.
+- **The wake.** The length of the sleep is counted from the now of the database that step 1 read, never from the clock of
+  the server. A job planned in advance starts at its time; one recorded during the sleep is seen `JOB_POLL_INTERVAL`
+  later at most, 250 ms by default. Both are under the 500 ms promised.
+- **The lease.** It is not renewed: that of a job is longer than its longest run. A longer handler asks for a longer
+  `lease`, or is split.
+- **An outage.** When the database does not answer, the worker logs it and tries again after 1 second.
+- **The stop.** When it is asked to stop, it takes no other job and gives the one in progress `SHUTDOWN_TIMEOUT`; a job cut
+  there runs again at the end of its lease.
+
+### The effect and the end in one transaction
+
+By default, the handler writes, then the worker deletes the row: a crash between the two makes the job run again. A handler
+whose effect is in the database of the project may end the job itself, with `job.complete(work)`:
+
+1. The core opens a transaction and deletes the row, `WHERE` the `id` and the `lease_id` are still its own. No row changed:
+   it rolls back, does not run `work`, and gives the handler an error that says that the lease ended.
+2. It runs `work`, whose writes join the transaction, as do those of the services and of `enqueue`.
+3. It commits: the effect and the end are both kept. When `work` fails, it rolls back both, and gives the error back to the
+   handler: the attempt fails as any other.
+
+The effect of `work` in this database is thus kept **once**, even when the job runs twice. What `work` does elsewhere is
+not: the call of another API stays before `job.complete`, with the id of the job as its idempotency key, and never inside,
+where it would hold the locks of the database.
+
+A second `job.complete` in an attempt is an error of the program. A handler that fails after a `job.complete` that
+committed does not run again: its error is logged, and the job is done. When the connection breaks during the commit, the
+worker writes the failure as in step 4: it finds no row if the commit was kept, and the job runs again if it was not.
+
+### Regular jobs
+
+`schedule(name, cron, options)` stands in the `jobs` of a domain, beside the handler of the same name. Each time of the
+expression records an ordinary job, whose payload is `{"scheduled_at": 1767225600000}`, the time planned. A name has one
+schedule at most.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `time_zone` | `UTC` | A name of the IANA database, such as `Europe/Paris`; no offset such as `+02:00` |
+| `missed` | `once` | `once`, or `skip`: what becomes of a run whose time passed without a worker |
+| `priority`, `max_attempts`, `retry_wait`, `lease` | those of `enqueue` | Given to each job that it records |
+
+**The expression.** Five fields, separated by one space: minute (0-59), hour (0-23), day of the month (1-31), month (1-12)
+and day of the week (0-6, 0 is Sunday). A field is `*`, a number, a range `1-5`, a step `*/15` or `0-30/10`, or a list of
+these separated by commas. No name (`MON`), no `@daily`, no seconds. When neither of the two fields of the day begins with
+`*`, a day that matches one of them is enough; otherwise it matches both. The whole is 200 characters at most.
+
+These stop the start: an expression that is not written so, one whose day never exists (`0 0 30 2 *`), an unknown time
+zone, a name without a handler, and a name with two schedules.
+
+**The time zone.** The core computes the times from the data of the language or of the system, and never asks the
+database: SQLite knows no zone by its name, and those of MySQL are to be loaded by hand. When the clocks change:
+
+| Hour field | An hour that is skipped | An hour that comes twice |
+| --- | --- | --- |
+| Begins with `*` | Nothing runs for it | It runs both times |
+| Any other | The run takes place once, as soon as the clocks have moved | It runs the first time only |
+
+**One run, whatever the number of workers.** Every worker does this in step 1, for each row of `orbel_job_schedules` whose
+`next_at` is now or before, in one transaction:
+
+1. `UPDATE` the row with the first time after now as its `next_at`, `WHERE` the `name`, the `next_at` that was read, and the
+   `cron` and `time_zone` that this worker declares. No row changed: another worker did it, or declares another expression;
+   nothing more is written.
+2. Record the job, available now. Both writes are kept, or neither is.
+
+Each run is a job of its own: a run longer than the interval overlaps the next one when several workers are free.
+
+**A missed run.** The time planned is the last one of the expression that is not after now, searched back from now rather
+than one by one from `next_at`. It is missed when it is more than 60 seconds old.
+
+- `once` records one job for it, however many times passed meanwhile.
+- `skip` records none, and logs it at the `info` level. A worker alone and busy for more than a minute at the time planned
+  makes it miss the run too: use `once`, or a second worker.
+- A run that is not missed is recorded in both cases, once.
+
+**A schedule that changes.** A worker that starts adds the rows that are missing, and gives those whose `cron` or
+`time_zone` changed their new values. In both cases, `next_at` is the first time after now: a new schedule has missed
+nothing. While two releases run, the last worker started decides, so a deployment ends with the start of the new ones. A
+row that no code declares runs nothing; the migration that goes with the removal of a schedule deletes it.
+
+### The signs of life
+
+A worker writes its row of `orbel_job_workers` when it starts, every 10 seconds while it waits, in the transaction that
+takes a job, and once the job has ended. `seen_at` is now, and `expected_by` is now + 30 seconds, plus `lease_ms` when it
+takes a job: a handler may keep the whole process busy, so nothing is asked of the worker before the end of the lease.
+
+- A worker is **late** once `expected_by` is past: it crashed, it is blocked, or it cannot reach the database.
+- One that stops cleanly deletes its row. One that starts deletes the rows whose `expected_by` is more than a day old.
+- The write inserts the row when it is missing, so a worker paused for more than a day comes back by itself.
+
+A job is late once its `available_at` is past, in the state `queued`, or `running` with a lease that ended. Its age is now
+minus `available_at`. `orbel jobs status` gives the signs of the workers and the age of the oldest late job: an age that
+grows says that the workers are stopped, or too few.
 
 ### On each database
 
-The rules need only a transaction, an index and an `UPDATE` that says how many rows it changed. No version uses
-`SKIP LOCKED`, that SQLite lacks, nor `LISTEN`, that only PostgreSQL has.
+The rules need only a transaction, two indexes, an `UPDATE` that says how many rows it changed, and an `INSERT` that bears a
+key already there. No version uses `SKIP LOCKED`, that SQLite lacks, nor `LISTEN`, that only PostgreSQL has.
 
 | | SQLite | PostgreSQL | MySQL |
 | --- | --- | --- | --- |
 | Two workers take one job | One writer at a time: the second `UPDATE` finds `available_at` moved | The second waits for the row, then reads its `WHERE` again, at the default level `READ COMMITTED` | The second waits for the row, then reads its last committed version. The table is InnoDB |
-| Now | `CAST(strftime('%s', 'now') AS INTEGER)` | `CAST(FLOOR(EXTRACT(EPOCH FROM clock_timestamp())) AS BIGINT)` | `UNIX_TIMESTAMP()` |
+| Now, in milliseconds | `CAST(strftime('%s', 'now') AS INTEGER) * 1000 + CAST(substr(strftime('%f', 'now'), 4) AS INTEGER)` | `CAST(FLOOR(EXTRACT(EPOCH FROM clock_timestamp()) * 1000) AS BIGINT)` | `TIMESTAMPDIFF(MICROSECOND, '1970-01-01', UTC_TIMESTAMP(3)) DIV 1000`, that the time zone of the session does not change |
+| Next job | For each priority, `WHERE priority = ? AND available_at IS NOT NULL ORDER BY available_at, id LIMIT 1`, through the index | The same | The same |
+| Two `enqueue` with one key | `INSERT ... ON CONFLICT (name, unique_key) DO UPDATE SET unique_key = excluded.unique_key`, then a read of the row in the same transaction | The same. The second waits for the transaction of the first; the conflict does not break its own transaction, as an error would | `INSERT ... ON DUPLICATE KEY UPDATE unique_key = unique_key`, then a read `FOR UPDATE`, as a plain one may show an older version. Never `INSERT IGNORE`, that hides other errors |
+| `created` | The `id` read is the one just given | The same | The same: the number of rows changed depends on a flag of the connection |
+| `cancel`, `reschedule` | The `DELETE` or the `UPDATE` first, `WHERE` the state is `queued` and, for `reschedule`, `expires_at` is `NULL` or after the time asked for: it locks the file, so the state read next is the one that decided | `SELECT ... FOR UPDATE` of the row, then the write | `SELECT ... FOR UPDATE` of the row, then the write |
+| `job.complete` | The `DELETE` locks the file until the commit: `work` is short, as every other write waits | The `DELETE` locks the row: a worker that wants it after the lease waits, then finds it gone | As PostgreSQL. The tables that `work` writes are InnoDB too: another engine does not roll back |
+| One run of a regular job | One writer at a time: the second `UPDATE` finds `next_at` moved | The second waits for the row, then reads its `WHERE` again | The second waits for the row, then reads its last committed version |
+| Missing row of a schedule or a worker | `INSERT ... ON CONFLICT` on the primary key | The same | `INSERT ... ON DUPLICATE KEY UPDATE` |
 | Limit | The API and its workers share the file, so one machine | none | none |
 
 ### Out of the scope
 
 - Real time: no WebSocket, no server-sent events, no push to a client that waits for a job.
 - Any service to install beside the database: no Redis, no message broker.
-- Jobs that repeat on a calendar, priorities, several queues, chains of jobs, and the result of a job. Each one enters
-  this page with the first need.
+- Several queues, chains of jobs, and the result of a job. Each one enters this page with the first need.
 
 ## Settings
 
@@ -427,12 +609,13 @@ The same names everywhere. A version that lacks one says so in "State" below.
 | `DATABASE_MAX_CONNECTIONS` | `25` | Open connections of a process; PHP opens one by worker, and does not read it |
 | `READ_HEADER_TIMEOUT`, `READ_TIMEOUT`, `WRITE_TIMEOUT`, `IDLE_TIMEOUT` | `10`, `60`, `60`, `120` | Seconds that the server waits for a client; in PHP, FrankenPHP has its own |
 | `SHUTDOWN_TIMEOUT` | `10` | Seconds that the requests in flight get when the API stops, and the job in progress when its worker does; in PHP, FrankenPHP decides, and what stops the worker |
-| `JOB_LEASE` | `300` | Seconds that a worker holds a job, after which another one may take it |
-| `JOB_MAX_ATTEMPTS` | `10` | Attempts before a job is `failed` |
-| `JOB_POLL_INTERVAL` | `1` | Seconds that a worker without a job waits before it looks again |
+| `JOB_LEASE` | `300` | Seconds that a worker holds a job, after which another one may take it; a job may have its own |
+| `JOB_MAX_ATTEMPTS` | `10` | Attempts before a job is `failed`; a job may have its own |
+| `JOB_POLL_INTERVAL` | `250` | Milliseconds, and not seconds, that a worker without a job sleeps at most before it looks again |
 | `TRUSTED_PROXIES` | none | Proxies whose `X-Forwarded-For` is read |
 
-The three settings of the jobs are whole numbers from 1.
+The three settings of the jobs are whole numbers: from 1 for the first two, from 10 to 10000 for `JOB_POLL_INTERVAL`. Over
+250, a job recorded while the workers sleep may start more than 500 ms after its time.
 
 A limit of requests is code, in `bootstrap/app`: `throttle(60 requests, 1 minute)`.
 
@@ -453,7 +636,7 @@ The answers of `--json` have the same keys:
 | `migrate`, `db reset` | `{"applied": [...]}`: the files of the migrations that it applied |
 | `migrate status` | `{"migrations": [{name, applied_at}]}`: `applied_at` is `null` while pending |
 | `about` | `database` is `sqlite`, `postgres` or `mysql` |
-| `jobs status` | `{"queued": 3, "running": 1, "failed": 1, "failures": [{id, name, attempts, created_at, last_error}]}`: `failures` holds the 100 failed jobs recorded last |
+| `jobs status` | `{"queued": 3, "running": 1, "failed": 1, "oldest_late_ms": 1200, "workers": [{id, started_at, seen_at, late}], "failures": [{id, name, attempts, created_at, last_error}]}`: `oldest_late_ms` is the age of the oldest late job, `null` without one; `workers` holds the 100 seen last, and `late` is a boolean; `failures` holds the 100 failed jobs recorded last. The times are those of the tables, in milliseconds |
 | `jobs retry`, `jobs delete` | `{"id": "..."}` |
 
 A line that is not written well exits with `2`, a failure with `1`. `db seed` runs in one transaction: all the rows or none.
@@ -546,7 +729,7 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | The size of a form in PHP is also that of `upload_max_filesize` and `post_max_size` | PHP reads the form before the code runs |
 | No timeouts of the server in PHP, and no line for a client that left | The server that runs PHP has the timeouts, and PHP ends a script whose client left without an error |
 | A worker of PHP starts while the database or a check fails; `GET /ready` tells | A server of PHP restarts its workers all along: one that refused to start would stop an API that runs |
-| Without the table of the idempotency keys, or that of the jobs when one is declared, a worker of PHP does not start, and `GET /ready` answers `500` under PHP-FPM | PHP-FPM starts the API again for each request |
+| Without the table of the idempotency keys, or those of the jobs when one is declared, a worker of PHP does not start, and `GET /ready` answers `500` under PHP-FPM | PHP-FPM starts the API again for each request |
 | Without the extension `pcntl`, `orbel jobs work` in PHP is cut at once when it is stopped, and its job runs again at the end of its lease | PHP reads the signals of the system through this extension, which Windows does not have |
 | No mutation test in Node.js | StrykerJS has no official runner for `bun test`, and running every test for each mutant takes days |
 | `bun test` runs the tests of the Node.js core, and `servers/` and `bun run node` run its server, its databases and `tests/http` on Node.js itself. A project uses Node.js alone | Bun is the toolchain of the core, Node.js runs the code |
@@ -599,5 +782,5 @@ PHP 3.0, Go 2.0, Node.js 1.0 and Rust 1.0. "What a client may write" is in PHP 3
 
 | Missing | Where |
 | --- | --- |
-| [Background jobs](#background-jobs): the module `Jobs`, its table, its settings and the commands `orbel jobs` | a next version of PHP, Go, Rust, Node.js and Kotlin |
+| [Background jobs](#background-jobs): the module `Jobs`, its tables, its settings and the commands `orbel jobs` | a next version of PHP, Go, Rust, Node.js and Kotlin |
 | `orbel db reset`, `orbel make seed` and the seeds in `bootstrap/app` | a next version of Kotlin: `bootstrap/Routes.kt` declares the seeds until then |
