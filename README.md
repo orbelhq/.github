@@ -19,4 +19,33 @@ idiom or an official tool of a language makes a difference.
 A new module or folder starts here: add its line with a `gap:` for each version that does not have it yet, then open
 the pull request of the version. Remove the `gap:` once the version has it.
 
-The table compares the files, not the behaviour nor the public API: those are left to the review.
+The table compares the files. The HTTP contract below compares the behaviour, and the public API is left to the review.
+
+## HTTP contract
+
+One suite of tests, in `contract/`, calls a running server and checks its responses, its errors, its OpenAPI document, its
+sessions and its limit of requests. It is written with the `unittest` of Python, as the other tests of this repository, and
+installs nothing. The server is the [witness application](contract/APPLICATION.md) that each core provides; the same page
+lists the differences wanted between the languages.
+
+A core runs it from its own CI, at a fixed version: the same commit of this repository, written twice.
+
+```yaml
+jobs:
+  contract:
+    uses: orbelhq/.github/.github/workflows/contract.yml@<commit>
+    with:
+      version: <commit>
+      command: <the command that migrates, seeds and starts the witness application>
+```
+
+Without `command`, the suite calls the server that already runs at `url`. To run it by hand:
+
+```bash
+CONTRACT_URL=http://127.0.0.1:8000 python3 -m unittest discover -s contract
+```
+
+Wait a minute between two runs on one server, as the suite uses up the limit of requests.
+
+`python3 -m unittest discover -s tests -p 'test_contract*.py'` checks the suite itself: it has to pass a fake server that
+conforms, and to fail each faulty one of `tests/fake_faults.py`.

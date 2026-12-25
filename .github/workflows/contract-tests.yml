@@ -1,0 +1,30 @@
+name: Contract tests
+
+# The suite judges the cores, so it is judged first: it has to pass a conforming server and to fail each faulty one.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  fakes:
+    name: Conforming and faulty servers
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The suite passes a conforming server and fails each faulty one
+        run: python3 -m unittest discover --verbose --start-directory tests --pattern 'test_contract*.py'
+
+  workflow:
+    name: Workflow of the other repositories
+    uses: ./.github/workflows/contract.yml
+    with:
+      version: ${{ github.sha }}
+      command: python3 tests/fake_server.py
