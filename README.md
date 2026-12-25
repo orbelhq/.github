@@ -20,3 +20,13 @@ A new module or folder starts here: add its line with a `gap:` for each version 
 the pull request of the version. Remove the `gap:` once the version has it.
 
 The table compares the files, not the behaviour nor the public API: those are left to the review.
+
+## Log format
+
+[docs/architecture/LOG-FORMAT.md](docs/architecture/LOG-FORMAT.md) fixes what every version writes in its log, with a JSON
+Schema and examples. `.github/workflows/tests.yml` checks them, as these commands do, in a virtual environment of Python:
+
+```bash
+pip install --requirement tests/requirements.txt
+python3 -m unittest discover --start-directory tests
+```

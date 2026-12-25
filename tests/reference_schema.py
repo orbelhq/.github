@@ -5,8 +5,8 @@ SCHEMA = ROOT / "docs" / "architecture" / "REFERENCE-SCHEMA.md"
 DATABASES = ("SQLite", "PostgreSQL", "MySQL")
 
 
-def section(heading):
-    lines = SCHEMA.read_text(encoding="utf-8").splitlines()
+def section(heading, page=SCHEMA):
+    lines = page.read_text(encoding="utf-8").splitlines()
     level = heading.index(" ")
     body = []
     for line in lines[lines.index(heading) + 1 :]:
@@ -17,10 +17,10 @@ def section(heading):
     return "\n".join(body)
 
 
-def rows(heading):
+def rows(heading, page=SCHEMA):
     cells = [
         [cell.strip() for cell in line.strip("|").split("|")]
-        for line in section(heading).splitlines()
+        for line in section(heading, page).splitlines()
         if line.startswith("|")
     ]
     header, _, *values = cells

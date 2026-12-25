@@ -1,0 +1,28 @@
+name: Tests
+
+# The examples of the log format are checked against its schema, and the pages against the rules that they share.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The validator of JSON Schema
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --requirement tests/requirements.txt
+
+      - name: The pages, the schema and its examples agree
+        run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover --start-directory tests'
