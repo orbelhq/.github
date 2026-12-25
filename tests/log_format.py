@@ -2,10 +2,18 @@ import json
 
 from jsonschema import Draft202012Validator
 
-from reference_schema import ROOT
+from reference_schema import ROOT, rows_of
 
 PAGE = ROOT / "docs" / "architecture" / "LOG-FORMAT.md"
 FOLDER = ROOT / "docs" / "architecture" / "log-format"
+
+
+def section(heading):
+    return PAGE.read_text(encoding="utf-8").split(f"\n{heading}\n")[1].split("\n## ")[0]
+
+
+def rows(heading):
+    return rows_of(line for line in section(heading).splitlines() if line.startswith("|"))
 
 
 def read_json(name):

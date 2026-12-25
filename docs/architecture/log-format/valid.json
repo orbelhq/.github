@@ -12,7 +12,9 @@
     "route": "/orders/{id}",
     "status": 200,
     "milliseconds": 12.4,
-    "origin": null
+    "origin": null,
+    "error": null,
+    "fields": null
   },
   "unknown_address": {
     "time": "2026-12-25T09:30:01.004Z",
@@ -27,7 +29,9 @@
     "route": "unmatched",
     "status": 404,
     "milliseconds": 0.6,
-    "origin": null
+    "origin": null,
+    "error": null,
+    "fields": null
   },
   "during_a_request": {
     "time": "2026-12-25T09:30:02.310Z",
@@ -42,12 +46,14 @@
     "route": "/orders/{id}/pay",
     "status": null,
     "milliseconds": null,
-    "origin": null
+    "origin": null,
+    "error": null,
+    "fields": { "provider": "payments_api", "order_id": 42, "waited_ms": 1800 }
   },
   "out_of_a_request": {
     "time": "2026-12-25T09:29:58.000Z",
     "level": "info",
-    "message": "job orders.send_receipt done",
+    "message": "job done",
     "service": "Shop API",
     "environment": "production",
     "version": "1.4.0",
@@ -57,7 +63,9 @@
     "route": null,
     "status": null,
     "milliseconds": null,
-    "origin": null
+    "origin": null,
+    "error": null,
+    "fields": { "job": "orders.send_receipt", "job_id": "3e1d7c52-90ab-4f6e-8c14-b5a2f0d9e673" }
   },
   "error_of_orbel": {
     "time": "2026-12-25T09:30:03.550Z",
@@ -72,12 +80,14 @@
     "route": "/orders",
     "status": 500,
     "milliseconds": 3.1,
-    "origin": "orbel"
+    "origin": "orbel",
+    "error": null,
+    "fields": null
   },
   "error_of_the_product": {
     "time": "2026-12-25T09:30:04.075Z",
     "level": "error",
-    "message": "DivisionByZeroError at src/Orders/OrderService.php:48",
+    "message": "the handler failed",
     "service": "Shop API",
     "environment": "production",
     "version": "1.4.0",
@@ -87,7 +97,14 @@
     "route": "/orders",
     "status": 500,
     "milliseconds": 8.9,
-    "origin": "product"
+    "origin": "product",
+    "error": {
+      "type": "DivisionByZeroError",
+      "code": null,
+      "places": ["src/Orders/OrderService.php:48", "src/Orders/PayOrder.php:21"],
+      "cause": null
+    },
+    "fields": null
   },
   "error_of_unknown_origin": {
     "time": "2026-12-25T09:30:05.900Z",
@@ -102,6 +119,13 @@
     "route": "/orders/{id}",
     "status": 503,
     "milliseconds": 1000.2,
-    "origin": "unknown"
+    "origin": "unknown",
+    "error": {
+      "type": "ConnectionError",
+      "code": null,
+      "places": ["src/database/pool.ts:88:11"],
+      "cause": { "type": "Error", "code": "ECONNREFUSED", "places": [], "cause": null }
+    },
+    "fields": { "database": "primary" }
   }
 }

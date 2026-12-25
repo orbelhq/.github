@@ -4,8 +4,8 @@ import unittest
 
 from jsonschema import Draft202012Validator
 
-from log_format import INVALID, PAGE, SCHEMA, VALID, broken_fields
-from reference_schema import ROOT, plain, rows, section
+from log_format import INVALID, PAGE, SCHEMA, VALID, broken_fields, rows, section
+from reference_schema import ROOT, plain
 
 FIELDS = [
     "time",
@@ -21,7 +21,10 @@ FIELDS = [
     "status",
     "milliseconds",
     "origin",
+    "error",
+    "fields",
 ]
+ERROR = {"type": "OrderAlreadyPaid", "code": None, "places": ["src/orders/pay.ts:48:5"], "cause": None}
 
 
 class LineCase(unittest.TestCase):
@@ -203,7 +206,7 @@ class OriginTest(LineCase):
         self.assert_refuses("origin", ["orbel"])
 
     def test_the_page_gives_an_example_of_each_origin(self):
-        cases = {plain(row["Origin"]): plain(row["Example"]) for row in rows("## Where an error comes from", PAGE)}
+        cases = {plain(row["Origin"]): plain(row["Example"]) for row in rows("## Where an error comes from")}
 
         self.assertEqual(set(cases), {"orbel", "product", "unknown"})
         for origin, example in cases.items():
@@ -211,12 +214,68 @@ class OriginTest(LineCase):
                 self.assertEqual(VALID[example]["origin"], origin)
 
 
+class ErrorTest(LineCase):
+    def test_takes_the_type_the_places_and_the_causes_of_an_error(self):
+        self.assert_accepts(
+            "error",
+            [
+                None,
+                ERROR,
+                {**ERROR, "type": "App\\Orders\\OrderAlreadyPaid", "code": "23505"},
+                {**ERROR, "type": "*errors.errorString", "places": []},
+                {**ERROR, "cause": {**ERROR, "type": "shop::orders::Refused", "code": "ECONNREFUSED"}},
+            ],
+            example="error_of_orbel",
+        )
+
+    def test_takes_an_error_at_any_level(self):
+        self.assert_accepts("error", [ERROR], example="during_a_request")
+
+    def test_leaves_no_member_for_the_text_of_an_error(self):
+        told = {**ERROR, "message": "Duplicate entry 'ada@example.com'"}
+
+        self.assert_refuses("error", [told, {**ERROR, "cause": told}, {**ERROR, "stack": "Error: refused"}])
+
+    def test_refuses_a_member_that_holds_a_text(self):
+        self.assert_refuses(
+            "error",
+            [
+                {**ERROR, "type": "no user for ada@example.com"},
+                {**ERROR, "code": "Key (id)=(42)"},
+                {**ERROR, "places": ["https://api.example.com/orders:80"]},
+                {**ERROR, "places": ["no user Ada:48"]},
+            ],
+        )
+
+    def test_requires_every_member(self):
+        for member in ERROR:
+            self.assert_refuses("error", [{name: value for name, value in ERROR.items() if name != member}])
+
+
+class FieldsOfTheProjectTest(LineCase):
+    def test_takes_simple_values_under_names_in_snake_case(self):
+        self.assert_accepts("fields", [None, {"order_id": 42, "paid": True, "state": "waiting", "coupon": None}])
+        self.assert_refuses("fields", [{}, {"orderId": 42}, {"order-id": 42}, {"order": {"id": 42}}, {"orders": [42]}])
+
+    def test_refuses_a_name_that_announces_what_is_never_written(self):
+        for name in ("email", "customer_phone", "api_key", "session_token", "client_ip", "full_name", "body"):
+            self.assert_refuses("fields", [{name: "redacted"}])
+
+    def test_refuses_what_a_value_must_never_hold(self):
+        for value in ("ada@example.com", "0612345678", "203.0.113.7", "Bearer abcdefghijklmnop0123", "two\nlines"):
+            self.assert_refuses("fields", [{"customer": value}])
+
+    def test_holds_twenty_fields_at_most(self):
+        self.assert_accepts("fields", [{f"field_{number}": number for number in range(20)}])
+        self.assert_refuses("fields", [{f"field_{number}": number for number in range(21)}])
+
+
 class PageTest(unittest.TestCase):
     def test_describes_every_field(self):
-        self.assertEqual([plain(row["Field"]) for row in rows("## The fields", PAGE)], FIELDS)
+        self.assertEqual([plain(row["Field"]) for row in rows("## The fields")], FIELDS)
 
     def test_names_what_is_never_written(self):
-        never = section("## What is never written", PAGE)
+        never = section("## What is never written")
 
         for forbidden in (
             "token",

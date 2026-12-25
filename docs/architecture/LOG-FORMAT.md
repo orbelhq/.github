@@ -9,7 +9,7 @@ What a project writes in its log, the same in every language. This page fixes th
   that it accepts, and [invalid.json](log-format/invalid.json) lines that it refuses, each with the field it breaks.
 
 ```json
-{"time": "2026-12-25T09:30:00.120Z", "level": "info", "message": "request served", "service": "Shop API", "environment": "production", "version": "1.4.0", "request_id": "0b8f6a52-6c1e-4f0e-9d53-3f1c2a7be904", "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736", "method": "GET", "route": "/orders/{id}", "status": 200, "milliseconds": 12.4, "origin": null}
+{"time": "2026-12-25T09:30:00.120Z", "level": "info", "message": "request served", "service": "Shop API", "environment": "production", "version": "1.4.0", "request_id": "0b8f6a52-6c1e-4f0e-9d53-3f1c2a7be904", "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736", "method": "GET", "route": "/orders/{id}", "status": 200, "milliseconds": 12.4, "origin": null, "error": null, "fields": null}
 ```
 
 ## The fields
@@ -32,6 +32,8 @@ thus told apart from a line that has none.
 | `status` | The HTTP status of the answer | until it is known, and out of a request |
 | `milliseconds` | The time that the answer took, a number from 0 | with `status`: both are given, or neither |
 | `origin` | `orbel`, `product` or `unknown`, see below | when `level` is not `error` |
+| `error` | The type of an error, its places in the code and its causes, see below | without an error to tell |
+| `fields` | What the core or the project adds, see below | without any |
 
 ## The levels
 
@@ -71,6 +73,32 @@ The value comes from the router, never from the request.
 - `unmatched` replaces the route of an unknown address, and of a request that is refused before the router found one. It has
   no slash, so no route can have that name.
 
+## An error
+
+`error` says where to look, at any level. It has four members, all of them required:
+
+| Member | Value |
+| --- | --- |
+| `type` | The name of its type: `DivisionByZeroError` |
+| `code` | The code that a database, the system or a library gave, such as `23505` or `ECONNREFUSED`, or `null` |
+| `places` | The places in the code, `file:line` or `file:line:column`, the nearest first, 50 at most. Empty when the language gives none |
+| `cause` | The error that caused it, with the same members, three deep at most, or `null` |
+
+The text of the error is left out, for the reason [below](#what-is-never-written).
+
+## The fields that are added
+
+`fields` holds what a line needs besides its message, such as `{"order_id": 42}`: the project gives it to the logger,
+and the core uses it for the name of a job or the database that does not answer.
+
+- 20 at most. A name is in `snake_case`, and a value is a text of 500 characters at most, a number, a boolean or `null`:
+  no list and no object.
+- A name that announces what is never written is refused: `email`, `customer_phone`, `api_key`, `file_name`. So is a
+  value that has its shape.
+- A core that receives a field that it cannot write leaves that field out, writes the line, and never fails for it.
+
+They are apart from the other fields, so that none of the project can replace `request_id` or `level`.
+
 ## What is never written
 
 In no field, at no level, `debug` included, and by the core as by the project:
@@ -82,14 +110,13 @@ In no field, at no level, `debug` included, and by the core as by the project:
 - a phone number, the name of a person, an email address or an IP address;
 - the real address that was called.
 
-A message is therefore a fixed sentence. It may name what the project wrote itself: the type of an error, its place in the
-code, a job and its id. It never copies the text of an error, which often quotes a value: a database says
-`Duplicate entry 'ada@example.com'`.
+A message is therefore a fixed sentence, and what changes from a line to the next goes in `fields`. Neither copies the
+text of an error, which often quotes a value: a database says `Duplicate entry 'ada@example.com'`.
 
-The closed list of fields leaves no place for a header, a body or an address. In `message`, the schema also refuses the
-shape of an email address, an IP address, a phone number, a full address, a token, and a secret with its value. This is a
-net, not a proof: no schema recognises the name of a person, `/users/ada` as a real address, or a secret without a shape.
-The review of the code that writes a line checks those.
+The closed list of fields leaves no place for a header, a body or an address. In `message`, in `fields` and in the
+places of an error, the schema also refuses the shape of an email address, an IP address, a phone number, a full
+address, a token, and a secret with its value. This is a net, not a proof: no schema recognises the name of a person,
+`/users/ada` as a real address, or a secret without a shape. The review of the code that writes a line checks those.
 
 ## Where an error comes from
 

@@ -1,3 +1,4 @@
+from itertools import groupby
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -5,8 +6,8 @@ SCHEMA = ROOT / "docs" / "architecture" / "REFERENCE-SCHEMA.md"
 DATABASES = ("SQLite", "PostgreSQL", "MySQL")
 
 
-def section(heading, page=SCHEMA):
-    lines = page.read_text(encoding="utf-8").splitlines()
+def section(heading):
+    lines = SCHEMA.read_text(encoding="utf-8").splitlines()
     level = heading.index(" ")
     body = []
     for line in lines[lines.index(heading) + 1 :]:
@@ -17,13 +18,18 @@ def section(heading, page=SCHEMA):
     return "\n".join(body)
 
 
-def rows(heading, page=SCHEMA):
-    cells = [
-        [cell.strip() for cell in line.strip("|").split("|")]
-        for line in section(heading, page).splitlines()
-        if line.startswith("|")
-    ]
-    header, _, *values = cells
+def rows(heading):
+    [table] = tables(heading)
+    return table
+
+
+def tables(heading):
+    blocks = groupby(section(heading).splitlines(), key=lambda line: line.startswith("|"))
+    return [rows_of(block) for is_table, block in blocks if is_table]
+
+
+def rows_of(lines):
+    header, _, *values = [[cell.strip() for cell in line.strip("|").split("|")] for line in lines]
     return [dict(zip(header, value)) for value in values]
 
 

@@ -601,5 +601,5 @@ PHP 3.0, Go 2.0, Node.js 1.0 and Rust 1.0. "What a client may write" is in PHP 3
 | Missing | Where |
 | --- | --- |
 | [Background jobs](#background-jobs): the module `Jobs`, its table, its settings and the commands `orbel jobs` | a next version of PHP, Go, Rust, Node.js and Kotlin |
-| The [log format](LOG-FORMAT.md), its field `origin` included | a next version of PHP, Go, Rust, Node.js and Kotlin |
 | `orbel db reset`, `orbel make seed` and the seeds in `bootstrap/app` | a next version of Kotlin: `bootstrap/Routes.kt` declares the seeds until then |
+| The [log format](LOG-FORMAT.md), its field `origin` included | a next version of PHP, Go, Rust, Node.js and Kotlin |

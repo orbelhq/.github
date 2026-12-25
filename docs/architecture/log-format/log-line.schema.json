@@ -16,7 +16,9 @@
     "route",
     "status",
     "milliseconds",
-    "origin"
+    "origin",
+    "error",
+    "fields"
   ],
   "additionalProperties": false,
   "properties": {
@@ -55,7 +57,21 @@
     },
     "status": { "type": ["integer", "null"], "minimum": 100, "maximum": 599 },
     "milliseconds": { "type": ["number", "null"], "minimum": 0 },
-    "origin": { "enum": ["orbel", "product", "unknown", null] }
+    "origin": { "enum": ["orbel", "product", "unknown", null] },
+    "error": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/error" }] },
+    "fields": {
+      "type": ["object", "null"],
+      "minProperties": 1,
+      "maxProperties": 20,
+      "propertyNames": {
+        "maxLength": 50,
+        "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+        "not": {
+          "pattern": "(^|_)(address|authorization|body|cookie|email|headers|ip|key|name|password|phone|query|secret|token|url)$"
+        }
+      },
+      "additionalProperties": { "$ref": "#/$defs/value" }
+    }
   },
   "allOf": [
     { "additionalProperties": { "$ref": "#/$defs/singleLine" } },
@@ -88,6 +104,32 @@
     }
   ],
   "$defs": {
+    "error": {
+      "type": "object",
+      "required": ["type", "code", "places", "cause"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "maxLength": 200, "pattern": "^\\*?[A-Za-z_][A-Za-z0-9_.:\\\\<>$*]*$" },
+        "code": { "type": ["string", "null"], "maxLength": 50, "pattern": "^[A-Za-z0-9_]+$" },
+        "places": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "maxLength": 500,
+            "pattern": "^[^\\s?#@]+:[0-9]+(:[0-9]+)?$",
+            "not": { "$ref": "#/$defs/sensitiveText" }
+          }
+        },
+        "cause": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/error" }] }
+      }
+    },
+    "value": {
+      "type": ["string", "number", "boolean", "null"],
+      "maxLength": 500,
+      "allOf": [{ "$ref": "#/$defs/singleLine" }],
+      "not": { "$ref": "#/$defs/sensitiveText" }
+    },
     "singleLine": {
       "not": { "type": "string", "pattern": "[\\u0000-\\u001f\\u007f]" }
     },
