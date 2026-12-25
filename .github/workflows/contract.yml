@@ -1,0 +1,72 @@
+name: Contract
+
+# Every core calls this workflow with its witness application, that contract/APPLICATION.md describes.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Full commit of orbelhq/.github whose suite runs, the same as the one after `@` in `uses`
+        type: string
+        required: true
+      command:
+        description: Command that starts the server from the root of the calling repository; none when it already runs
+        type: string
+        default: ''
+      url:
+        description: Address of the server, without a path
+        type: string
+        default: http://127.0.0.1:8000
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: Contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CONTRACT_URL: ${{ inputs.url }}
+    steps:
+      - name: The version is a full commit, which never moves
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::version must be the 40 characters of a commit of orbelhq/.github"
+            exit 1
+          fi
+
+      - name: The repository that calls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: repository
+
+      - name: The suite
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: orbelhq/.github
+          ref: ${{ inputs.version }}
+          persist-credentials: false
+          path: suite
+
+      - name: Start the server
+        if: inputs.command != ''
+        working-directory: repository
+        env:
+          COMMAND: ${{ inputs.command }}
+        run: nohup bash -c "$COMMAND" > "$RUNNER_TEMP/server.log" 2>&1 &
+
+      # A server that compiles first takes a few minutes to answer.
+      - name: Wait until the server is ready
+        run: |
+          curl --silent --show-error --fail --output /dev/null --max-time 5 \
+            --retry 300 --retry-delay 1 --retry-all-errors "${CONTRACT_URL%/}/ready"
+
+      - name: The server follows the contract
+        run: python3 -m unittest discover --verbose --start-directory suite/contract
+
+      - name: Log of the server
+        if: failure() && inputs.command != ''
+        run: cat "$RUNNER_TEMP/server.log"
