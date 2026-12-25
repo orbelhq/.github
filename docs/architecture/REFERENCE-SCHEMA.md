@@ -238,6 +238,7 @@ In Go, the package gives the noun: `users.Service`, not `users.UserService`.
 | Request and response | typed input, page, `Created`, problem | `controller`, `response` | The only files that know HTTP |
 | Input | rules on the fields of a type | `params` | The type is the contract; the OpenAPI document and the MCP tools are read from it |
 | Storage | the table of a model, in SQL: SQLite, PostgreSQL or MySQL | `service` | One engine, one code. A service opens its tables itself. A query of its own or the client of another API gets its own file |
+| ORM | none; the connection of the open transaction | `service`, or `infrastructure` | The choice of the project. See [The ORM of a project](#the-orm-of-a-project) |
 | Refusals | refused, not found, taken: errors without a status | `user`, `service` | The core answers `409`, `404` and `422` |
 | Errors of a pure domain | `app.problems`: an error of the project, its status, `type` and `title` | `bootstrap/app`, or the module of the domain | The domain imports nothing of Orbel. In Go, a type (`ProblemOf`) or one error (`ProblemIs`) |
 | Version of an aggregate | `Precondition.version`, `Response.etag`; the version itself for a use case that compares it, `IfMatchVersion` in Go | `controller` | Strong comparison: `412`, or `428` when the route requires `If-Match` |
@@ -591,6 +592,104 @@ key already there. No version uses `SKIP LOCKED`, that SQLite lacks, nor `LISTEN
 - Any service to install beside the database: no Redis, no message broker.
 - Several queues, chains of jobs, and the result of a job. Each one enters this page with the first need.
 
+## The ORM of a project
+
+Orbel has no ORM, on purpose: its tables are enough for a model, and SQL for the rest. A project that wants an ORM installs
+it and builds it itself. Orbel depends on none and has no adapter for one. It keeps the four promises below, the same in PHP,
+Go, Rust, Node.js and Kotlin, and an ORM may live beside the tables of the core in one project.
+
+### The connection of the open transaction
+
+The module `Database` gives the connection of the open transaction, under the name `connection`, as the type that the
+libraries of the language already take. What the ORM writes, what the core writes and what `enqueue` records are then all
+kept, or none is.
+
+| Language | What `connection` gives | Where the cause of an error is read |
+| --- | --- | --- |
+| PHP | The `PDO` of the worker | `getPrevious()` |
+| Go | The `*sql.Tx` of `database/sql` | `errors.As`, through `Unwrap` |
+| Rust | The connection of `sqlx`, borrowed from the transaction | `source()` |
+| Node.js | The client of the driver that the core uses for this database | `cause` |
+| Kotlin | The `java.sql.Connection` | `cause` |
+
+- **Without an open transaction**, asking for it is an error of the program. The core never gives another connection in its
+  place, whose writes would be kept alone. A read by the ORM opens a transaction too.
+- **The core opens, commits and rolls back.** The ORM does none of the three, and does not close the connection. One that
+  keeps its writes in memory sends them before the transaction ends. Its own nested transaction is a savepoint, or is not used.
+- **It lasts as long as the transaction.** The object of the ORM that holds the connection, or the rows already read, is
+  built for one transaction and never shared between two requests. What the ORM computes once from the models may be shared.
+- **The ORM opens no connection of its own**, so `DATABASE_URL` and `DATABASE_MAX_CONNECTIONS` hold for the whole project.
+- **`If-Match` still holds.** The use case receives the version, and compares it while the row is locked, on this
+  connection.
+
+An ORM that takes only a pool, or only an address, cannot join the transaction: the project uses it to build its queries,
+and runs them on `connection`, or chooses another one. SeaORM, in Rust, documents a pool of `sqlx` as its way in.
+
+### The errors of the database
+
+The core looks for the error of the driver in the whole chain of causes, not only in the error that it catches. The answer
+is that of the same failure in a table of the core:
+
+| Failure, wrapped or not | Answer |
+| --- | --- |
+| Down, too many connections, a lock or a deadlock | `503` with `Retry-After` |
+| The connection broke before the answer | `503` without it |
+| A unique constraint | The refusal `taken`, `422` |
+| Any other, or an ORM that drops the cause | `500`, logged |
+
+- The core reads the type and the code of the error of the driver, never the text of a message, nor a type of an ORM.
+- A project that catches an error of its ORM gives it back, or wraps it with its cause. The transaction is then rolled
+  back: nothing more is written in it.
+- "Not found" of an ORM is no failure of the database: the service turns it into the refusal of the core, for a `404`.
+- The [log](LOG-FORMAT.md#what-is-never-written) holds no value of a query: the log of the queries of an ORM stays off in
+  production.
+
+### One rule for the migrations
+
+**Only `orbel migrate` changes the tables, from the SQL files of `database/migrations/`.** It is so for the tables that the
+ORM reads as for the others.
+
+- The ORM never creates nor changes a table: its synchronisation at start is off, and its own command of migration is never
+  run on a database. There is one history, the one that `orbel migrate status` shows.
+- An ORM that writes the SQL of a change may be used for that: a person reads the SQL, then puts it in a file of
+  `orbel make migration`. It is told to ignore the tables of Orbel, which it would otherwise drop.
+
+### Its place in the code
+
+An ORM is storage: the [boundaries](#boundaries) that hold for the tables of the core hold for it.
+
+| Form of the domain | Queries of the ORM | Classes that it maps |
+| --- | --- | --- |
+| Flat | `service`, or a file of its own that `service` calls | The model, when the mapping only declares: attributes, tags, a schema. Otherwise a file of its own beside `service` |
+| In layers | `infrastructure`, in the adapter of a port | `infrastructure`: the adapter turns them into the entities of `domain`, which imports no library |
+
+- The ORM is set up once, in a file of the project beside `service` or in `infrastructure`, never in `bootstrap/app`. Several
+  domains that use it each have their own.
+- A class that queries by itself, by a method or when a relation is read, does not leave the storage: `service` answers a
+  model whose data is already loaded. No query starts from `controller` or `response`, once the transaction has ended.
+- A domain never maps the table of another one: it calls its `service`.
+
+### What Orbel keeps for itself
+
+These tables belong to the core, which alone reads and writes them, with its own SQL, whatever ORM the project has:
+
+| Tables | Reached through |
+| --- | --- |
+| Sessions | the sessions of the core |
+| Idempotency keys | `route.idempotent()` |
+| Counters of the limits of requests | `throttle` |
+| [Background jobs](#the-tables): `orbel_jobs`, `orbel_job_schedules`, `orbel_job_workers` | `enqueue` and the other calls of `Jobs`, `orbel jobs` |
+| The history of the migrations | `orbel migrate`, `orbel migrate status` |
+
+The ORM maps none of them, and no table of the project has a foreign key to them: their columns may change with a version
+of the core. A project cannot ask Orbel to keep them through its ORM.
+
+### To check in each core
+
+The code of the cores is in other repositories and was not read to write this section. The change that brings it to a core
+first compares the type of the connection that its driver has with the table above, and what it already recognises in a
+wrapped error. It proves both by a test on each database, with an ORM as a dependency of the tests alone.
+
 ## Settings
 
 The same names everywhere. A version that lacks one says so in "State" below.
@@ -784,5 +883,6 @@ PHP 3.0, Go 2.0, Node.js 1.0 and Rust 1.0. "What a client may write" is in PHP 3
 | Missing | Where |
 | --- | --- |
 | [Background jobs](#background-jobs): the module `Jobs`, its tables, its settings and the commands `orbel jobs` | a next version of PHP, Go, Rust, Node.js and Kotlin |
+| [The ORM of a project](#the-orm-of-a-project): `connection`, and the errors of the database found under those of an ORM, not proven yet | a next version of PHP, Go, Rust, Node.js and Kotlin |
 | `orbel db reset`, `orbel make seed` and the seeds in `bootstrap/app` | a next version of Kotlin: `bootstrap/Routes.kt` declares the seeds until then |
 | The [log format](LOG-FORMAT.md), its field `origin` included | a next version of PHP, Go, Rust, Node.js and Kotlin |
