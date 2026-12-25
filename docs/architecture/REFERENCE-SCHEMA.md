@@ -622,6 +622,10 @@ kept, or none is.
 - **`If-Match` still holds.** The use case receives the version, and compares it while the row is locked, on this
   connection.
 
+**SQLite in Node.js gives no connection.** The core opens the file in a thread of its own, so that a slow query does not hold
+the server, and an object of the driver does not leave its thread. Asking for `connection` there is the same error of the
+program, with a message that names the database: an ORM in Node.js needs PostgreSQL or MySQL.
+
 An ORM that takes only a pool, or only an address, cannot join the transaction: the project uses it to build its queries,
 and runs them on `connection`, or chooses another one. SeaORM, in Rust, documents a pool of `sqlx` as its way in.
 
@@ -688,7 +692,8 @@ of the core. A project cannot ask Orbel to keep them through its ORM.
 
 The code of the cores is in other repositories and was not read to write this section. The change that brings it to a core
 first compares the type of the connection that its driver has with the table above, and what it already recognises in a
-wrapped error. It proves both by a test on each database, with an ORM as a dependency of the tests alone.
+wrapped error. It proves both by a test on each database that gives its connection, with an ORM as a dependency of
+the tests alone.
 
 ## Settings
 
