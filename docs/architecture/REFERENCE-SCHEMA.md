@@ -148,6 +148,7 @@ One folder, with a file per role. A file whose role is empty does not exist.
   response            the output
   service             the use cases, over the table
   user                the model and its business rules
+  jobs                the work that runs later, each job by its name
 ```
 
 ### A domain, in layers: when its rules weigh more than its storage
@@ -156,9 +157,9 @@ One folder, with a file per role. A file whose role is empty does not exist.
 <source>/orders/
   domain/             entities, values, errors and ports: nothing of Orbel, of a database or of HTTP
   application/        the use cases, one each: no HTTP and no storage
-  infrastructure/     the adapters of the ports: SQL, the clients of other APIs
+  infrastructure/     the adapters of the ports: SQL, the clients of other APIs; and the jobs, which call a use case
   http/               the routes, the controller, the params and the responses
-  module              binds each port to its adapter, gives the errors a status, declares the routes
+  module              binds each port to its adapter, gives the errors a status, declares the routes and the jobs
   service             only when another domain calls this one: the use cases that it may call, ready to use
 ```
 
@@ -179,6 +180,7 @@ everywhere. The routes, the params and the responses of a domain stay in it, wha
 | ↳ output | `UserResponse.php` | `response.go` | `response.rs` | `user.response.ts` | `UserResponse.kt` | `UserResponse.cs` |
 | ↳ use cases | `UserService.php` | `service.go` | `service.rs` | `user.service.ts` | `UserService.kt` | `UserService.cs` |
 | ↳ model | `User.php` | `user.go` | `user.rs` | `user.ts` | `User.kt` | `User.cs` |
+| ↳ jobs | `UserJobs.php` | `jobs.go` | `jobs.rs` | `user.jobs.ts` | `UserJobs.kt` | `UserJobs.cs` |
 | Layers | `Domain/`, `Application/`, `Infrastructure/`, `Http/` | `domain/`, `application/`, `infrastructure/`, `http/` | the same, in lower case | the same, in lower case | the same, in lower case | as in PHP |
 | Migrations | `database/migrations/` | `database/migrations/` | `src/database/migrations/` | `database/migrations/` | `database/migrations/` | `database/migrations/` |
 | Seeds | `database/seeds/0001_users.php` | `database/seeds/users.go` | `src/database/seeds/users.rs` | `database/seeds/0001_users.ts` | `database/seeds/Users.kt` | `database/seeds/Users.cs` |
@@ -202,6 +204,7 @@ visibility follow the language. The unit tests and `ARCHITECTURE.md` name the sa
 | `Database` | The connection, transactions, migrations | `Http` |
 | `Domain` | The refusals of a business rule, without a status | every other module |
 | `Idempotency` | The answer of a request that is sent twice, kept in the transaction of the write | |
+| `Jobs` | The jobs recorded in the database, and the worker that runs them | `Http` |
 | `Cache`, `Session`, `Throttle`, `Cors` | One concern each | |
 | `Container`, `Config`, `Log`, `Filesystem`, `Mcp` | One concern each | |
 | `Console` | The command `orbel`, its check and its generators, whose files are `Templates` | |
@@ -238,7 +241,8 @@ In Go, the package gives the noun: `users.Service`, not `users.UserService`.
 | Errors of a pure domain | `app.problems`: an error of the project, its status, `type` and `title` | `bootstrap/app`, or the module of the domain | The domain imports nothing of Orbel. In Go, a type (`ProblemOf`) or one error (`ProblemIs`) |
 | Version of an aggregate | `Precondition.version`, `Response.etag`; the version itself for a use case that compares it, `IfMatchVersion` in Go | `controller` | Strong comparison: `412`, or `428` when the route requires `If-Match` |
 | Request sent twice | `route.idempotent()`, experimental | `routes` | The key belongs to a client, a method and a path. `400` without it, `409` while the first one runs, with what is left of its lease in `Retry-After`, `422` with another body. A second answer says `Idempotent-Replayed: true`. The start fails without its table |
-| Events and outbox | none | none | A domain calls the service of another one. An outbox enters this page with the first need |
+| Work that runs later | `enqueue`, `enqueueAt`, `app.jobs(...)`, the worker | `jobs`; `service` enqueues; `bootstrap/routes` declares | Recorded in the transaction of the data that asks for it. See [Background jobs](#background-jobs) |
+| Events | none | none | A domain calls the service of another one. What must follow a write, even after a failure, is a job |
 | Security | sessions, throttle, CORS, hosts, proxies, limits, headers | `bootstrap/app`, `requireSession` on a group or a route | Safe by default; a project opens what it needs |
 | Configuration | the settings read once at start, and the variables that a project adds | `.env`; the module reads those of its adapters | A wrong value stops the start |
 | Dependencies | the constructors; in PHP, `app.services` and a container behind it | `bootstrap/app`, or the module of the domain | A class receives what it uses, and never looks it up. A missing port stops the build, or the worker in PHP |
@@ -252,10 +256,11 @@ A project is a modular monolith. The boundaries go between the roles and between
 | `routes` | `controller`, `params`, `response`, `service` to build it | the storage |
 | `controller` | `service`, `params`, `response`, the model it answers | the storage |
 | `service` | `params`, the model, the storage, the service of another domain | HTTP, `controller`, `response` |
+| `jobs` | `service`, `params`, the model | the storage, HTTP, `controller`, `response` |
 | `params`, model | themselves | every other role |
 | `response` | the model | `service`, the storage |
-| Another domain, seeds | the service, the params it takes and the model | `routes`, `controller`, `response` |
-| `bootstrap/routes` | `routes` or the module of each domain | everything else |
+| Another domain, seeds | the service, the params it takes and the model | `routes`, `controller`, `response`, `jobs` |
+| `bootstrap/routes` | `routes` and `jobs`, or the module, of each domain | everything else |
 | `bootstrap/app` | the core, `bootstrap/middleware`, the errors of the domains, and in Go and Rust the seeds, with the migrations in Rust | their `routes`, the storage |
 | `bootstrap/middleware` | HTTP and the core | the storage, a domain beside its routes or its module |
 
@@ -279,6 +284,130 @@ other versions the folder `domain` says it, so there is nothing to set.
 
 Each version enforces it on the name of the file: PHPStan rules, `strictlint`, `orbel-check`, ESLint.
 
+## Background jobs
+
+A job is work that runs after the answer, now or at a later time, in another process: send a receipt, call another API. It
+is a row of the database of the project, and nothing else has to be installed.
+
+### What is guaranteed
+
+| Guarantee | Meaning |
+| --- | --- |
+| Recorded with its data | `enqueue` writes in the open transaction: the data and the job are both kept, or neither is. Without an open transaction, the job is recorded alone |
+| Not lost | Once its transaction is committed, a job stays in the table until it succeeds or a person deletes it. A crash of the API or of the worker loses none; the database keeps it as safely as any other row |
+| Run at least once, so **maybe twice** | A worker that stops after the work and before it deletes the row leaves a job that runs again. So does a job longer than its lease, and its two runs may then overlap |
+| Not before its time | It starts at its time or later, once a worker is free |
+
+A handler must therefore give the same result when it runs twice. It receives the id of the job, the same at each attempt:
+it stores that id under a unique constraint in the transaction of its own write, or sends it as the idempotency key of the
+API that it calls. The core opens no transaction around a handler.
+
+No order is guaranteed between two jobs, and no time by which a job is done.
+
+### Names
+
+| Concept | Name |
+| --- | --- |
+| Module, table | `Jobs`, `orbel_jobs` |
+| Name of a job | The domain, a dot, the verb, in `snake_case`: `orders.send_receipt`, 100 characters at most. It is stored, so it is the same text in every language |
+| Record a job | `enqueue(name, payload)`, or `enqueueAt(name, payload, time)` for later; the case follows the language |
+| Declare the jobs | `app.jobs(...)` in `bootstrap/routes`, a line per domain, beside its routes. A name declared twice stops the start |
+| Run them | the worker, `orbel jobs work` |
+
+`enqueue` refuses, as an error of the program and before it writes, a name that is not declared and a payload over 65535
+bytes. A payload holds ids rather than copies of the data, and never a secret: it is stored in clear.
+
+In a domain in layers, a use case asks for a port, whose adapter enqueues.
+
+### The table
+
+A migration of the project creates it. A project that declares a job does not start without it, and one that declares none
+does not need it.
+
+| Column | SQLite | PostgreSQL | MySQL | Holds |
+| --- | --- | --- | --- | --- |
+| `id` | `TEXT` | `CHAR(36)` | `CHAR(36)` | Primary key: a UUID given by the core, never used again |
+| `name` | `TEXT` | `VARCHAR(100)` | `VARCHAR(100)` | The name of the job |
+| `payload` | `TEXT` | `TEXT` | `TEXT` | A JSON object in UTF-8, 65535 bytes at most, the limit of `TEXT` in MySQL |
+| `state` | `TEXT` | `VARCHAR(10)` | `VARCHAR(10)` | `queued`, `running` or `failed` |
+| `attempts` | `INTEGER` | `INTEGER` | `INTEGER` | Times that a worker took it, `0` at first |
+| `available_at` | `INTEGER` | `BIGINT` | `BIGINT` | When a worker may take it: its time, its next attempt or the end of its lease. `NULL` when `failed` |
+| `lease_id` | `TEXT` | `CHAR(36)` | `CHAR(36)` | A new UUID at each attempt, that says which worker holds it. `NULL` unless `running` |
+| `last_error` | `TEXT` | `TEXT` | `TEXT` | The message of the last failure, without its trace nor a NUL character, cut at 2000 characters. `NULL` before one |
+| `created_at` | `INTEGER` | `BIGINT` | `BIGINT` | When it was recorded |
+
+Every column but `available_at`, `lease_id` and `last_error` is `NOT NULL`. One index, on `(available_at, id)`, finds the
+next job; the failed ones, whose `available_at` is `NULL`, never slow it down.
+
+A time is a whole number of seconds since 1970 in UTC. "Now" is the clock of the database, so that two servers whose
+clocks differ agree on a lease.
+
+### The states
+
+```text
+enqueue ─► queued ─► running ─► the row is deleted: done
+             ▲          │
+             ├──────────┤ failure or end of the lease, attempts left
+             │          ▼
+             └─────── failed      no attempt left
+          orbel jobs retry
+```
+
+| From | To | When | What changes |
+| --- | --- | --- | --- |
+| none | `queued` | `enqueue` | `attempts` is `0`, `available_at` is now or the time asked for |
+| `queued`, or `running` whose lease ended | `running` | A worker takes it | `attempts` + 1, a new `lease_id`, `available_at` is now + `JOB_LEASE` |
+| `running` | deleted | The handler succeeds | A log line at the `info` level says it: the table keeps no history |
+| `running` | `queued` | The handler fails, attempts left | `last_error`, no `lease_id`, `available_at` is now + the wait below |
+| `running` | `failed` | The handler fails, or the lease ended, with `attempts` at `JOB_MAX_ATTEMPTS` or over | `last_error`, no `lease_id`, `available_at` is `NULL`. Logged as an error |
+| `failed` | `queued` | `orbel jobs retry` | `attempts` is `0`, `available_at` is now |
+
+### Retries
+
+- The wait after failure number `n` is `30 × 2^(n-1)` seconds, one hour at most: 30 s, 1 min, 2 min, 4 min... With the 10
+  attempts by default, a job outlives an outage of about three hours before it is `failed`.
+- An attempt counts when the worker takes the job, not when it ends: a job that kills its worker each time ends up
+  `failed` as well, with `the lease ended` as its `last_error`.
+- A name that the worker does not know, or a payload that its handler cannot read, is a failure like another. A job that
+  a new release enqueues thus waits for the workers of the old one to be replaced.
+- A failed job stays in the table until `orbel jobs retry` or `orbel jobs delete`. Nothing deletes it by itself.
+
+### The worker
+
+A worker runs one job at a time; several processes run several. It repeats these steps:
+
+1. Read the first row whose `available_at` is now or before, in the order of `available_at`, then `id`. Without one, wait
+   `JOB_POLL_INTERVAL`.
+2. Take it with one `UPDATE`, whose `WHERE` holds the `id`, the `attempts` that were read, and `available_at` still now or
+   before. One row changed: the job is its own. None: another worker was faster, so back to 1. A job whose lease ended
+   without an attempt left becomes `failed` by the same `UPDATE`, and does not run.
+3. Run the handler, out of any transaction of the worker.
+4. Delete the row, or write the failure, `WHERE` the `id` and the `lease_id` are still its own. No row changed: the lease
+   ended and the job is no longer its own, which is logged as a warning.
+
+Steps 1, 2 and 4 are each a transaction of their own. A lease is not renewed: `JOB_LEASE` is longer than the longest job,
+and a handler longer than that is split. When the database does not answer, the worker logs it and tries again after
+`JOB_POLL_INTERVAL`. When it is asked to stop, it takes no other job and gives the one in progress `SHUTDOWN_TIMEOUT`; a job
+cut there runs again at the end of its lease.
+
+### On each database
+
+The rules need only a transaction, an index and an `UPDATE` that says how many rows it changed. No version uses
+`SKIP LOCKED`, that SQLite lacks, nor `LISTEN`, that only PostgreSQL has.
+
+| | SQLite | PostgreSQL | MySQL |
+| --- | --- | --- | --- |
+| Two workers take one job | One writer at a time: the second `UPDATE` finds `available_at` moved | The second waits for the row, then reads its `WHERE` again, at the default level `READ COMMITTED` | The second waits for the row, then reads its last committed version. The table is InnoDB |
+| Now | `CAST(strftime('%s', 'now') AS INTEGER)` | `CAST(FLOOR(EXTRACT(EPOCH FROM clock_timestamp())) AS BIGINT)` | `UNIX_TIMESTAMP()` |
+| Limit | The API and its workers share the file, so one machine | none | none |
+
+### Out of the scope
+
+- Real time: no WebSocket, no server-sent events, no push to a client that waits for a job.
+- Any service to install beside the database: no Redis, no message broker.
+- Jobs that repeat on a calendar, priorities, several queues, chains of jobs, and the result of a job. Each one enters
+  this page with the first need.
+
 ## Settings
 
 The same names everywhere. A version that lacks one says so in "State" below.
@@ -297,17 +426,22 @@ The same names everywhere. A version that lacks one says so in "State" below.
 | `IDEMPOTENCY_LIFETIME` | `86400` | Seconds that the answer of an idempotent route is kept |
 | `DATABASE_MAX_CONNECTIONS` | `25` | Open connections of a process; PHP opens one by worker, and does not read it |
 | `READ_HEADER_TIMEOUT`, `READ_TIMEOUT`, `WRITE_TIMEOUT`, `IDLE_TIMEOUT` | `10`, `60`, `60`, `120` | Seconds that the server waits for a client; in PHP, FrankenPHP has its own |
-| `SHUTDOWN_TIMEOUT` | `10` | Seconds that the requests in flight get when the API stops; in PHP, FrankenPHP decides |
+| `SHUTDOWN_TIMEOUT` | `10` | Seconds that the requests in flight get when the API stops, and the job in progress when its worker does; in PHP, FrankenPHP decides, and what stops the worker |
+| `JOB_LEASE` | `300` | Seconds that a worker holds a job, after which another one may take it |
+| `JOB_MAX_ATTEMPTS` | `10` | Attempts before a job is `failed` |
+| `JOB_POLL_INTERVAL` | `1` | Seconds that a worker without a job waits before it looks again |
 | `TRUSTED_PROXIES` | none | Proxies whose `X-Forwarded-For` is read |
+
+The three settings of the jobs are whole numbers from 1.
 
 A limit of requests is code, in `bootstrap/app`: `throttle(60 requests, 1 minute)`.
 
 ## Commands
 
 `orbel <words>`, the same words in every project, `--json` for a program:
-`about`, `ai install`, `cache clear`, `cache prune`, `check`, `db reset`, `db seed`, `down`, `list`, `logs`, `make api`,
-`make migration`, `make resource`, `make seed`, `mcp`, `migrate`, `migrate status`, `openapi`, `routes`, `serve`, `up`,
-`version deprecate`, `version new`.
+`about`, `ai install`, `cache clear`, `cache prune`, `check`, `db reset`, `db seed`, `down`, `jobs delete`,
+`jobs retry`, `jobs status`, `jobs work`, `list`, `logs`, `make api`, `make migration`, `make resource`, `make seed`, `mcp`,
+`migrate`, `migrate status`, `openapi`, `routes`, `serve`, `up`, `version deprecate`, `version new`.
 
 The answers of `--json` have the same keys:
 
@@ -319,6 +453,8 @@ The answers of `--json` have the same keys:
 | `migrate`, `db reset` | `{"applied": [...]}`: the files of the migrations that it applied |
 | `migrate status` | `{"migrations": [{name, applied_at}]}`: `applied_at` is `null` while pending |
 | `about` | `database` is `sqlite`, `postgres` or `mysql` |
+| `jobs status` | `{"queued": 3, "running": 1, "failed": 1, "failures": [{id, name, attempts, created_at, last_error}]}`: `failures` holds the 100 failed jobs recorded last |
+| `jobs retry`, `jobs delete` | `{"id": "..."}` |
 
 A line that is not written well exits with `2`, a failure with `1`. `db seed` runs in one transaction: all the rows or none.
 
@@ -331,6 +467,9 @@ The seeds concern the database, not the routes, and the core finds them. In PHP 
 `database/seeds/`, in the order of their numbers, as the migrations. A compiled language needs an import: in Go and Rust, a
 line of `bootstrap/app` names each seed, in the order that they run. `make seed orders` writes the file, and that line where
 there is one; the seed adds no row until its number is given.
+
+`jobs work` runs until it is stopped, beside `serve` and never inside it, so it is not a tool of `orbel mcp`. `jobs retry <id>`
+and `jobs delete <id>` take a failed job only: any other id exits with `1` and changes nothing.
 
 A migration is applied by `orbel migrate`, never by the start of the API: several instances start at once, and a
 deployment chooses when its tables change.
@@ -407,7 +546,8 @@ Each one has its reason in the language or its official tools. Any other is a dr
 | The size of a form in PHP is also that of `upload_max_filesize` and `post_max_size` | PHP reads the form before the code runs |
 | No timeouts of the server in PHP, and no line for a client that left | The server that runs PHP has the timeouts, and PHP ends a script whose client left without an error |
 | A worker of PHP starts while the database or a check fails; `GET /ready` tells | A server of PHP restarts its workers all along: one that refused to start would stop an API that runs |
-| Without the table of the idempotency keys, a worker of PHP does not start, and `GET /ready` answers `500` under PHP-FPM | PHP-FPM starts the API again for each request |
+| Without the table of the idempotency keys, or that of the jobs when one is declared, a worker of PHP does not start, and `GET /ready` answers `500` under PHP-FPM | PHP-FPM starts the API again for each request |
+| Without the extension `pcntl`, `orbel jobs work` in PHP is cut at once when it is stopped, and its job runs again at the end of its lease | PHP reads the signals of the system through this extension, which Windows does not have |
 | No mutation test in Node.js | StrykerJS has no official runner for `bun test`, and running every test for each mutant takes days |
 | `bun test` runs the tests of the Node.js core, and `servers/` and `bun run node` run its server, its databases and `tests/http` on Node.js itself. A project uses Node.js alone | Bun is the toolchain of the core, Node.js runs the code |
 
@@ -459,4 +599,5 @@ PHP 3.0, Go 2.0, Node.js 1.0 and Rust 1.0. "What a client may write" is in PHP 3
 
 | Missing | Where |
 | --- | --- |
+| [Background jobs](#background-jobs): the module `Jobs`, its table, its settings and the commands `orbel jobs` | a next version of PHP, Go, Rust, Node.js and Kotlin |
 | `orbel db reset`, `orbel make seed` and the seeds in `bootstrap/app` | a next version of Kotlin: `bootstrap/Routes.kt` declares the seeds until then |
