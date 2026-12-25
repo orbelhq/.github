@@ -1,3 +1,4 @@
+from itertools import groupby
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,12 +19,17 @@ def section(heading):
 
 
 def rows(heading):
-    cells = [
-        [cell.strip() for cell in line.strip("|").split("|")]
-        for line in section(heading).splitlines()
-        if line.startswith("|")
-    ]
-    header, _, *values = cells
+    [table] = tables(heading)
+    return table
+
+
+def tables(heading):
+    blocks = groupby(section(heading).splitlines(), key=lambda line: line.startswith("|"))
+    return [rows_of(block) for is_table, block in blocks if is_table]
+
+
+def rows_of(lines):
+    header, _, *values = [[cell.strip() for cell in line.strip("|").split("|")] for line in lines]
     return [dict(zip(header, value)) for value in values]
 
 
