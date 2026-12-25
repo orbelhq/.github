@@ -638,9 +638,11 @@ is that of the same failure in a table of the core:
 | --- | --- |
 | Down, too many connections, a lock or a deadlock | `503` with `Retry-After` |
 | The connection broke before the answer | `503` without it |
-| A unique constraint | The refusal `taken`, `422` |
+| A unique constraint, or a foreign key | `409` |
 | Any other, or an ORM that drops the cause | `500`, logged |
 
+- `409` and not `422`: the constraint does not say which field of the request is wrong. Only a table of the core knows it,
+  and answers the refusal `taken`, `422`. A service that knows the field throws `taken` itself.
 - The core reads the type and the code of the error of the driver, never the text of a message, nor a type of an ORM.
 - A project that catches an error of its ORM gives it back, or wraps it with its cause. The transaction is then rolled
   back: nothing more is written in it.
@@ -888,6 +890,6 @@ PHP 3.0, Go 2.0, Node.js 1.0 and Rust 1.0. "What a client may write" is in PHP 3
 | Missing | Where |
 | --- | --- |
 | [Background jobs](#background-jobs): the module `Jobs`, its tables, its settings and the commands `orbel jobs` | a next version of PHP, Go, Rust, Node.js and Kotlin |
-| [The ORM of a project](#the-orm-of-a-project): `connection`, and the errors of the database found under those of an ORM, not proven yet | a next version of PHP, Go, Rust, Node.js and Kotlin |
+| [The ORM of a project](#the-orm-of-a-project): `connection`, and the errors of the database found under those of an ORM, not proven yet | a next version of PHP, Go, Rust and Kotlin |
 | `orbel db reset`, `orbel make seed` and the seeds in `bootstrap/app` | a next version of Kotlin: `bootstrap/Routes.kt` declares the seeds until then |
 | The [log format](LOG-FORMAT.md), its field `origin` included | a next version of PHP, Go, Rust, Node.js and Kotlin |

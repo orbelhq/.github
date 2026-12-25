@@ -72,10 +72,16 @@ class DatabaseErrorsTest(unittest.TestCase):
             {
                 "Down, too many connections, a lock or a deadlock": "503 with Retry-After",
                 "The connection broke before the answer": "503 without it",
-                "A unique constraint": "The refusal taken, 422",
+                "A unique constraint, or a foreign key": "409",
                 "Any other, or an ORM that drops the cause": "500, logged",
             },
         )
+
+    def test_leaves_the_422_to_who_knows_the_field(self):
+        rules = prose(self.heading)
+
+        self.assertIn("Only a table of the core knows it", rules)
+        self.assertIn("A service that knows the field throws `taken` itself.", rules)
 
     def test_reads_the_error_of_the_driver_through_the_causes(self):
         rules = prose(self.heading)
