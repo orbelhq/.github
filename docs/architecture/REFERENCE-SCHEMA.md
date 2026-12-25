@@ -7,6 +7,7 @@ concept, under the same name, at the same place in another.
 - This page says **what is the same and why something differs**.
 - [parity/cores.md](../../parity/cores.md) and [parity/skeletons.md](../../parity/skeletons.md) say **which file holds
   each concept**; the CI of the ten repositories checks them.
+- [LOG-FORMAT.md](LOG-FORMAT.md) says **what a line of the log holds**, and what it never holds.
 - A change starts here, then reaches every version. A difference that this page does not explain is a drift to fix.
 
 ## Principles
@@ -784,3 +785,4 @@ PHP 3.0, Go 2.0, Node.js 1.0 and Rust 1.0. "What a client may write" is in PHP 3
 | --- | --- |
 | [Background jobs](#background-jobs): the module `Jobs`, its tables, its settings and the commands `orbel jobs` | a next version of PHP, Go, Rust, Node.js and Kotlin |
 | `orbel db reset`, `orbel make seed` and the seeds in `bootstrap/app` | a next version of Kotlin: `bootstrap/Routes.kt` declares the seeds until then |
+| The [log format](LOG-FORMAT.md), its field `origin` included | a next version of PHP, Go, Rust, Node.js and Kotlin |
