@@ -15,6 +15,11 @@ fi
 
 [ -d "$here/vendor" ] || composer install --working-dir="$here" --quiet --no-interaction || exit 2
 
+# PHPStan keeps its cache in the temporary folder. Two projects checked at once must not share it.
+TMPDIR="${TMPDIR:-/tmp}/orbel-checks-$(cksum <<< "$PWD" | cut -d ' ' -f 1)"
+export TMPDIR
+mkdir -p "$TMPDIR" || exit 2
+
 failed=()
 
 run() {
