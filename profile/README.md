@@ -5,15 +5,15 @@
   </picture>
 </p>
 
-<p align="center"><strong>You write the rules. Your API keeps them.</strong></p>
+<p align="center"><strong>Easy to build. Hard to break.</strong></p>
 
 ## About Orbel
 
 > [!NOTE]
 > Orbel is under active development: some of what this page describes is not available yet.
 
-Orbel is an open source framework for JSON APIs that run in production. You write the rules of your business in plain
-language, and the code follows them. Orbel takes care of the difficult parts, such as:
+Orbel is an open source framework for JSON APIs that run in production. You only write what your business does. Orbel
+takes care of the difficult parts, such as:
 
 - Checking every request, with clear errors.
 - Signing in, and who can do what.
