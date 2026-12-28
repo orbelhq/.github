@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Every check of a Rust repository, the same on your machine and in the CI. It changes nothing without --fix.
+# Usage: checks/rust/check [--fix] [project]
+set -uo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+fix=0
+[ "${1:-}" = --fix ] && fix=1 && shift
+cd "${1:-.}" || exit 2
+
+if [ ! -f Cargo.toml ]; then
+    echo 'Run it on a project that has a Cargo.toml.' >&2
+    exit 2
+fi
+
+# Another version of Clippy has other lints, so everyone uses the same one.
+RUSTUP_TOOLCHAIN=$(sed -n 's/^channel = "\(.*\)"/\1/p' "$here/rust-toolchain.toml")
+export RUSTUP_TOOLCHAIN
+
+for tool in cargo-audit cargo-shear; do
+    if ! command -v "$tool" > /dev/null; then
+        echo "Install it first: cargo install --locked $tool" >&2
+        exit 2
+    fi
+done
+
+cargo build --quiet --release --locked --manifest-path "$here/Cargo.toml" --target-dir "$here/target" || exit 2
+
+failed=()
+
+run() {
+    local name=$1
+    shift
+    echo "== $name"
+    "$@" || failed+=("$name")
+}
+
+no_local_lints() {
+    ! grep -nE '^\[(workspace\.)?lints' Cargo.toml && return
+
+    echo '  -> The checks are set in orbelhq/.github, once for every repository. Delete this table.'
+    return 1
+}
+
+lint() {
+    local lints=(
+        -D warnings -D clippy::pedantic
+        -D missing_docs -D unreachable_pub -D unsafe_code
+        -D clippy::allow_attributes -D clippy::dbg_macro -D clippy::expect_used -D clippy::indexing_slicing
+        -D clippy::let_underscore_must_use -D clippy::mod_module_files -D clippy::panic -D clippy::print_stderr
+        -D clippy::print_stdout -D clippy::todo -D clippy::unimplemented -D clippy::unwrap_used
+    )
+
+    CLIPPY_CONF_DIR="$here" cargo clippy --quiet --locked --workspace --all-targets --all-features -- "${lints[@]}"
+}
+
+run 'No bypass' "$here/../no-bypass" .
+run 'No local lints' no_local_lints
+
+if [ "$fix" = 1 ]; then
+    run 'Style' cargo fmt --all
+else
+    run 'Style' cargo fmt --all --check
+fi
+
+run 'Size, nesting, parameters, complexity' "$here/target/release/orbel-shape" .
+run 'Correctness, dead code' lint
+run 'Copies' "$here/../copies/check" rust .
+run 'Declared dependencies' cargo shear --locked
+run 'Known vulnerabilities' cargo audit --quiet --deny warnings
+
+if [ ${#failed[@]} -gt 0 ]; then
+    printf '\nRefused by:\n'
+    printf -- '- %s\n' "${failed[@]}"
+    exit 1
+fi
+
+printf '\ncheck: OK\n'

@@ -37,3 +37,30 @@ updates:
         update-types: [minor, patch]
     commit-message:
       prefix: build
+
+  - package-ecosystem: cargo
+    directory: /checks/rust
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+
+  - package-ecosystem: rust-toolchain
+    directory: /checks/rust
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+
+  - package-ecosystem: npm
+    directory: /checks/copies
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build

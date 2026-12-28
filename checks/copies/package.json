@@ -1,0 +1,7 @@
+{
+  "name": "orbel-copies",
+  "private": true,
+  "dependencies": {
+    "jscpd": "5.4.4"
+  }
+}
