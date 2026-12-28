@@ -1,9 +1,8 @@
 # GitHub deletes the branch of a merged pull request by itself. This does the same for one closed without a merge.
 name: Delete closed branch
 
-# pull_request_target also runs when the branch has conflicts. It is safe here: no code of the branch is ever run.
 on:
-  pull_request_target:
+  pull_request:
     types: [closed]
   workflow_call:
 
