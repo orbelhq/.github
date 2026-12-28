@@ -1,7 +1,6 @@
 # Contributing to Orbel
 
-Thank you for helping! This guide applies to every repository of Orbel. A repository that has its own
-`CONTRIBUTING.md` adds its rules there, and those come first.
+Thank you for helping! This guide applies to every repository of Orbel.
 
 ## How to Help
 
@@ -60,6 +59,8 @@ a maintainer starts them: there is nothing for you to do.
 
 ## What We Expect
 
+- The change is in its simplest form, and follows the official style of its language, without silencing a warning.
+- A change of behavior comes with a test that fails without it.
 - One pull request holds one change, in one commit that follows
   [Conventional Commits](https://www.conventionalcommits.org).
 - Each commit is signed off with `git commit -s`: contributions are accepted under the
