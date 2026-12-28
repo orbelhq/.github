@@ -27,7 +27,7 @@ php='@phpstan-ignore|phpcs:|@codingStandards|@psalm-suppress|@phan-|@noinspectio
 go='//[[:space:]]*nolint|#nosec|//lint:'
 rust='#!?\[(cfg_attr\(.*)?(allow|expect)\(|rustfmt::skip|rustfmt_skip|coverage\(off\)'
 node='biome-ignore|@ts-(ignore|expect-error|nocheck)|eslint-disable|(c8|v8|istanbul) ignore|node:coverage'
-kotlin='@(file:)?\[?Suppress(Warnings)?\b|ktlint-disable|detekt:'
+kotlin='@(file:)?\[?Suppress(Warnings)?\b|ktlint-disable'
 
 reason='A check is never silenced. Fix the cause, or ask for the rule to change for everyone.'
 refuse "$(search "$php" '*.php')" "$reason"
@@ -37,8 +37,11 @@ refuse "$(search "$node" '*.ts' '*.js' '*.mts' '*.mjs')" "$reason"
 refuse "$(search "$kotlin" '*.kt' '*.kts')" "$reason"
 refuse "$(search 'jscpd:ignore' '*.rs' '*.ts' '*.kt')" "$reason"
 
-refuse "$(files | grep -E '(^|/)(\.?phpcs\.xml|phpstan.*\.neon|\.php-cs-fixer|psalm\.xml|composer-dependency-analyser\.php|\.?golangci\.|\.?clippy\.toml|\.?rustfmt\.toml|biome\.jsonc?|\.jscpd\.json|detekt.*\.yml|[^/]*baseline[^/]*\.(neon|xml|php|json|yml)$)' || true)" \
+refuse "$(files | grep -E '(^|/)(\.?phpcs\.xml|phpstan.*\.neon|\.php-cs-fixer|psalm\.xml|composer-dependency-analyser\.php|\.?golangci\.|\.?clippy\.toml|\.?rustfmt\.toml|biome\.jsonc?|\.jscpd\.json|detekt.*\.yml|osv-scanner\.toml|[^/]*baseline[^/]*\.(neon|xml|php|json|yml)$)' || true)" \
     'The checks are set in orbelhq/.github, once for every repository. Delete this file.'
+
+refuse "$(search '^[[:space:]]*(ktlint_|\[.*\].*ktlint)' '.editorconfig' '**/.editorconfig')" \
+    'The checks are set in orbelhq/.github, once for every repository. Delete this line.'
 
 refuse "$(search 'markTest(Skipped|Incomplete)|\bt\.Skip(f|Now)?\(|#\[ignore|\b(it|test|describe)\.(skip|todo|only)\b|@(Disabled|Ignore)\b' '*.php' '*.go' '*.rs' '*.ts' '*.kt')" \
     'A test runs or does not exist. Repair it, or delete it with what it checked.'

@@ -64,3 +64,12 @@ updates:
       default-days: 7
     commit-message:
       prefix: build
+
+  - package-ecosystem: gradle
+    directories: [/checks/kotlin, /checks/tests/kotlin/accepted]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build

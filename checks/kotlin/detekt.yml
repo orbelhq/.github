@@ -1,0 +1,72 @@
+# What changes from the default rules of detekt. The tests follow the same rules as the code.
+orbel:
+  TooManyParameters:
+    active: true
+  LongFile:
+    active: true
+
+complexity:
+  CognitiveComplexMethod:
+    active: true
+    allowedComplexity: 15
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 10
+  # detekt counts the line of the name and the last one.
+  LongMethod:
+    active: true
+    allowedLines: 22
+  LongParameterList:
+    active: false
+  NestedBlockDepth:
+    active: true
+    allowedDepth: 2
+  TooManyFunctions:
+    active: false
+
+exceptions:
+  NotImplementedDeclaration:
+    active: true
+  SwallowedException:
+    active: true
+    excludes: []
+  TooGenericExceptionCaught:
+    active: true
+    excludes: []
+
+naming:
+  # The Kotlin conventions leave the common root package out of the folders.
+  InvalidPackageDeclaration:
+    active: false
+
+performance:
+  SpreadOperator:
+    active: false
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    active: true
+    excludes: []
+
+style:
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - reason: 'The kernel writes with its logger.'
+        value: 'kotlin.io.print'
+      - reason: 'The kernel writes with its logger.'
+        value: 'kotlin.io.println'
+  ForbiddenVoid:
+    active: true
+  MagicNumber:
+    active: false
+  ReturnCount:
+    active: false
+  ThrowsCount:
+    active: false
+  UtilityClassWithPublicConstructor:
+    active: true
+  VarCouldBeVal:
+    active: true
+  WildcardImport:
+    active: true

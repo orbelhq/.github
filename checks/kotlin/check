@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Every check of a Kotlin repository, the same on your machine and in the CI. It changes nothing without --fix.
+# Usage: checks/kotlin/check [--fix] [project]
+set -uo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+fix=()
+[ "${1:-}" = --fix ] && fix=(--format) && shift
+cd "${1:-.}" || exit 2
+
+if [ ! -f settings.gradle.kts ] || [ ! -f gradle.lockfile ]; then
+    echo 'Run it on a project that has a settings.gradle.kts and a gradle.lockfile.' >&2
+    exit 2
+fi
+
+if ! command -v osv-scanner > /dev/null; then
+    echo 'Install it first: https://google.github.io/osv-scanner/installation/' >&2
+    exit 2
+fi
+
+tools="$here/build/tools"
+sources=("$here/src" "$here/build.gradle.kts" "$here/gradle.lockfile")
+if [ ! -f "$tools/built" ] || [ -n "$(find "${sources[@]}" -newer "$tools/built")" ]; then
+    "$here/gradlew" --project-dir "$here" --quiet tools || exit 2
+    touch "$tools/built"
+fi
+
+gradle=./gradlew
+[ -x "$gradle" ] || gradle="$here/gradlew"
+
+# These programs live for a few seconds: the JVM must not spend them on optimizing itself.
+jvm=(-XX:TieredStopAtLevel=1 -XX:+UseSerialGC)
+
+failed=()
+packages=
+
+run() {
+    local name=$1
+    shift
+    echo "== $name"
+    "$@" || failed+=("$name")
+}
+
+style() {
+    java "${jvm[@]}" -cp "$tools/ktlint/*" com.pinterest.ktlint.Main --log-level=error --editorconfig="$here/.editorconfig" \
+        "${fix[@]}" '**/*.kt' '**/*.kts' '!**/build/**'
+}
+
+# One start of Gradle gives both the opinion of the compiler and the packages, even when the code does not compile.
+compile() {
+    packages=$("$gradle" --project-dir . --init-script "$here/strict.init.gradle" --quiet --continue \
+        orbelClasspath testClasses)
+}
+
+quality() {
+    java "${jvm[@]}" -cp "$tools/detekt/*" dev.detekt.cli.Main --build-upon-default-config --config "$here/detekt.yml" \
+        --plugins "$tools/rules/orbel-rules.jar" --excludes '**/build/**' --input . \
+        --analysis-mode full --classpath "$packages"
+}
+
+vulnerabilities() {
+    osv-scanner scan source --config "$here/osv-scanner.toml" --offline-vulnerabilities --download-offline-databases \
+        --lockfile gradle.lockfile
+}
+
+run 'No bypass' "$here/../no-bypass" .
+run 'Style' style
+run 'Compiler' compile
+run 'Size, nesting, parameters, complexity, correctness' quality
+run 'Copies' "$here/../copies/check" kotlin .
+run 'Known vulnerabilities' vulnerabilities
+
+if [ ${#failed[@]} -gt 0 ]; then
+    printf '\nRefused by:\n'
+    printf -- '- %s\n' "${failed[@]}"
+    exit 1
+fi
+
+printf '\ncheck: OK\n'
