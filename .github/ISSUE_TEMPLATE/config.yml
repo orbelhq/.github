@@ -1,0 +1,9 @@
+# A repository without its own issue forms shows these links instead.
+blank_issues_enabled: false
+contact_links:
+  - name: Question, bug or idea
+    url: https://github.com/orbelhq/php-framework/issues/new/choose
+    about: One place for every language and tool. Name the one concerned.
+  - name: Security problem
+    url: https://github.com/orbelhq/.github/blob/main/SECURITY.md
+    about: Never in a public issue. This page says how to report it in private.
