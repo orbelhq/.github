@@ -1,0 +1,14 @@
+# orbelhq/.github
+
+The files that every repository of [Orbel](https://github.com/orbelhq) shares. A repository that has its own version of
+one of them uses that one instead.
+
+| File | What it is for |
+| --- | --- |
+| [Profile](profile/README.md) | Presents Orbel on the page of the organization |
+| [Contributing](CONTRIBUTING.md) | Explains how to report a bug, share an idea or send a change |
+| [Support](SUPPORT.md) | Says where to find help |
+| [Security](SECURITY.md) | Says how to report a security problem in private |
+| [Code of Conduct](CODE_OF_CONDUCT.md) | Sets how we treat each other |
+| [Issue links](.github/ISSUE_TEMPLATE/config.yml) | Send every new issue to the same place |
+| [Code owners](.github/CODEOWNERS) | Names the team that reviews the changes of this repository |
