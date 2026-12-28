@@ -57,7 +57,7 @@ updates:
       prefix: build
 
   - package-ecosystem: npm
-    directory: /checks/copies
+    directories: [/checks/copies, /checks/node, /checks/tests/node/accepted]
     schedule:
       interval: weekly
     cooldown:

@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "shape": "node shape/main.ts"
+  },
+  "dependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "22.20.8",
+    "knip": "6.57.0",
+    "oxc-parser": "0.163.0",
+    "typescript": "7.1.2"
+  }
+}

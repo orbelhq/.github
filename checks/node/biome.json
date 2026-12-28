@@ -1,0 +1,89 @@
+{
+  "files": { "includes": ["**", "!**/node_modules", "!**/dist", "!**/package-lock.json", "!biome.json"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "linter": {
+    "domains": { "project": "recommended", "types": "all", "test": "all" },
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noForEach": "error",
+        "noUselessCatchBinding": "error",
+        "noUselessStringConcat": "error",
+        "noUselessUndefined": "error",
+        "noVoid": "error",
+        "useArraySome": "error",
+        "useWhile": "error"
+      },
+      "correctness": {
+        "noGlobalDirnameFilename": "error",
+        "noUndeclaredDependencies": "error",
+        "noUnusedFunctionParameters": "error",
+        "noUnusedInstantiation": "error",
+        "noUnusedVariables": "error"
+      },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "noMutableExports": "error",
+        "noUnsafeMemberAccess": "error",
+        "noUnsafeReturn": "error",
+        "noUnsafeTypeAssertion": "error",
+        "noUselessTypeAssertion": "error",
+        "useAwaitThenable": "error",
+        "useExhaustiveSwitchCases": "error",
+        "useExplicitReturnType": "error"
+      },
+      "performance": { "noDelete": "error", "useTopLevelRegex": "error" },
+      "style": {
+        "noCommonJs": "error",
+        "noDefaultExport": "error",
+        "noEnum": "error",
+        "noInferrableTypes": "error",
+        "noMultiAssign": "error",
+        "noNamespace": "error",
+        "noNegationElse": "error",
+        "noNestedTernary": "error",
+        "noNonNullAssertion": "error",
+        "noParameterAssign": "error",
+        "noParameterProperties": "error",
+        "noUselessElse": "error",
+        "noYodaExpression": "error",
+        "useAsConstAssertion": "error",
+        "useBlockStatements": "error",
+        "useCollapsedElseIf": "error",
+        "useCollapsedIf": "error",
+        "useConsistentArrayType": "error",
+        "useConsistentBuiltinInstantiation": "error",
+        "useConsistentTestIt": { "level": "error", "options": { "function": "test" } },
+        "useConst": "error",
+        "useDefaultParameterLast": "error",
+        "useErrorCause": "error",
+        "useExportType": "error",
+        "useFilenamingConvention": { "level": "error", "options": { "filenameCases": ["kebab-case"] } },
+        "useForOf": "error",
+        "useImportType": "error",
+        "useNamingConvention": { "level": "error", "options": { "strictCase": false } },
+        "useNodeAssertStrict": "error",
+        "useNodejsImportProtocol": "error",
+        "useReadonlyClassProperties": "error",
+        "useShorthandAssign": "error",
+        "useTemplate": "error",
+        "useThrowNewError": "error",
+        "useThrowOnlyError": "error"
+      },
+      "suspicious": {
+        "noConsole": "error",
+        "noEmptyBlockStatements": "error",
+        "noEvolvingTypes": "error",
+        "noExplicitAny": "error",
+        "noFocusedTests": "error",
+        "noImportCycles": "error",
+        "noSkippedTests": "error",
+        "noTsIgnore": "error",
+        "noVar": "error",
+        "useErrorMessage": "error"
+      }
+    }
+  }
+}
