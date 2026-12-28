@@ -70,6 +70,7 @@ every_file() {
 }
 
 run 'No bypass' "$here/../no-bypass" .
+run 'Comments' "$here/../comments" .
 run 'Style and correctness' lint
 run 'Size, nesting, parameters, complexity' node "$here/shape/main.ts"
 run 'Types' types

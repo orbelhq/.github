@@ -42,6 +42,11 @@ linters:
     - godox
   exclusions:
     generated: disable
+    rules:
+      # Only what a project imports is documented. The rest explains itself.
+      - path: (^|/)internal/
+        linters: [revive, staticcheck]
+        text: (should have (a package )?comment|at least one file in a package should have a package comment)
   settings:
     dupl:
       threshold: 50

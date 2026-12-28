@@ -55,6 +55,7 @@ lint() {
 }
 
 run 'No bypass' "$here/../no-bypass" .
+run 'Comments' "$here/../comments" .
 run 'No local lints' no_local_lints
 
 if [ "$fix" = 1 ]; then
