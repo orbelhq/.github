@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Every check of a Node.js repository, the same on your machine and in the CI. It changes nothing without --fix.
+# Usage: checks/node/check [--fix] [project]
+set -uo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+fix=()
+[ "${1:-}" = --fix ] && fix=(--write) && shift
+cd "${1:-.}" || exit 2
+
+if [ ! -f package-lock.json ] || [ ! -f tsconfig.json ]; then
+    echo 'Run it on a project that has a package-lock.json and a tsconfig.json.' >&2
+    exit 2
+fi
+
+if [ ! -d node_modules ]; then
+    echo 'Run npm ci --ignore-scripts first.' >&2
+    exit 2
+fi
+
+[ -d "$here/node_modules" ] || npm ci --prefix "$here" --silent --ignore-scripts || exit 2
+
+tools="$here/node_modules/.bin"
+failed=()
+
+run() {
+    local name=$1
+    shift
+    echo "== $name"
+    "$@" || failed+=("$name")
+}
+
+# Biome only reads the types when its configuration is at the root of the project.
+lint() {
+    if [ -e biome.json ]; then
+        echo '  -> The checks are set in orbelhq/.github, once for every repository. Delete biome.json.'
+        return 1
+    fi
+
+    trap 'rm -f biome.json' EXIT
+    cp "$here/biome.json" biome.json
+    "$tools/biome" check --error-on-warnings "${fix[@]}" .
+    local status=$?
+    rm biome.json
+
+    return "$status"
+}
+
+types() {
+    local options=(
+        --noEmit --strict --erasableSyntaxOnly --verbatimModuleSyntax --allowImportingTsExtensions
+        --noUncheckedIndexedAccess --exactOptionalPropertyTypes
+        --noImplicitOverride --noImplicitReturns --noFallthroughCasesInSwitch
+        --noUnusedLocals --noUnusedParameters --allowUnreachableCode false --allowUnusedLabels false
+    )
+
+    "$tools/tsc" --project . "${options[@]}"
+}
+
+# A file that tsconfig.json forgets would never be read by the compiler.
+every_file() {
+    local forgotten
+    forgotten=$(comm -13 \
+        <("$tools/tsc" --project . --noEmit --listFilesOnly | sed "s|^$PWD/||" | sort) \
+        <(git ls-files --cached --others --exclude-standard -- '*.ts' | sort))
+    [ -z "$forgotten" ] && return
+
+    printf '%s\n  -> Add it to "include" in tsconfig.json.\n' "$forgotten"
+    return 1
+}
+
+run 'No bypass' "$here/../no-bypass" .
+run 'Style and correctness' lint
+run 'Size, nesting, parameters, complexity' node "$here/shape/main.ts"
+run 'Types' types
+run 'Every file has its types checked' every_file
+run 'Dead code, declared dependencies' "$tools/knip" --config "$here/knip.json" --no-progress
+run 'Copies' "$here/../copies/check" typescript .
+run 'Known vulnerabilities' npm audit --audit-level=low
+
+if [ ${#failed[@]} -gt 0 ]; then
+    printf '\nRefused by:\n'
+    printf -- '- %s\n' "${failed[@]}"
+    exit 1
+fi
+
+printf '\ncheck: OK\n'

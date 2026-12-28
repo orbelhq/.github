@@ -35,8 +35,9 @@ refuse "$(search "$go" '*.go')" "$reason"
 refuse "$(search "$rust" '*.rs')" "$reason"
 refuse "$(search "$node" '*.ts' '*.js' '*.mts' '*.mjs')" "$reason"
 refuse "$(search "$kotlin" '*.kt' '*.kts')" "$reason"
+refuse "$(search 'jscpd:ignore' '*.rs' '*.ts' '*.kt')" "$reason"
 
-refuse "$(files | grep -E '(^|/)(\.?phpcs\.xml|phpstan.*\.neon|\.php-cs-fixer|psalm\.xml|composer-dependency-analyser\.php|\.?golangci\.|\.?clippy\.toml|\.?rustfmt\.toml|biome\.jsonc?|detekt.*\.yml|[^/]*baseline[^/]*\.(neon|xml|php|json|yml)$)' || true)" \
+refuse "$(files | grep -E '(^|/)(\.?phpcs\.xml|phpstan.*\.neon|\.php-cs-fixer|psalm\.xml|composer-dependency-analyser\.php|\.?golangci\.|\.?clippy\.toml|\.?rustfmt\.toml|biome\.jsonc?|\.jscpd\.json|detekt.*\.yml|[^/]*baseline[^/]*\.(neon|xml|php|json|yml)$)' || true)" \
     'The checks are set in orbelhq/.github, once for every repository. Delete this file.'
 
 refuse "$(search 'markTest(Skipped|Incomplete)|\bt\.Skip(f|Now)?\(|#\[ignore|\b(it|test|describe)\.(skip|todo|only)\b|@(Disabled|Ignore)\b' '*.php' '*.go' '*.rs' '*.ts' '*.kt')" \
@@ -45,8 +46,10 @@ refuse "$(search 'markTest(Skipped|Incomplete)|\bt\.Skip(f|Now)?\(|#\[ignore|\b(
 refuse "$(search '@param +(array|object)\{' '*.php')" \
     'An array that carries named fields hides parameters. Give it a class with a business name.'
 
-refuse "$(search 'continue-on-error|\|\| *true' '.github/workflows/*')" \
-    'A step of the CI never hides its failure.'
+if [ -d .github/workflows ]; then
+    refuse "$(search 'continue-on-error|\|\| *true' '.github/workflows/*')" \
+        'A step of the CI never hides its failure.'
+fi
 
 words='Manager|Helper|Util|Utils|Common|Misc|Data|Impl|Base'
 refuse "$(files '*.php' '*.go' '*.rs' '*.ts' '*.kt' \

@@ -25,11 +25,19 @@ No repository can loosen a limit at home, and a comment that silences a tool is 
 | --- | --- |
 | [no-bypass](checks/no-bypass) | Refuses, in the five languages, what would silence a check, and names that say nothing |
 | [php/check](checks/php/check) | Runs every PHP check: style, size, types, dead code, copies, dependencies |
+| [go/check](checks/go/check) | Runs every Go check: style, size, correctness, dead code, copies, dependencies |
+| [rust/check](checks/rust/check) | Runs every Rust check: style, size, correctness, copies, dependencies |
+| [node/check](checks/node/check) | Runs every Node.js check: style, types, size, dead code, copies, dependencies |
+| [copies/check](checks/copies/check) | Finds copied code, for the languages whose own tools do not |
 | [common.yml](.github/workflows/common.yml) | The title of a pull request, and safe workflows |
 | [php.yml](.github/workflows/php.yml) | `php/check`, then the tests on each supported PHP version |
+| [go.yml](.github/workflows/go.yml) | `go/check`, then the tests with the race detector |
+| [rust.yml](.github/workflows/rust.yml) | `rust/check`, then the tests |
+| [node.yml](.github/workflows/node.yml) | `node/check`, then the tests |
 
-A PHP repository calls them from `.github/workflows/ci.yml`. It names a commit, never a branch, so that a mistake here
-does not stop every repository at once. Dependabot proposes the next commit.
+A repository calls them from `.github/workflows/ci.yml`. It names a commit, never a branch, so that a mistake here
+does not stop every repository at once. Dependabot proposes the next commit. This is the one of PHP; the
+others call `go.yml`, `rust.yml` or `node.yml`.
 
 ```yaml
 name: CI

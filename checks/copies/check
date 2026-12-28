@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Refuses copied code, for the languages whose own tools do not see it.
+# Usage: checks/copies/check <format> <folder>
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+[ -d "$here/node_modules" ] || npm ci --prefix "$here" --silent
+
+"$here/node_modules/.bin/jscpd" --config "$here/jscpd.json" --format "$1" --min-lines 5 --min-tokens 50 \
+    --ignore-identifiers --exit-code=1 --reporters console "$2"
