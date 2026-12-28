@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Refuses what would silence a check instead of fixing the code. The same for the five languages.
+# Usage: checks/no-bypass [project]
+set -euo pipefail
+
+cd "${1:-.}"
+failed=0
+
+refuse() {
+    local found=$1 reason=$2
+
+    if [ -n "$found" ]; then
+        printf '%s\n  -> %s\n\n' "$found" "$reason"
+        failed=1
+    fi
+}
+
+files() { git ls-files --cached --others --exclude-standard -- "$@"; }
+
+search() {
+    local pattern=$1
+    shift
+    files "$@" | tr '\n' '\0' | xargs -0 -r grep -nHE -e "$pattern" -- || true
+}
+
+php='@phpstan-ignore|phpcs:|@codingStandards|@psalm-suppress|@phan-|@noinspection|@SuppressWarnings|@codeCoverageIgnore|php-cs-fixer-ignore'
+go='//[[:space:]]*nolint|#nosec|//lint:'
+rust='#!?\[(cfg_attr\(.*)?(allow|expect)\(|rustfmt::skip|rustfmt_skip|coverage\(off\)'
+node='biome-ignore|@ts-(ignore|expect-error|nocheck)|eslint-disable|(c8|v8|istanbul) ignore|node:coverage'
+kotlin='@(file:)?\[?Suppress(Warnings)?\b|ktlint-disable|detekt:'
+
+reason='A check is never silenced. Fix the cause, or ask for the rule to change for everyone.'
+refuse "$(search "$php" '*.php')" "$reason"
+refuse "$(search "$go" '*.go')" "$reason"
+refuse "$(search "$rust" '*.rs')" "$reason"
+refuse "$(search "$node" '*.ts' '*.js' '*.mts' '*.mjs')" "$reason"
+refuse "$(search "$kotlin" '*.kt' '*.kts')" "$reason"
+
+refuse "$(files | grep -E '(^|/)(\.?phpcs\.xml|phpstan.*\.neon|\.php-cs-fixer|psalm\.xml|composer-dependency-analyser\.php|\.?golangci\.|\.?clippy\.toml|\.?rustfmt\.toml|biome\.jsonc?|detekt.*\.yml|[^/]*baseline[^/]*\.(neon|xml|php|json|yml)$)' || true)" \
+    'The checks are set in orbelhq/.github, once for every repository. Delete this file.'
+
+refuse "$(search 'markTest(Skipped|Incomplete)|\bt\.Skip(f|Now)?\(|#\[ignore|\b(it|test|describe)\.(skip|todo|only)\b|@(Disabled|Ignore)\b' '*.php' '*.go' '*.rs' '*.ts' '*.kt')" \
+    'A test runs or does not exist. Repair it, or delete it with what it checked.'
+
+refuse "$(search '@param +(array|object)\{' '*.php')" \
+    'An array that carries named fields hides parameters. Give it a class with a business name.'
+
+refuse "$(search 'continue-on-error|\|\| *true' '.github/workflows/*')" \
+    'A step of the CI never hides its failure.'
+
+words='Manager|Helper|Util|Utils|Common|Misc|Data|Impl|Base'
+refuse "$(files '*.php' '*.go' '*.rs' '*.ts' '*.kt' \
+    | sed -E 's#\.[a-z]+$##; h; s#([a-z0-9])([A-Z])#\1/\2#g; s#[-_.]#/#g; G; s#^(.*)\n(.*)$#\2\t/\1/#' \
+    | grep -iE "	.*/($words)s?/" | cut -f1 || true)" \
+    "A name says what the thing does. These words say nothing: ${words//|/, }."
+
+exit "$failed"

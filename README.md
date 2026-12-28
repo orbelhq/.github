@@ -14,3 +14,50 @@ has no version of its own, so change them here only.
 | [Pull request template](.github/pull_request_template.md) | Gives the description of a new pull request its two titles |
 | [Branch cleanup](.github/workflows/delete-closed-branch.yml) | Deletes the branch of a pull request closed without a merge; each repository calls it |
 | [Code owners](.github/CODEOWNERS) | Names the team that reviews the changes of this repository |
+| [Shared checks](checks) | Hold the limits of the code, once for every repository |
+
+## Shared Checks
+
+A rule that a tool can measure is refused by the CI, in every repository, with a message that says what to do instead.
+No repository can loosen a limit at home, and a comment that silences a tool is refused.
+
+| File | What it is for |
+| --- | --- |
+| [no-bypass](checks/no-bypass) | Refuses, in the five languages, what would silence a check, and names that say nothing |
+| [php/check](checks/php/check) | Runs every PHP check: style, size, types, dead code, copies, dependencies |
+| [common.yml](.github/workflows/common.yml) | The title of a pull request, and safe workflows |
+| [php.yml](.github/workflows/php.yml) | `php/check`, then the tests on each supported PHP version |
+
+A PHP repository calls them from `.github/workflows/ci.yml`. It names a commit, never a branch, so that a mistake here
+does not stop every repository at once. Dependabot proposes the next commit.
+
+```yaml
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  schedule:
+    - cron: '23 3 * * *'
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  common:
+    name: Common
+    permissions:
+      contents: read
+    uses: orbelhq/.github/.github/workflows/common.yml@<commit>
+
+  php:
+    name: PHP
+    permissions:
+      contents: read
+    uses: orbelhq/.github/.github/workflows/php.yml@<commit>
+```
+
+To change a limit, change it here, with an example in [checks/tests](checks/tests) that the check must refuse.

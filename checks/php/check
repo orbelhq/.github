@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Every check of a PHP repository, the same on your machine and in the CI. It changes nothing without --fix.
+# Usage: checks/php/check [--fix] [project]
+set -uo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+fix=0
+[ "${1:-}" = --fix ] && fix=1 && shift
+cd "${1:-.}" || exit 2
+
+if [ ! -d src ] || [ ! -d tests ] || [ ! -f vendor/autoload.php ]; then
+    echo 'Run it on a project that has src/ and tests/, after "composer install".' >&2
+    exit 2
+fi
+
+[ -d "$here/vendor" ] || composer install --working-dir="$here" --quiet --no-interaction || exit 2
+
+failed=()
+
+run() {
+    local name=$1
+    shift
+    echo "== $name"
+    "$@" || failed+=("$name")
+}
+
+style=(check --diff)
+[ "$fix" = 1 ] && style=(fix)
+
+run 'No bypass' "$here/../no-bypass" .
+run 'Style' "$here/vendor/bin/php-cs-fixer" "${style[@]}" --show-progress=none --config="$here/php-cs-fixer.php"
+run 'Size and shape' "$here/vendor/bin/phpcs" --standard="$here/phpcs.xml" --ignore-annotations -q src tests
+run 'Types, parameters, dead code' "$here/vendor/bin/phpstan" analyse --configuration="$here/phpstan.neon" --autoload-file="$PWD/vendor/autoload.php" --memory-limit=2G --no-progress src tests
+run 'Copies' "$here/vendor/bin/phpcpd" --fuzzy --min-lines 5 --min-tokens 50 src
+run 'Declared dependencies' "$here/vendor/bin/composer-dependency-analyser" --composer-json="$PWD/composer.json"
+run 'Known vulnerabilities' composer audit --locked --no-interaction
+
+if [ ${#failed[@]} -gt 0 ]; then
+    printf '\nRefused by:\n'
+    printf -- '- %s\n' "${failed[@]}"
+    exit 1
+fi
+
+printf '\ncheck: OK\n'

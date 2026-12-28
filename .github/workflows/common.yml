@@ -1,0 +1,39 @@
+# What every repository checks, whatever its language.
+name: Common
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  title:
+    name: Title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that the title follows Conventional Commits
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9-]+\))?!?: [^ ].*[^.]$'
+          if ! grep -qE "$pattern" <<< "$TITLE"; then
+            echo "::error::Write the title as 'fix: refuse an empty order'. It becomes the commit. See conventionalcommits.org."
+            exit 1
+          fi
+
+  workflows:
+    name: Workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Refuse an action that is not pinned, or that has too many rights
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
