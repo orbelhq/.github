@@ -1,6 +1,7 @@
 # Contributing to Orbel
 
-Thank you for helping! This guide applies to every repository of Orbel that has no `CONTRIBUTING.md` of its own.
+Thank you for helping! This guide applies to every repository of Orbel. A repository that has its own
+`CONTRIBUTING.md` adds its rules there, and those come first.
 
 ## How to Help
 
@@ -15,11 +16,14 @@ For a security problem, never open a public issue: follow the
 
 ## Send a Change
 
-1. Fork the repository on GitHub, then get your copy:
+You need no special access: you work on your own copy, called a fork, and we bring your change in from there.
+
+1. Fork the repository on GitHub, then get your copy and keep a link to ours:
 
    ```bash
    git clone https://github.com/<you>/<repository>.git
    cd <repository>
+   git remote add upstream https://github.com/orbelhq/<repository>.git
    git switch -c fix-broken-link
    ```
 
@@ -31,7 +35,28 @@ For a security problem, never open a public issue: follow the
    git push -u origin fix-broken-link
    ```
 
-4. Open a pull request against the default branch.
+4. Open a pull request against the default branch, and leave "Allow edits by maintainers" checked, so that we can help
+   you finish it.
+
+## After You Send It
+
+A maintainer reads every pull request before it is merged. On your first one, the automatic checks may also wait until
+a maintainer starts them: there is nothing for you to do.
+
+- **We ask for a change.** Add it to the same commit, then send it again:
+
+  ```bash
+  git commit -a --amend --no-edit
+  git push --force-with-lease
+  ```
+
+- **The repository moved on in the meantime.** Bring your branch up to date, with the name of the default branch:
+
+  ```bash
+  git fetch upstream
+  git rebase upstream/<default-branch>
+  git push --force-with-lease
+  ```
 
 ## What We Expect
 
