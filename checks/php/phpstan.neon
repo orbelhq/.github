@@ -24,3 +24,11 @@ services:
         tags:
             - phpstan.properties.readWriteExtension
             - shipmonk.deadCode.memberUsageProvider
+    -
+        class: Orbel\Checks\RouteTargets
+        tags:
+            - shipmonk.deadCode.memberUsageProvider
+    -
+        class: Orbel\Checks\ViewFields
+        tags:
+            - shipmonk.deadCode.memberUsageProvider
