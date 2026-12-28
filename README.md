@@ -1,7 +1,7 @@
 # orbelhq/.github
 
-The files that every repository of [Orbel](https://github.com/orbelhq) shares. A repository that has its own version of
-one of them uses that one instead.
+The files that every repository of [Orbel](https://github.com/orbelhq) shares. GitHub shows them in a repository that
+has no version of its own, so change them here only.
 
 | File | What it is for |
 | --- | --- |
