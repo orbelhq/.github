@@ -1,0 +1,49 @@
+# GitHub deletes the branch of a merged pull request by itself. This does the same for one closed without a merge.
+name: Delete closed branch
+
+# pull_request_target also runs when the branch has conflicts. It is safe here: no code of the branch is ever run.
+on:
+  pull_request_target:
+    types: [closed]
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  delete:
+    name: Delete branch
+    if: >-
+      !github.event.pull_request.merged
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.head.ref != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Delete the branch, unless it is still in use
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          CLOSED_COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          repository="repos/$GITHUB_REPOSITORY"
+          path=$(jq -rn '$ENV.BRANCH | split("/") | map(@uri) | join("/")')
+
+          commit=$(gh api "$repository/git/matching-refs/heads/$path" \
+            --jq '.[] | select(.ref == "refs/heads/" + env.BRANCH) | .object.sha')
+          if [ "$commit" != "$CLOSED_COMMIT" ]; then
+            echo "Kept: the branch is already gone, or it has newer commits."
+            exit
+          fi
+
+          from=$(gh api -X GET "$repository/pulls" -f state=open -f head="$GITHUB_REPOSITORY_OWNER:$BRANCH" --jq length)
+          into=$(gh api -X GET "$repository/pulls" -f state=open -f base="$BRANCH" --jq length)
+          if [ "$((from + into))" -gt 0 ]; then
+            echo "Kept: another open pull request uses the branch."
+            exit
+          fi
+
+          gh api -X DELETE "$repository/git/refs/heads/$path"
+          echo "Deleted $BRANCH, last commit $commit."
