@@ -17,3 +17,10 @@ parameters:
 
 rules:
     - Orbel\Checks\ParameterLimit
+
+services:
+    -
+        class: Orbel\Checks\InputFields
+        tags:
+            - phpstan.properties.readWriteExtension
+            - shipmonk.deadCode.memberUsageProvider
