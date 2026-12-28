@@ -9,9 +9,6 @@
 
 ## About Orbel
 
-> [!NOTE]
-> Orbel is under active development: some of what this page describes is not available yet.
-
 Orbel is an open source framework for JSON APIs that run in production. You only write what your business does. Orbel
 takes care of the difficult parts, such as:
 
