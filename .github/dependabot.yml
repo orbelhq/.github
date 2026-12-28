@@ -24,3 +24,16 @@ updates:
         update-types: [minor, patch]
     commit-message:
       prefix: build
+
+  - package-ecosystem: gomod
+    directory: /checks/go
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      go-checks:
+        patterns: ['*']
+        update-types: [minor, patch]
+    commit-message:
+      prefix: build

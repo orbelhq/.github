@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Proves that the checks accept good code, and refuse each file of refused/ for the reason it announces.
+# Usage: checks/tests/run php|go
+set -uo pipefail
+
+checks=$(cd "$(dirname "$0")/.." && pwd)
+check="$checks/$1/check"
+examples="$checks/tests/$1"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+case $1 in
+    php)
+        code=src
+        composer install --working-dir="$examples/accepted" --quiet --no-interaction || exit 2
+        ;;
+    go) code=price ;;
+    *) exit 2 ;;
+esac
+
+export check examples code work
+
+"$check" "$examples/accepted" || { echo 'FAIL: good code is refused'; exit 1; }
+
+refuses() {
+    local file=$1 name expected
+    name=$(basename "$file")
+    expected=$(sed -n 's|^// Refused: ||p' "$file")
+
+    cp -r "$examples/accepted" "$work/$name"
+    git -C "$work/$name" init --quiet
+    cp "$file" "$work/$name/$code/"
+
+    if "$check" "$work/$name" > "$work/$name.log" 2>&1; then
+        echo "FAIL: $name is accepted"
+        return 1
+    fi
+
+    # The raw output is wrapped to the width of a terminal.
+    if ! tr -s '\n |' ' ' < "$work/$name.log" | grep -qF -- "$expected"; then
+        echo "FAIL: $name is refused, but not with: $expected"
+        return 1
+    fi
+
+    echo "ok: $name"
+}
+export -f refuses
+
+find "$examples/refused" -type f -print0 | sort -z | xargs -0 -P "$(nproc)" -I {} bash -c 'refuses "$1"' _ {}

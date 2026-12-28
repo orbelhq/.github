@@ -45,8 +45,10 @@ refuse "$(search 'markTest(Skipped|Incomplete)|\bt\.Skip(f|Now)?\(|#\[ignore|\b(
 refuse "$(search '@param +(array|object)\{' '*.php')" \
     'An array that carries named fields hides parameters. Give it a class with a business name.'
 
-refuse "$(search 'continue-on-error|\|\| *true' '.github/workflows/*')" \
-    'A step of the CI never hides its failure.'
+if [ -d .github/workflows ]; then
+    refuse "$(search 'continue-on-error|\|\| *true' '.github/workflows/*')" \
+        'A step of the CI never hides its failure.'
+fi
 
 words='Manager|Helper|Util|Utils|Common|Misc|Data|Impl|Base'
 refuse "$(files '*.php' '*.go' '*.rs' '*.ts' '*.kt' \

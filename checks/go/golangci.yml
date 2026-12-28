@@ -1,0 +1,99 @@
+version: "2"
+
+run:
+  timeout: 10m
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  exclusions:
+    generated: disable
+
+linters:
+  default: none
+  enable:
+    # Correctness
+    - bodyclose
+    - contextcheck
+    - errcheck
+    - errorlint
+    - exhaustive
+    - forcetypeassert
+    - gosec
+    - govet
+    - ineffassign
+    - nilerr
+    - noctx
+    - rowserrcheck
+    - sqlclosecheck
+    - staticcheck
+    - unparam
+    - unused
+    # Shape
+    - dupl
+    - gocognit
+    - gocyclo
+    - revive
+    # Discipline
+    - forbidigo
+    - gochecknoglobals
+    - gochecknoinits
+    - godox
+  exclusions:
+    generated: disable
+  settings:
+    dupl:
+      threshold: 50
+    errcheck:
+      check-blank: true
+      check-type-assertions: true
+    exhaustive:
+      default-signifies-exhaustive: true
+    forbidigo:
+      forbid:
+        - pattern: ^panic$
+          msg: Return an error. The caller decides what to do with it.
+        - pattern: ^(print|println)$|^fmt\.Print
+          msg: Return the value, or write it to the log.
+    gocognit:
+      min-complexity: 16
+    gocyclo:
+      min-complexity: 11
+    govet:
+      enable:
+        - nilness
+        - shadow
+    revive:
+      confidence: 0.1
+      rules:
+        - name: bare-return
+        - name: blank-imports
+        - name: context-as-argument
+        - name: dot-imports
+        - name: early-return
+        - name: error-naming
+        - name: error-return
+        - name: error-strings
+        - name: errorf
+        - name: exported
+        - name: file-length-limit
+          arguments: [{max: 200, skipComments: true, skipBlankLines: true}]
+        - name: flag-parameter
+        - name: import-shadowing
+        - name: indent-error-flow
+        - name: package-comments
+        - name: receiver-naming
+        - name: redefines-builtin-id
+        - name: superfluous-else
+        - name: unexported-return
+        - name: unused-parameter
+        - name: unused-receiver
+        - name: use-any
+        - name: var-naming
+    staticcheck:
+      checks: [all]
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

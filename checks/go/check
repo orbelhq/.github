@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Every check of a Go repository, the same on your machine and in the CI. It changes nothing without --fix.
+# Usage: checks/go/check [--fix] [project]
+set -uo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+fix=0
+[ "${1:-}" = --fix ] && fix=1 && shift
+cd "${1:-.}" || exit 2
+
+if [ ! -f go.mod ]; then
+    echo 'Run it on a project that has a go.mod.' >&2
+    exit 2
+fi
+
+# Builds what changed only: a tool that is already there takes no time.
+(cd "$here" && GOBIN="$here/bin" go install tool ./shape) || exit 2
+
+failed=()
+
+run() {
+    local name=$1
+    shift
+    echo "== $name"
+    "$@" || failed+=("$name")
+}
+
+lint() {
+    "$here/bin/golangci-lint" run --allow-parallel-runners --config="$here/golangci.yml" ./... && return
+
+    cat <<'HELP'
+When you reach a limit:
+- 10 paths, cognitive complexity of 15: use a switch, a type, or one function for each case.
+- 200 lines in a file: it has two reasons to change, so give the second one its own file.
+HELP
+    return 1
+}
+
+dead_code() {
+    local found
+    found=$("$here/bin/deadcode" -test ./...) || return 1
+    [ -z "$found" ] && return
+
+    printf '%s\nNothing calls it, not even a test: delete it.\n' "$found"
+    return 1
+}
+
+run 'No bypass' "$here/../no-bypass" .
+
+if [ "$fix" = 1 ]; then
+    run 'Style' "$here/bin/golangci-lint" fmt --config="$here/golangci.yml"
+else
+    run 'Style' "$here/bin/golangci-lint" fmt --config="$here/golangci.yml" --diff
+fi
+
+run 'Size, nesting, parameters' "$here/bin/shape" .
+run 'Correctness, complexity, names, copies' lint
+run 'Dead code' dead_code
+run 'Declared dependencies' go mod tidy -diff
+run 'Known vulnerabilities' "$here/bin/govulncheck" -test ./...
+
+if [ ${#failed[@]} -gt 0 ]; then
+    printf '\nRefused by:\n'
+    printf -- '- %s\n' "${failed[@]}"
+    exit 1
+fi
+
+printf '\ncheck: OK\n'
