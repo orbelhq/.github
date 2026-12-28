@@ -6,5 +6,8 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 [ -d "$here/node_modules" ] || npm ci --prefix "$here" --silent
 
+# Two files that import the same number of names are not a copy.
+imports='(?m)^(import|(pub(\([a-z]+\))? )?use)\b[^;{]*(\{[^}]*\})?[^\n]*$'
+
 "$here/node_modules/.bin/jscpd" --config "$here/jscpd.json" --format "$1" --min-lines 5 --min-tokens 50 \
-    --ignore-identifiers --exit-code=1 --reporters console "$2"
+    --ignore-identifiers --ignore-pattern "$imports" --exit-code=1 --reporters console "$2"

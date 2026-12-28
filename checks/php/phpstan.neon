@@ -11,6 +11,9 @@ parameters:
     reportPossiblyNonexistentConstantArrayOffset: true
     reportPossiblyNonexistentGeneralArrayOffset: true
     treatPhpDocTypesAsCertain: false
+    featureToggles:
+        # `OrderId::new()` is written once, in the abstract `Identifier`. PHP itself refuses `Identifier::new()`.
+        newStaticInAbstractClassStaticMethod: false
 
 rules:
     - Orbel\Checks\ParameterLimit

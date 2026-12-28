@@ -123,3 +123,38 @@ jobs:
           node-version-file: checks/node/package.json
       - name: Refuse each bad example
         run: checks/tests/run node
+
+  kotlin:
+    name: Kotlin
+    permissions:
+      contents: read
+    uses: $/.github/workflows/kotlin.yml
+    with:
+      directory: checks/tests/kotlin/accepted
+
+  kotlin-refusals:
+    name: Kotlin refusals
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install osv-scanner
+        env:
+          VERSION: v2.8.1
+          CHECKSUM: 57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f
+        run: |
+          curl -sSfLo osv-scanner "https://github.com/google/osv-scanner/releases/download/$VERSION/osv-scanner_linux_amd64"
+          echo "$CHECKSUM  osv-scanner" | sha256sum --check
+          sudo install osv-scanner /usr/local/bin/
+      - name: Refuse each bad example
+        run: checks/tests/run kotlin
+      - name: Accept two files that only look alike by their imports
+        run: checks/copies/check kotlin checks/tests/copies

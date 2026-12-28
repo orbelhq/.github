@@ -28,16 +28,18 @@ No repository can loosen a limit at home, and a comment that silences a tool is 
 | [go/check](checks/go/check) | Runs every Go check: style, size, correctness, dead code, copies, dependencies |
 | [rust/check](checks/rust/check) | Runs every Rust check: style, size, correctness, copies, dependencies |
 | [node/check](checks/node/check) | Runs every Node.js check: style, types, size, dead code, copies, dependencies |
+| [kotlin/check](checks/kotlin/check) | Runs every Kotlin check: style, size, correctness, compiler, copies, dependencies |
 | [copies/check](checks/copies/check) | Finds copied code, for the languages whose own tools do not |
 | [common.yml](.github/workflows/common.yml) | The title of a pull request, and safe workflows |
 | [php.yml](.github/workflows/php.yml) | `php/check`, then the tests on each supported PHP version |
 | [go.yml](.github/workflows/go.yml) | `go/check`, then the tests with the race detector |
 | [rust.yml](.github/workflows/rust.yml) | `rust/check`, then the tests |
 | [node.yml](.github/workflows/node.yml) | `node/check`, then the tests |
+| [kotlin.yml](.github/workflows/kotlin.yml) | `kotlin/check`, then the tests |
 
 A repository calls them from `.github/workflows/ci.yml`. It names a commit, never a branch, so that a mistake here
 does not stop every repository at once. Dependabot proposes the next commit. This is the one of PHP; the
-others call `go.yml`, `rust.yml` or `node.yml`.
+others call `go.yml`, `rust.yml`, `node.yml` or `kotlin.yml`.
 
 ```yaml
 name: CI

@@ -1,0 +1,21 @@
+// Makes the compiler strict, whatever the build file of the project says.
+allprojects { project ->
+    project.pluginManager.withPlugin('org.jetbrains.kotlin.jvm') {
+        project.afterEvaluate {
+            project.kotlin {
+                explicitApi()
+                compilerOptions {
+                    allWarningsAsErrors = true
+                    extraWarnings = true
+                    progressiveMode = true
+                }
+            }
+        }
+
+        // detekt needs the types of the packages to find a `!!` or a call that is not allowed.
+        project.tasks.register('orbelClasspath') {
+            def packages = project.configurations.testCompileClasspath
+            doLast { println packages.asPath }
+        }
+    }
+}
