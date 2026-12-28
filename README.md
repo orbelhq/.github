@@ -11,5 +11,6 @@ has no version of its own, so change them here only.
 | [Security](SECURITY.md) | Says how to report a security problem in private |
 | [Code of Conduct](CODE_OF_CONDUCT.md) | Sets how we treat each other |
 | [Issue links](.github/ISSUE_TEMPLATE/config.yml) | Send every new issue to the same place |
+| [Pull request template](.github/pull_request_template.md) | Gives the description of a new pull request its two titles |
 | [Branch cleanup](.github/workflows/delete-closed-branch.yml) | Deletes the branch of a pull request closed without a merge; each repository calls it |
 | [Code owners](.github/CODEOWNERS) | Names the team that reviews the changes of this repository |
