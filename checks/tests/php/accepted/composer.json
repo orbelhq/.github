@@ -1,0 +1,22 @@
+{
+    "name": "orbel/accepted",
+    "description": "A small project that every check accepts.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Accepted\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Accepted\\Tests\\": "tests/"
+        }
+    }
+}

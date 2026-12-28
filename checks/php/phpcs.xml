@@ -1,0 +1,148 @@
+<?xml version="1.0"?>
+<ruleset name="Orbel">
+    <description>The size and the shape of the code. Each message says what to do instead.</description>
+
+    <config name="php_version" value="80500"/>
+    <arg name="extensions" value="php"/>
+    <arg name="parallel" value="8"/>
+    <arg value="sp"/>
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+
+    <!-- Size -->
+    <rule ref="SlevomatCodingStandard.Functions.FunctionLength">
+        <properties>
+            <property name="maxLinesLength" value="20"/>
+        </properties>
+    </rule>
+    <rule ref="SlevomatCodingStandard.Files.FileLength">
+        <properties>
+            <property name="maxLinesLength" value="200"/>
+        </properties>
+    </rule>
+    <rule ref="Generic.Metrics.NestingLevel">
+        <properties>
+            <property name="nestingLevel" value="2"/>
+            <property name="absoluteNestingLevel" value="2"/>
+        </properties>
+    </rule>
+    <rule ref="Generic.Metrics.CyclomaticComplexity">
+        <properties>
+            <property name="complexity" value="10"/>
+            <property name="absoluteComplexity" value="10"/>
+        </properties>
+    </rule>
+    <rule ref="SlevomatCodingStandard.Complexity.Cognitive">
+        <properties>
+            <property name="warningThreshold" value="15"/>
+            <property name="errorThreshold" value="15"/>
+        </properties>
+    </rule>
+    <rule ref="SlevomatCodingStandard.Functions.FunctionLength.FunctionLength">
+        <message>This function has more than 20 lines. Name one of its steps after what it does, and make it a function. Never cut it into "part 1" and "part 2".</message>
+    </rule>
+    <rule ref="SlevomatCodingStandard.Files.FileLength.FileTooLong">
+        <message>This file has more than 200 lines, so it has two reasons to change. Give the second one its own class.</message>
+    </rule>
+    <rule ref="Generic.Metrics.NestingLevel.MaxExceeded">
+        <message>This function has %s levels of nesting, and the limit is %s. Send the abnormal case out first, or name the inner block as a function.</message>
+    </rule>
+    <rule ref="Generic.Metrics.CyclomaticComplexity.MaxExceeded">
+        <message>This function has %s paths, and the limit is %s. Replace the branches with a "match" or an enum, or give each case its own function.</message>
+    </rule>
+    <rule ref="SlevomatCodingStandard.Complexity.Cognitive.ComplexityTooHigh">
+        <message>This function takes too much effort to read: a cognitive complexity over 15. Send the abnormal cases out first, then name each decision as a function.</message>
+    </rule>
+
+    <!-- Flow -->
+    <rule ref="SlevomatCodingStandard.ControlStructures.EarlyExit">
+        <properties>
+            <property name="ignoreStandaloneIfInScope" value="true"/>
+            <property name="ignoreOneLineTrailingIf" value="true"/>
+            <property name="ignoreTrailingIfWithOneInstruction" value="true"/>
+        </properties>
+    </rule>
+    <rule ref="Generic.Formatting.DisallowMultipleStatements"/>
+    <rule ref="Generic.CodeAnalysis.AssignmentInCondition">
+        <type>error</type>
+    </rule>
+    <rule ref="Generic.CodeAnalysis.EmptyStatement"/>
+    <rule ref="SlevomatCodingStandard.Variables.DisallowVariableVariable"/>
+    <rule ref="SlevomatCodingStandard.Variables.UnusedVariable"/>
+    <rule ref="SlevomatCodingStandard.Variables.UselessVariable"/>
+    <rule ref="SlevomatCodingStandard.Classes.RequireAbstractOrFinal"/>
+
+    <!-- Comments -->
+    <rule ref="Squiz.PHP.CommentedOutCode.Found">
+        <type>error</type>
+        <message>Delete this code: git keeps it.</message>
+    </rule>
+    <rule ref="SlevomatCodingStandard.Commenting.EmptyComment"/>
+    <rule ref="SlevomatCodingStandard.Commenting.UselessFunctionDocComment"/>
+    <rule ref="SlevomatCodingStandard.Commenting.UselessFunctionDocComment.UselessDocComment">
+        <message>This comment repeats the signature. Delete it, or say a reason that the code cannot show.</message>
+    </rule>
+    <rule ref="SlevomatCodingStandard.Commenting.ForbiddenAnnotations">
+        <properties>
+            <property name="forbiddenAnnotations" type="array">
+                <element value="@author"/>
+                <element value="@category"/>
+                <element value="@copyright"/>
+                <element value="@license"/>
+                <element value="@package"/>
+                <element value="@since"/>
+            </property>
+        </properties>
+    </rule>
+    <rule ref="Generic.Commenting.Todo.TaskFound">
+        <type>error</type>
+        <message>A task to do later goes in an issue, never in the code.</message>
+    </rule>
+    <rule ref="Generic.Commenting.Todo.CommentFound">
+        <type>error</type>
+        <message>A task to do later goes in an issue, never in the code.</message>
+    </rule>
+    <rule ref="Generic.Commenting.Fixme.TaskFound">
+        <type>error</type>
+        <message>A task to do later goes in an issue, never in the code.</message>
+    </rule>
+    <rule ref="Generic.Commenting.Fixme.CommentFound">
+        <type>error</type>
+        <message>A task to do later goes in an issue, never in the code.</message>
+    </rule>
+
+    <!-- Danger -->
+    <rule ref="Generic.PHP.NoSilencedErrors.Discouraged">
+        <type>error</type>
+        <message>A hidden error comes back later. Handle it here, or let it go up.</message>
+    </rule>
+    <rule ref="Squiz.PHP.Eval">
+        <type>error</type>
+    </rule>
+    <rule ref="Squiz.PHP.GlobalKeyword"/>
+    <rule ref="Generic.PHP.BacktickOperator"/>
+    <rule ref="Generic.PHP.ForbiddenFunctions">
+        <properties>
+            <property name="forbiddenFunctions" type="array">
+                <element key="assert" value="null"/>
+                <element key="compact" value="null"/>
+                <element key="create_function" value="null"/>
+                <element key="exec" value="null"/>
+                <element key="extract" value="null"/>
+                <element key="func_get_args" value="null"/>
+                <element key="lcg_value" value="null"/>
+                <element key="md5" value="null"/>
+                <element key="mt_rand" value="null"/>
+                <element key="passthru" value="null"/>
+                <element key="popen" value="null"/>
+                <element key="print_r" value="null"/>
+                <element key="rand" value="random_int"/>
+                <element key="sha1" value="null"/>
+                <element key="shell_exec" value="null"/>
+                <element key="system" value="null"/>
+                <element key="uniqid" value="null"/>
+                <element key="unserialize" value="null"/>
+                <element key="var_dump" value="null"/>
+            </property>
+        </properties>
+    </rule>
+</ruleset>

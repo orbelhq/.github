@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
+
+  - package-ecosystem: composer
+    directories: [/checks/php, /checks/tests/php/accepted]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      php-checks:
+        patterns: ['*']
+        update-types: [minor, patch]
+    commit-message:
+      prefix: build

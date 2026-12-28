@@ -1,0 +1,16 @@
+includes:
+    - phar://phpstan.phar/conf/bleedingEdge.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - vendor/shipmonk/dead-code-detector/rules.neon
+
+parameters:
+    level: max
+    checkMissingOverrideMethodAttribute: true
+    checkUninitializedProperties: true
+    reportAnyTypeWideningInVarTag: true
+    reportPossiblyNonexistentConstantArrayOffset: true
+    reportPossiblyNonexistentGeneralArrayOffset: true
+    treatPhpDocTypesAsCertain: false
+
+rules:
+    - Orbel\Checks\ParameterLimit

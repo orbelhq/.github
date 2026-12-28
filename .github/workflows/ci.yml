@@ -1,0 +1,49 @@
+# Checks the shared checks: they must accept good code, and refuse each bad example for its own reason.
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  common:
+    name: Common
+    permissions:
+      contents: read
+    uses: $/.github/workflows/common.yml
+
+  php:
+    name: PHP
+    permissions:
+      contents: read
+    uses: $/.github/workflows/php.yml
+    with:
+      directory: checks/tests/php/accepted
+
+  php-refusals:
+    name: PHP refusals
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          coverage: none
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        with:
+          working-directory: checks/php
+      - name: Refuse each bad example
+        run: checks/tests/php/run
