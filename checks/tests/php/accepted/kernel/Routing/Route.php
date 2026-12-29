@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbel\Kernel\Routing;
+namespace Orbel\Routing;
 
 /** Stands for the class of the core that has this name. */
 final readonly class Route

@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace Accepted;
 
-use Orbel\Kernel\Routing\Route;
+use Orbel\Routing\Route;
 
 final readonly class UnroutedMethod
 {

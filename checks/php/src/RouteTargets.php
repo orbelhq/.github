@@ -24,7 +24,7 @@ use ShipMonk\PHPStan\DeadCode\Provider\VirtualUsageData;
  */
 final class RouteTargets implements MemberUsageProvider
 {
-    private const string ROUTE = 'Orbel\Kernel\Routing\Route';
+    private const string ROUTE = 'Orbel\Routing\Route';
 
     #[Override]
     public function getUsages(Node $node, Scope $scope): array
