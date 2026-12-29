@@ -137,7 +137,7 @@ jobs:
       - name: Install the pinned toolchain
         working-directory: checks/rust
         run: rustup toolchain install
-      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
           tool: cargo-audit@0.23.0,cargo-shear@1.14.1,cargo-llvm-cov@0.9.4
       - name: Refuse each bad example
