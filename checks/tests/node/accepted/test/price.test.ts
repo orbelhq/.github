@@ -3,7 +3,10 @@ import { test } from "node:test";
 import { Price, PriceError, spread } from "../src/index.ts";
 
 test("adds every price", () => {
-  const total = Price.total("EUR", [new Price(200, "EUR"), new Price(50, "EUR")]);
+  const total = Price.total("EUR", [
+    new Price(200, "EUR"),
+    new Price(50, "EUR"),
+  ]);
 
   assert.equal(total.cents, 250);
 });

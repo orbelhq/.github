@@ -8,6 +8,12 @@
     <arg value="sp"/>
     <exclude-pattern>*/vendor/*</exclude-pattern>
 
+    <!-- PSR-1 -->
+    <rule ref="PSR1"/>
+    <rule ref="PSR1.Files.SideEffects.FoundWithSymbols">
+        <type>error</type>
+    </rule>
+
     <!-- Size -->
     <rule ref="SlevomatCodingStandard.Functions.FunctionLength">
         <properties>

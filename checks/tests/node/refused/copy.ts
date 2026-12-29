@@ -32,7 +32,9 @@ export class Cost {
   }
 }
 
-export function spread(costs: readonly Cost[]): Record<"cheap" | "usual" | "expensive", number> {
+export function spread(
+  costs: readonly Cost[],
+): Record<"cheap" | "usual" | "expensive", number> {
   const count = { cheap: 0, usual: 0, expensive: 0 };
 
   for (const { cents } of costs) {

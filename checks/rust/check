@@ -45,7 +45,7 @@ no_local_lints() {
 lint() {
     local lints=(
         -D warnings -D clippy::pedantic
-        -D missing_docs -D unreachable_pub -D unsafe_code
+        -D missing_debug_implementations -D missing_docs -D unreachable_pub -D unsafe_code
         -D clippy::allow_attributes -D clippy::dbg_macro -D clippy::expect_used -D clippy::indexing_slicing
         -D clippy::let_underscore_must_use -D clippy::mod_module_files -D clippy::panic -D clippy::print_stderr
         -D clippy::print_stdout -D clippy::todo -D clippy::unimplemented -D clippy::unwrap_used
