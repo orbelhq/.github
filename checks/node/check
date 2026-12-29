@@ -62,17 +62,28 @@ every_file() {
     local forgotten
     forgotten=$(comm -13 \
         <("$tools/tsc" --project . --noEmit --listFilesOnly | sed "s|^$PWD/||" | sort) \
-        <(git ls-files --cached --others --exclude-standard -- '*.ts' | sort))
+        <("$here/../files" '*.ts' | tr '\0' '\n' | sed 's|^\./||' | sort))
     [ -z "$forgotten" ] && return
 
     printf '%s\n  -> Add it to "include" in tsconfig.json.\n' "$forgotten"
     return 1
 }
 
+# The other checks only read .ts: code under another name would escape them.
+only_typescript() {
+    local others
+    others=$("$here/../files" '*.js' '*.jsx' '*.mjs' '*.cjs' '*.mts' '*.cts' '*.tsx' | tr '\0' '\n')
+    [ -z "$others" ] && return
+
+    printf '%s\n  -> Write it in TypeScript, in a file that ends with .ts.\n' "$others"
+    return 1
+}
+
 run 'No bypass' "$here/../no-bypass" .
 run 'Comments' "$here/../comments" .
-run 'Length of the lines' "$here/../lines" .
+run 'Only TypeScript' only_typescript
 run 'Style and correctness' lint
+run 'Length of the lines' "$here/../lines" .
 run 'Size, nesting, parameters, complexity' node "$here/shape/main.ts"
 run 'Types' types
 run 'Every file has its types checked' every_file

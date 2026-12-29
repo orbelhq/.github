@@ -80,8 +80,9 @@ pub(crate) fn too_many_parameters(signature: &Signature) -> Option<String> {
         fault(
             signature,
             &format!(
-                "has {count} parameters, and the limit is {limit}. Name the value that groups those that go together, \
-                 or split the function by responsibility. Never hide them in a tuple.",
+                "has {count} parameters, and the limit is {limit}. Name the value that groups \
+                 those that go together, or split the function by responsibility. \
+                 Never hide them in a tuple.",
             ),
         )
     })

@@ -47,13 +47,13 @@ dead_code() {
 
 run 'No bypass' "$here/../no-bypass" .
 run 'Comments' "$here/../comments" .
-run 'Length of the lines' "$here/../lines" .
 
 if [ "$fix" = 1 ]; then
     run 'Style' "$here/bin/golangci-lint" fmt --config="$here/golangci.yml"
 else
     run 'Style' "$here/bin/golangci-lint" fmt --config="$here/golangci.yml" --diff
 fi
+run 'Length of the lines' "$here/../lines" .
 
 run 'Size, nesting, parameters' "$here/bin/shape" .
 run 'Correctness, complexity, names, copies' lint

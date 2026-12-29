@@ -4,14 +4,14 @@
 set -euo pipefail
 
 export LC_ALL=C.UTF-8
+here=$(cd "$(dirname "$0")" && pwd)
 cd "${1:-.}"
 
 longer_than() {
     local limit=$1
     shift
-    git ls-files --cached --others --exclude-standard -- "$@" | tr '\n' '\0' \
-        | xargs -0 -r grep -nHE -e "^.{$((limit + 1))}" -- \
-        | cut -c 1-100 | sed "s/\$/... is longer than $limit characters./" || true
+    "$here/search" -v "^.{0,$limit}"$'\r?$' "$@" \
+        | sed -E "s/^([^:]*:[0-9]+:)[[:space:]]*(.{0,60}).*/\1 \2... is longer than $limit characters, or not in UTF-8./"
 }
 
 # The Rust style guide says 100. The others have a softer limit, or none.

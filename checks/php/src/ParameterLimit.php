@@ -93,7 +93,10 @@ final class ParameterLimit implements Rule
         return [
             RuleErrorBuilder::message($message)
                 ->identifier('orbel.parameters')
-                ->tip('Name the value that groups those that go together, or split the function by responsibility. Never hide them in an array.')
+                ->tip(
+                    'Name the value that groups those that go together, or split the function by responsibility. '
+                    . 'Never hide them in an array.',
+                )
                 ->line($function->getStartLine())
                 ->build(),
         ];

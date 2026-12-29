@@ -6,8 +6,8 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 cd "${1:-.}"
 
-found=$(git ls-files --cached --others --exclude-standard -- '*.php' '*.go' '*.rs' '*.ts' '*.kt' \
-    | tr '\n' '\0' | xargs -0 -r awk -f "$here/comments.awk") || exit 2
+found=$("$here/files" '*.php' '*.go' '*.rs' '*.ts' '*.kt' '*.kts' \
+    | xargs -0 -r awk -f "$here/comments.awk") || exit 2
 
 [ -z "$found" ] && exit 0
 

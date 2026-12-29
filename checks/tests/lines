@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Proves that no name and no byte lets a long line, a silenced check or an empty name through.
+# Usage: checks/tests/lines
+set -uo pipefail
+
+export LC_ALL=C.UTF-8
+checks=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+long=$(printf 'x%.0s' {1..118})
+failed=0
+
+expect() {
+    local status=$1 check=$2 name=$3 content=$4 project
+    project=$(mktemp -d -p "$work")
+    git -C "$project" init --quiet
+    mkdir -p "$(dirname "$project/$name")"
+    printf '%b' "$content" > "$project/$name"
+
+    "$checks/$check" "$project" > /dev/null 2>&1
+    if [ $? = "$status" ]; then
+        printf 'ok: %q\n' "$name"
+    else
+        printf 'FAIL: %s does not answer %s for %q\n' "$check" "$status" "$name"
+        failed=1
+    fi
+}
+
+expect 0 lines limit.go "//$long\n"
+expect 0 lines windows.go "//$long\r\n"
+expect 0 lines accents.go "//${long//x/é}\n"
+expect 1 lines over.go "//${long}x"
+expect 0 lines limit.rs "//${long:20}\n"
+expect 1 lines over.rs "//${long:20}x\n"
+expect 1 lines 'Été "1".php' "//${long}x\n"
+expect 1 lines $'two\nlines.kts' "//${long}x\n"
+expect 1 lines invalid.php "//\xe9$long\n"
+expect 1 lines nul.rs "//\0$long\n"
+expect 1 no-bypass 'Été.php' '// @phpstan-ignore\n'
+expect 1 no-bypass nul.go '//\0\n//nolint\n'
+expect 1 no-bypass $'\xe9OrderManager.php' '\n'
+expect 1 no-bypass $'\xe9/phpstan.neon' '\n'
+expect 1 no-bypass HTTPManager.go '\n'
+expect 1 no-bypass type.go 'type HTTPManager struct{}\n'
+expect 1 no-bypass lower.go 'type baseStore struct{}\n'
+expect 1 no-bypass annotated.kt '@JvmInline value class RowData(val id: Int)\n'
+expect 1 no-bypass derived.rs '#[derive(Debug)] pub(in crate::jobs) struct RowData;\n'
+expect 1 no-bypass alias.ts 'export type PageData<T> = T[];\n'
+expect 1 no-bypass final.php 'final readonly class IOUtil {}\n'
+expect 0 no-bypass database.ts 'export type Database = { metadata: string };\n// The type Data is refused.\n'
+expect 0 no-bypass import.ts 'import {\n  type Data,\n  type CommonOptions,\n} from "x";\n'
+expect 0 no-bypass augmented.ts 'declare module "x" {\n  interface SessionData {\n    id: string;\n  }\n}\n'
+expect 1 no-bypass enum.kt 'enum class RowData { A }\n'
+expect 0 no-bypass associated.rs 'impl Body for Empty {\n    type Data = Bytes;\n}\n'
+expect 1 comments 'a=b.go' '// one\n// two\n// three\nfunc a() {}\n'
+expect 1 comments 'Été.go' '// one\n// two\n// three\nfunc a() {}\n'
+
+"$checks/lines" "$work" > /dev/null 2>&1 && { echo 'FAIL: lines accepts a folder without git'; failed=1; }
+"$checks/no-bypass" "$work" > /dev/null 2>&1 && { echo 'FAIL: no-bypass accepts a folder without git'; failed=1; }
+
+exit "$failed"

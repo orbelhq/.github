@@ -3,6 +3,9 @@
 # Usage: checks/no-bypass [project]
 set -euo pipefail
 
+# A name is read byte by byte: one that is not UTF-8 is read as well.
+export LC_ALL=C
+here=$(cd "$(dirname "$0")" && pwd)
 cd "${1:-.}"
 failed=0
 
@@ -15,13 +18,8 @@ refuse() {
     fi
 }
 
-files() { git ls-files --cached --others --exclude-standard -- "$@"; }
-
-search() {
-    local pattern=$1
-    shift
-    files "$@" | tr '\n' '\0' | xargs -0 -r grep -nHE -e "$pattern" -- || true
-}
+files() { "$here/files" "$@" | tr '\0' '\n'; }
+search() { "$here/search" "$@"; }
 
 php='@phpstan-ignore|phpcs:|@codingStandards|@psalm-suppress|@phan-|@noinspection|@SuppressWarnings|@codeCoverageIgnore|php-cs-fixer-ignore'
 go='//[[:space:]]*nolint|#nosec|//lint:'
@@ -55,9 +53,22 @@ if [ -d .github/workflows ]; then
 fi
 
 words='Manager|Helper|Util|Utils|Common|Misc|Data|Impl|Base'
+meaning="A name says what the thing does. These words say nothing: ${words//|/, }."
 refuse "$(files '*.php' '*.go' '*.rs' '*.ts' '*.kt' \
-    | sed -E 's#\.[a-z]+$##; h; s#([a-z0-9])([A-Z])#\1/\2#g; s#[-_.]#/#g; G; s#^(.*)\n(.*)$#\2\t/\1/#' \
-    | grep -iE "	.*/($words)s?/" | cut -f1 || true)" \
-    "A name says what the thing does. These words say nothing: ${words//|/, }."
+    | sed -E 's#\.[a-z]+$##; h; s#([a-z0-9])([A-Z])#\1/\2#g; s#([A-Z])([A-Z][a-z])#\1/\2#g; s#[-_.]#/#g; G; s#^(.*)\n(.*)$#\2\t/\1/#' \
+    | grep -iE "	.*/($words)s?/" | cut -f1 || true)" "$meaning"
+
+empty="[A-Za-z0-9]*($words)s?([A-Z][A-Za-z0-9]*)?\b"
+annotation='@[A-Za-z.]+(\([^)]*\))?|#\[[^]]*\]'
+modifier='export|default|declare|abstract|final|readonly|public|private|protected|internal|open|inner|sealed'
+modifier="$modifier|companion|data|value|enum|annotation|fun|const|static|unsafe"
+modifiers="(($annotation|$modifier|pub(\([^)]*\))?)[[:space:]]+)*"
+declared="$modifiers(class|interface|trait|enum|struct|object|typealias)[[:space:]]+$empty"
+refuse "$(search "^[[:space:]]*$declared" '*.php' '*.go' '*.rs' '*.kt')" "$meaning"
+
+# An indented declaration of Rust or TypeScript often has the name that another package gave it.
+refuse "$(search "^$declared" '*.ts')" "$meaning"
+refuse "$(search "^${modifiers}type[[:space:]]+($empty|(data|base)[A-Z ])" '*.go' '*.rs')" "$meaning"
+refuse "$(search "^[[:space:]]*${modifiers}type[[:space:]]+$empty(<.*)?[[:space:]]*=" '*.ts')" "$meaning"
 
 exit "$failed"
