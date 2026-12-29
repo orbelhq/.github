@@ -9,17 +9,11 @@
 
 ## About Orbel
 
-Orbel is an open source framework for JSON APIs that run in production. You only write what your business does. Orbel
-takes care of the difficult parts, such as:
+Orbel is an open source framework for JSON APIs that run in production. It is for people and teams who want to spend
+their time on their business, not on the technical part of an API, whether they write the code or an AI agent does.
 
-- Checking every request, with clear errors.
-- Signing in, and who can do what.
-- SQLite, MySQL and PostgreSQL, without changing your code.
-- Background jobs, after an event or at a set time.
-- Files, and messages by email, SMS and push.
-- Logs, metrics and API documentation.
-
-Your project stays short and easy to read, for you and for your AI agent.
+You write what your business allows and refuses, and Orbel does the technical work behind it. Your project stays short
+and easy to read.
 
 ## Choose Your Language
 
