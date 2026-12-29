@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Lists the files of the repository that match the patterns, each followed by a NUL, so that no name can hide a file.
+# Lists the files of the repository that match the patterns, each followed by a NUL and after ./, so that no name can hide a file.
 # Usage: checks/files [pattern...]
 set -euo pipefail
 
 git ls-files -z --cached --others --exclude-standard -- "$@" | while IFS= read -r -d '' file; do
     if [ -f "$file" ]; then
-        printf '%s\0' "$file"
+        printf './%s\0' "$file"
     fi
 done

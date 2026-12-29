@@ -10,5 +10,6 @@ options=-anHE
 expression=$1
 shift
 
-"$here/files" "$@" 2>&1 | xargs -0 -r grep "$options" -e "$expression" -- 2>&1
+"$here/files" "$@" | xargs -0 -r grep "$options" -e "$expression" -- 2>&1
+[ "${PIPESTATUS[0]}" = 0 ] || echo 'Git cannot list the files.'
 exit 0

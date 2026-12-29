@@ -3,6 +3,8 @@
 # Usage: checks/no-bypass [project]
 set -euo pipefail
 
+# A name is read byte by byte: one that is not UTF-8 is read as well.
+export LC_ALL=C
 here=$(cd "$(dirname "$0")" && pwd)
 cd "${1:-.}"
 failed=0

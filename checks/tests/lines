@@ -14,6 +14,7 @@ expect() {
     local status=$1 check=$2 name=$3 content=$4 project
     project=$(mktemp -d -p "$work")
     git -C "$project" init --quiet
+    mkdir -p "$(dirname "$project/$name")"
     printf '%b' "$content" > "$project/$name"
 
     "$checks/$check" "$project" > /dev/null 2>&1
@@ -37,6 +38,9 @@ expect 1 lines invalid.php "//\xe9$long\n"
 expect 1 lines nul.rs "//\0$long\n"
 expect 1 no-bypass 'Été.php' '// @phpstan-ignore\n'
 expect 1 no-bypass nul.go '//\0\n//nolint\n'
+expect 1 no-bypass $'\xe9OrderManager.php' '\n'
+expect 1 no-bypass $'\xe9/phpstan.neon' '\n'
+expect 1 comments 'a=b.go' '// one\n// two\n// three\nfunc a() {}\n'
 expect 1 comments 'Été.go' '// one\n// two\n// three\nfunc a() {}\n'
 
 "$checks/lines" "$work" > /dev/null 2>&1 && { echo 'FAIL: lines accepts a folder without git'; failed=1; }

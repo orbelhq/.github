@@ -62,7 +62,7 @@ every_file() {
     local forgotten
     forgotten=$(comm -13 \
         <("$tools/tsc" --project . --noEmit --listFilesOnly | sed "s|^$PWD/||" | sort) \
-        <(git ls-files --cached --others --exclude-standard -- '*.ts' | sort))
+        <("$here/../files" '*.ts' | tr '\0' '\n' | sed 's|^\./||' | sort))
     [ -z "$forgotten" ] && return
 
     printf '%s\n  -> Add it to "include" in tsconfig.json.\n' "$forgotten"
