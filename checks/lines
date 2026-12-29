@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Refuses a line that is too long, comments and texts included: a formatter leaves these two as they are.
+# Usage: checks/lines [project]
+set -euo pipefail
+
+export LC_ALL=C.UTF-8
+cd "${1:-.}"
+
+longer_than() {
+    local limit=$1
+    shift
+    git ls-files --cached --others --exclude-standard -- "$@" | tr '\n' '\0' \
+        | xargs -0 -r grep -nHE -e "^.{$((limit + 1))}" -- \
+        | cut -c 1-100 | sed "s/\$/... is longer than $limit characters./" || true
+}
+
+# The Rust style guide says 100. The others have a softer limit, or none.
+found=$(longer_than 100 '*.rs'; longer_than 120 '*.php' '*.go' '*.ts' '*.kt' '*.kts')
+
+[ -z "$found" ] && exit 0
+
+printf '%s\n  -> Put each argument on its own line, name a part of it, or write a shorter sentence.\n' "$found"
+exit 1

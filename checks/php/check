@@ -39,6 +39,7 @@ style=(check --diff)
 
 run 'No bypass' "$here/../no-bypass" .
 run 'Comments' "$here/../comments" .
+run 'Length of the lines' "$here/../lines" .
 run 'Style' "$here/vendor/bin/php-cs-fixer" "${style[@]}" --show-progress=none --config="$here/php-cs-fixer.php"
 run 'One class per file, at its place' composer dump-autoload --optimize --strict-psr --dry-run --no-interaction
 run 'Size and shape' "$here/vendor/bin/phpcs" --standard="$here/phpcs.xml" --ignore-annotations -q "${code[@]}"

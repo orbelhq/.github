@@ -31,7 +31,8 @@ final class VisitTest extends TestCase
 
     public function testAnotherActionAnswersUntilTheFeatureIsOpen(): void
     {
-        $route = Route::get('/v1/visits/short', ShortVisit::class)->feature('short-visits', otherwise: LongVisit::class);
+        $route = Route::get('/v1/visits/short', ShortVisit::class)
+            ->feature('short-visits', otherwise: LongVisit::class);
 
         self::assertEquals(new VisitView('Korhogo', 90), $route->answer());
     }

@@ -47,6 +47,7 @@ dead_code() {
 
 run 'No bypass' "$here/../no-bypass" .
 run 'Comments' "$here/../comments" .
+run 'Length of the lines' "$here/../lines" .
 
 if [ "$fix" = 1 ]; then
     run 'Style' "$here/bin/golangci-lint" fmt --config="$here/golangci.yml"

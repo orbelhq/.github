@@ -26,6 +26,7 @@ No repository can loosen a limit at home, and a comment that silences a tool is 
 | --- | --- |
 | [no-bypass](checks/no-bypass) | Refuses, in the five languages, what would silence a check, and names that say nothing |
 | [comments](checks/comments) | Refuses, in the five languages, a comment of more than two lines, or that repeats the code |
+| [lines](checks/lines) | Refuses a line of more than 120 characters, or 100 in Rust, comments and texts included |
 | [php/check](checks/php/check) | Runs every PHP check: style, size, types, dead code, copies, dependencies |
 | [go/check](checks/go/check) | Runs every Go check: style, size, correctness, dead code, copies, dependencies |
 | [rust/check](checks/rust/check) | Runs every Rust check: style, size, correctness, copies, dependencies |
