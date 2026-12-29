@@ -8,7 +8,7 @@
     "shape": "node shape/main.ts"
   },
   "dependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@types/node": "26.6.12",
     "knip": "6.57.0",
     "oxc-parser": "0.164.0",
