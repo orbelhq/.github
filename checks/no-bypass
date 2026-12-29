@@ -55,13 +55,18 @@ fi
 words='Manager|Helper|Util|Utils|Common|Misc|Data|Impl|Base'
 meaning="A name says what the thing does. These words say nothing: ${words//|/, }."
 refuse "$(files '*.php' '*.go' '*.rs' '*.ts' '*.kt' \
-    | sed -E 's#\.[a-z]+$##; h; s#([a-z0-9])([A-Z])#\1/\2#g; s#[-_.]#/#g; G; s#^(.*)\n(.*)$#\2\t/\1/#' \
+    | sed -E 's#\.[a-z]+$##; h; s#([a-z0-9])([A-Z])#\1/\2#g; s#([A-Z])([A-Z][a-z])#\1/\2#g; s#[-_.]#/#g; G; s#^(.*)\n(.*)$#\2\t/\1/#' \
     | grep -iE "	.*/($words)s?/" | cut -f1 || true)" "$meaning"
 
-modifiers='^[[:space:]]*([a-z]+(\([a-z]+\))?[[:space:]]+)*'
-empty_name="(([A-Za-z0-9]*[a-z0-9])?($words)|$(tr '[:upper:]' '[:lower:]' <<< "$words"))s?([A-Z][A-Za-z0-9]*)?\\b"
-declaration='(class|interface|trait|enum|struct|object|type)[[:space:]]+'
-refuse "$(search "$modifiers$declaration$empty_name" \
+empty="[A-Za-z0-9]*($words)s?([A-Z][A-Za-z0-9]*)?\b"
+annotation='@[A-Za-z.]+(\([^)]*\))?|#\[[^]]*\]'
+modifier='export|default|declare|abstract|final|readonly|public|private|protected|internal|sealed|data|value|companion'
+modifiers="(($annotation|$modifier|pub(\([^)]*\))?)[[:space:]]+)*"
+refuse "$(search "^[[:space:]]*$modifiers(class|interface|trait|enum|struct|object|typealias)[[:space:]]+$empty" \
     '*.php' '*.go' '*.rs' '*.ts' '*.kt')" "$meaning"
+
+# An indented type of Rust, or one without "=" in TypeScript, has the name that another package gave it.
+refuse "$(search "^${modifiers}type[[:space:]]+($empty|(data|base)[A-Z ])" '*.go' '*.rs')" "$meaning"
+refuse "$(search "^[[:space:]]*${modifiers}type[[:space:]]+$empty(<.*)?[[:space:]]*=" '*.ts')" "$meaning"
 
 exit "$failed"
