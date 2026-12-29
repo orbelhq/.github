@@ -65,6 +65,7 @@ vulnerabilities() {
 
 run 'No bypass' "$here/../no-bypass" .
 run 'Comments' "$here/../comments" .
+run 'Length of the lines' "$here/../lines" .
 run 'Style' style
 run 'Compiler' compile
 run 'Size, nesting, parameters, complexity, correctness' quality
