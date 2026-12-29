@@ -79,4 +79,7 @@ The core of each language adds `with: { coverage: true }` to that last job: the 
 no test runs. On your machine, `checks/coverage php` does the same. It needs [PCOV](https://github.com/krakjoe/pcov) for
 PHP, and [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) for Rust.
 
+`php.yml` also takes `databases: true`: the tests then find an empty MySQL and an empty PostgreSQL. The variable
+`DATABASES` holds `sqlite:` and their two addresses, separated by a space. Each account can create other databases.
+
 To change a limit, change it here, with an example in [checks/tests](checks/tests) that the check must refuse.

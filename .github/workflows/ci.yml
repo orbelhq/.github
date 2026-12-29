@@ -54,6 +54,7 @@ jobs:
     with:
       directory: checks/tests/php/accepted
       coverage: true
+      databases: true
 
   php-refusals:
     name: PHP refusals
