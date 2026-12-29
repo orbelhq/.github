@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Claude Code runs this when Claude wants to stop. The exit code 2 sends Claude back to work with this output.
+# Usage: checks/before-stop <version branch> <command that checks the project>
+set -euo pipefail
+
+branch=$1
+command=$2
+sent_back=$(grep -c '"stop_hook_active": *true' || true)
+
+index=$(mktemp)
+trap 'rm -f "$index"' EXIT
+cp -p "$(git rev-parse --git-path index)" "$index"
+GIT_INDEX_FILE=$index git add --all
+state=$(GIT_INDEX_FILE=$index git write-tree)
+
+start=$(git merge-base HEAD "origin/$branch" || true)
+[ "$state" = "$(git rev-parse --quiet --verify "$start^{tree}" || true)" ] && exit 0
+
+# The same files are judged once: without it, Claude could never stop to ask about a rule that blocks.
+last_checked=$(git rev-parse --git-path orbel-last-checked-tree)
+[ -f "$last_checked" ] && [ "$(cat "$last_checked")" = "$state" ] && exit 0
+
+answer=0
+output=$(bash -c "$command" 2>&1) || answer=$?
+echo "$state" > "$last_checked"
+
+if [ "$answer" != 0 ]; then
+    {
+        tail -n 60 <<< "$output"
+        echo 'The work is not finished: the checks refuse it. Correct the cause. When a rule blocks you, name it and ask.'
+        echo 'Then review the change: follow .agents/skills/review-change/SKILL.md.'
+    } >&2
+    exit 2
+fi
+
+[ "$sent_back" -gt 0 ] && exit 0
+
+echo 'Review the change before you finish: follow .agents/skills/review-change/SKILL.md.' >&2
+exit 2

@@ -33,6 +33,7 @@ No repository can loosen a limit at home, and a comment that silences a tool is 
 | [node/check](checks/node/check) | Runs every Node.js check: style, types, size, dead code, copies, dependencies |
 | [kotlin/check](checks/kotlin/check) | Runs every Kotlin check: style, size, correctness, compiler, copies, dependencies |
 | [coverage](checks/coverage) | Runs the tests, in the five languages, and refuses a line of the code that no test runs |
+| [before-stop](checks/before-stop) | Sends Claude Code back to work when it stops on a change that is not checked or not reviewed |
 | [copies/check](checks/copies/check) | Finds copied code, for the languages whose own tools do not |
 | [common.yml](.github/workflows/common.yml) | The title of a pull request, and safe workflows |
 | [php.yml](.github/workflows/php.yml) | `php/check`, then the tests on each supported PHP version |
