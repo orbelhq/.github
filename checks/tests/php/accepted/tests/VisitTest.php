@@ -39,6 +39,10 @@ final class VisitTest extends TestCase
     public function testAViewCountsItsFields(): void
     {
         self::assertSame(8, RoomView::fields());
+    }
+
+    public function testTheClassBehindTheInterfaceFindsARoom(): void
+    {
         self::assertSame('Baobab', new SqlRoomQueries()->freeRoom()->name);
     }
 

@@ -22,6 +22,8 @@ final class ParameterLimit implements Rule
 
     private const int CREATION_LIMIT = 7;
 
+    private const string VIEW = 'Orbel\Action\View';
+
     public function getNodeType(): string
     {
         return Node::class;
@@ -58,7 +60,7 @@ final class ParameterLimit implements Rule
     {
         $own = array_filter(
             $class->getNativeReflection()->getMethods(),
-            static fn(ReflectionMethod $one): bool => $one->getDeclaringClass()->getName() === $class->getName(),
+            static fn(ReflectionMethod $one): bool => $one->getDeclaringClass()->getName() !== self::VIEW,
         );
 
         return $method->name->toLowerString() === '__construct' && $method->stmts === [] && count($own) === 1;
