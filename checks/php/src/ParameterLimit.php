@@ -22,7 +22,7 @@ final class ParameterLimit implements Rule
 
     private const int CREATION_LIMIT = 7;
 
-    private const string VIEW = 'Orbel\Action\View';
+    private const string VIEW = 'Orbel\Application\View';
 
     public function getNodeType(): string
     {
