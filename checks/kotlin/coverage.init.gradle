@@ -1,0 +1,20 @@
+// Refuses a class that has a line that no test runs, whatever the build file of the project says.
+allprojects { project ->
+    project.pluginManager.withPlugin('org.jetbrains.kotlin.jvm') {
+        project.pluginManager.apply('jacoco')
+
+        project.tasks.named('jacocoTestCoverageVerification') {
+            dependsOn 'test'
+            violationRules {
+                rule {
+                    element = 'CLASS'
+                    limit {
+                        counter = 'LINE'
+                        value = 'MISSEDCOUNT'
+                        maximum = 0
+                    }
+                }
+            }
+        }
+    }
+}

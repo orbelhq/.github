@@ -14,6 +14,11 @@ final readonly class Route
         return new self($address, $action, $method);
     }
 
+    public function answer(): mixed
+    {
+        return new ($this->action)()->{$this->method}();
+    }
+
     public function feature(string $name, string $otherwise): self
     {
         return new self($this->address . '#' . $name, $otherwise, $this->method);

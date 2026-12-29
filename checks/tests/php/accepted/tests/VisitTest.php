@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Accepted\Tests;
+
+use Accepted\LongVisit;
+use Accepted\ShortVisit;
+use Accepted\VisitQueries;
+use Accepted\VisitView;
+use Orbel\Routing\Route;
+use PHPUnit\Framework\TestCase;
+
+final class VisitTest extends TestCase
+{
+    public function testARouteAnswersWithTheMethodThatItNames(): void
+    {
+        $route = Route::get('/v1/visits/next', VisitQueries::class, 'nextVisit');
+
+        self::assertEquals(new VisitView('Abidjan', 30), $route->answer());
+    }
+
+    public function testARouteRunsItsAction(): void
+    {
+        $route = Route::get('/v1/visits/short', ShortVisit::class);
+
+        self::assertEquals(new VisitView('Bouaké', 10), $route->answer());
+    }
+
+    public function testAnotherActionAnswersUntilTheFeatureIsOpen(): void
+    {
+        $route = Route::get('/v1/visits/short', ShortVisit::class)->feature('short-visits', otherwise: LongVisit::class);
+
+        self::assertEquals(new VisitView('Korhogo', 90), $route->answer());
+    }
+
+    public function testTheFileOfTheRoutesIsRead(): void
+    {
+        self::assertSame(1, require __DIR__ . '/../src/VisitRoutes.php');
+    }
+
+    public function testTheProgramSaysThatItIsReady(): void
+    {
+        $this->expectOutputString('Ready.' . PHP_EOL);
+
+        require __DIR__ . '/../bin/console.php';
+    }
+}

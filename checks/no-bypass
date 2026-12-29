@@ -27,7 +27,7 @@ php='@phpstan-ignore|phpcs:|@codingStandards|@psalm-suppress|@phan-|@noinspectio
 go='//[[:space:]]*nolint|#nosec|//lint:'
 rust='#!?\[(cfg_attr\(.*)?(allow|expect)\(|rustfmt::skip|rustfmt_skip|coverage\(off\)'
 node='biome-ignore|@ts-(ignore|expect-error|nocheck)|eslint-disable|(c8|v8|istanbul) ignore|node:coverage'
-kotlin='@(file:)?\[?Suppress(Warnings)?\b|ktlint-disable'
+kotlin='@(file:)?\[?Suppress(Warnings)?\b|ktlint-disable|@[A-Za-z]*Generated\b'
 
 reason='A check is never silenced. Fix the cause, or ask for the rule to change for everyone.'
 refuse "$(search "$php" '*.php')" "$reason"

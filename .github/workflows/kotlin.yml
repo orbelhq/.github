@@ -8,6 +8,10 @@ on:
         description: Where settings.gradle.kts is
         default: .
         type: string
+      coverage:
+        description: Refuse a line of the code that no test runs
+        default: false
+        type: boolean
 
 permissions: {}
 
@@ -63,3 +67,30 @@ jobs:
       - name: Test
         working-directory: ${{ inputs.directory }}
         run: ./gradlew test
+
+  coverage:
+    name: Coverage
+    if: inputs.coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: shared
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Test each line
+        env:
+          DIRECTORY: project/${{ inputs.directory }}
+        run: shared/checks/coverage kotlin "$DIRECTORY"

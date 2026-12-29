@@ -25,6 +25,13 @@ final class PriceTest extends TestCase
         Price::total([new Price(200, 'USD')], 'EUR');
     }
 
+    public function testRefusesANegativePrice(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Price(-1, 'EUR');
+    }
+
     public function testParcelKeepsItsFields(): void
     {
         $parcel = new Parcel('Ann', '1 Main Street', 'Abidjan', 'CI', 500, 10, 20, 30);
