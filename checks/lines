@@ -6,14 +6,11 @@ set -euo pipefail
 export LC_ALL=C.UTF-8
 cd "${1:-.}"
 
-# One word, such as an address, cannot be cut. Go reads its directives on one line only.
-uncut='^[^:]+:[0-9]+:[[:space:]]*(([^[:space:]]+[[:space:]]+)?[^[:space:]]+$|//go:)'
-
 longer_than() {
     local limit=$1
     shift
     git ls-files --cached --others --exclude-standard -- "$@" | tr '\n' '\0' \
-        | xargs -0 -r grep -nHE -e "^.{$((limit + 1))}" -- | grep -vE -e "$uncut" \
+        | xargs -0 -r grep -nHE -e "^.{$((limit + 1))}" -- \
         | cut -c 1-100 | sed "s/\$/... is longer than $limit characters./" || true
 }
 
