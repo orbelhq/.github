@@ -12,6 +12,10 @@ on:
         description: Refuse a line of the code that no test runs
         default: false
         type: boolean
+      databases:
+        description: Give the tests an empty MySQL and an empty PostgreSQL, whose addresses are in DATABASES
+        default: false
+        type: boolean
 
 permissions: {}
 
@@ -53,6 +57,30 @@ jobs:
     name: Tests (${{ matrix.php }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services: &databases
+      mysql:
+        image: ${{ inputs.databases && 'mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea' || '' }}
+        env:
+          MYSQL_ROOT_PASSWORD: orbel
+          MYSQL_DATABASE: orbel
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "mysqladmin ping --host 127.0.0.1 --password=orbel"
+          --health-interval 2s --health-timeout 5s --health-retries 60
+      postgresql:
+        image: ${{ inputs.databases && 'postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc' || '' }}
+        env:
+          POSTGRES_PASSWORD: orbel
+          POSTGRES_DB: orbel
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready --host 127.0.0.1"
+          --health-interval 2s --health-timeout 5s --health-retries 60
+    env: &addresses
+      DATABASES: >-
+        ${{ inputs.databases
+        && 'sqlite: mysql://root:orbel@127.0.0.1:3306/orbel postgresql://postgres:orbel@127.0.0.1:5432/orbel'
+        || 'sqlite:' }}
     permissions:
       contents: read
     strategy:
@@ -79,6 +107,8 @@ jobs:
     if: inputs.coverage
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services: *databases
+    env: *addresses
     permissions:
       contents: read
     steps:
