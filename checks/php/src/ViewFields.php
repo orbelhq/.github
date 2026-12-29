@@ -9,14 +9,15 @@ use ReflectionProperty;
 use ShipMonk\PHPStan\DeadCode\Provider\ReflectionBasedMemberUsageProvider;
 use ShipMonk\PHPStan\DeadCode\Provider\VirtualUsageData;
 
-/** The core shows every public field of a view. */
+/** The core shows and stores each public field of a view and of a value. */
 final class ViewFields extends ReflectionBasedMemberUsageProvider
 {
     #[Override]
     protected function shouldMarkPropertyAsRead(ReflectionProperty $property): ?VirtualUsageData
     {
-        $isShown = $property->isPublic() && $property->getDeclaringClass()->isSubclassOf('Orbel\Action\View');
+        $class = $property->getDeclaringClass();
+        $isShown = $class->isSubclassOf('Orbel\Action\View') || $class->isSubclassOf('Orbel\Domain\ValueObject');
 
-        return $isShown ? VirtualUsageData::withNote('The core shows it.') : null;
+        return $property->isPublic() && $isShown ? VirtualUsageData::withNote('The core shows it, or stores it.') : null;
     }
 }

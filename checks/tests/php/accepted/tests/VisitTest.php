@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Accepted\Tests;
 
 use Accepted\LongVisit;
+use Accepted\RoomView;
 use Accepted\ShortVisit;
+use Accepted\SqlRoomQueries;
 use Accepted\VisitQueries;
 use Accepted\VisitView;
 use Orbel\Routing\Route;
@@ -32,6 +34,12 @@ final class VisitTest extends TestCase
         $route = Route::get('/v1/visits/short', ShortVisit::class)->feature('short-visits', otherwise: LongVisit::class);
 
         self::assertEquals(new VisitView('Korhogo', 90), $route->answer());
+    }
+
+    public function testAViewCountsItsFields(): void
+    {
+        self::assertSame(8, RoomView::fields());
+        self::assertSame('Baobab', new SqlRoomQueries()->freeRoom()->name);
     }
 
     public function testTheFileOfTheRoutesIsRead(): void
