@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbel\Action;
+namespace Orbel\Application;
 
 /** Stands for the class of the core that has this name. */
 abstract readonly class View
