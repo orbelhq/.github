@@ -1,7 +1,5 @@
-// Command shape refuses the Go functions that are too long, too deep, or that have too many parameters.
-//
-// golangci-lint counts the blank lines and the context as well, cannot tell a function that creates a value, and does
-// not see that a range or a closure is one more level.
+// Command shape measures each function: golangci-lint also counts the blank lines and the context, cannot tell a
+// function that creates a value, and does not see that a range or a closure is one more level.
 package main
 
 import (

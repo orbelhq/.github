@@ -15,7 +15,7 @@ final class ViewFields extends ReflectionBasedMemberUsageProvider
     #[Override]
     protected function shouldMarkPropertyAsRead(ReflectionProperty $property): ?VirtualUsageData
     {
-        $isShown = $property->isPublic() && $property->getDeclaringClass()->isSubclassOf('Orbel\Kernel\Action\View');
+        $isShown = $property->isPublic() && $property->getDeclaringClass()->isSubclassOf('Orbel\Action\View');
 
         return $isShown ? VirtualUsageData::withNote('The core shows it.') : null;
     }

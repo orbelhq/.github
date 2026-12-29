@@ -1,19 +1,13 @@
 // Refused: Clone found
 package com.example
 
-public data class Cost(
-    val cents: Long,
-    val currency: String,
-) {
+public data class Cost(val cents: Long, val currency: String) {
     init {
         require(cents >= 0) { "A cost is never negative." }
     }
 }
 
-public fun sum(
-    currency: String,
-    costs: List<Cost>,
-): Cost {
+public fun sum(currency: String, costs: List<Cost>): Cost {
     var cents = 0L
 
     for (cost in costs) {

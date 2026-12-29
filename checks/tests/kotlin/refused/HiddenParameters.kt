@@ -2,7 +2,4 @@
 package com.example
 
 context(a: Int, b: Int)
-public fun sum(
-    c: Int,
-    d: Int,
-): Int = a + b + c + d
+public fun sum(c: Int, d: Int): Int = a + b + c + d

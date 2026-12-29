@@ -1,6 +1,14 @@
 {
-  "files": { "includes": ["**", "!**/node_modules", "!**/dist", "!**/package-lock.json", "!biome.json"] },
-  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "files": {
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/package-lock.json",
+      "!biome.json"
+    ]
+  },
+  "formatter": { "indentStyle": "space" },
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "linter": {
     "domains": { "project": "recommended", "types": "all", "test": "all" },
@@ -55,15 +63,24 @@
         "useCollapsedIf": "error",
         "useConsistentArrayType": "error",
         "useConsistentBuiltinInstantiation": "error",
-        "useConsistentTestIt": { "level": "error", "options": { "function": "test" } },
+        "useConsistentTestIt": {
+          "level": "error",
+          "options": { "function": "test" }
+        },
         "useConst": "error",
         "useDefaultParameterLast": "error",
         "useErrorCause": "error",
         "useExportType": "error",
-        "useFilenamingConvention": { "level": "error", "options": { "filenameCases": ["kebab-case"] } },
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": { "filenameCases": ["kebab-case"] }
+        },
         "useForOf": "error",
         "useImportType": "error",
-        "useNamingConvention": { "level": "error", "options": { "strictCase": false } },
+        "useNamingConvention": {
+          "level": "error",
+          "options": { "strictCase": false }
+        },
         "useNodeAssertStrict": "error",
         "useNodejsImportProtocol": "error",
         "useReadonlyClassProperties": "error",

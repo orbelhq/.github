@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Refuses a comment that is too long, or that repeats the name of what it stands on. The same for the five languages.
+# Usage: checks/comments [project]
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+cd "${1:-.}"
+
+found=$(git ls-files --cached --others --exclude-standard -- '*.php' '*.go' '*.rs' '*.ts' '*.kt' \
+    | tr '\n' '\0' | xargs -0 -r awk -f "$here/comments.awk") || exit 2
+
+[ -z "$found" ] && exit 0
+
+printf '%s\n' "$found"
+exit 1

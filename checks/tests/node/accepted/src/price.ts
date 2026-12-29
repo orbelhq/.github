@@ -9,7 +9,9 @@ export class Price {
 
   constructor(cents: number, currency: string) {
     if (!Number.isSafeInteger(cents) || cents < 0) {
-      throw new PriceError("A price is a whole number of cents, never negative.");
+      throw new PriceError(
+        "A price is a whole number of cents, never negative.",
+      );
     }
 
     this.cents = cents;
@@ -31,7 +33,9 @@ export class Price {
   }
 }
 
-export function spread(prices: readonly Price[]): Record<"cheap" | "usual" | "expensive", number> {
+export function spread(
+  prices: readonly Price[],
+): Record<"cheap" | "usual" | "expensive", number> {
   const count = { cheap: 0, usual: 0, expensive: 0 };
 
   for (const { cents } of prices) {

@@ -38,7 +38,9 @@ style=(check --diff)
 [ "$fix" = 1 ] && style=(fix)
 
 run 'No bypass' "$here/../no-bypass" .
+run 'Comments' "$here/../comments" .
 run 'Style' "$here/vendor/bin/php-cs-fixer" "${style[@]}" --show-progress=none --config="$here/php-cs-fixer.php"
+run 'One class per file, at its place' composer dump-autoload --optimize --strict-psr --dry-run --no-interaction
 run 'Size and shape' "$here/vendor/bin/phpcs" --standard="$here/phpcs.xml" --ignore-annotations -q "${code[@]}"
 run 'Types, parameters, dead code' "$here/vendor/bin/phpstan" analyse --configuration="$here/phpstan.neon" --autoload-file="$PWD/vendor/autoload.php" --memory-limit=2G --no-progress "${code[@]}"
 run 'Copies' "$here/vendor/bin/phpcpd" --fuzzy --min-lines 5 --min-tokens 50 src

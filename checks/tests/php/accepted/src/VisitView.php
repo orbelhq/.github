@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Accepted;
 
-use Orbel\Kernel\Action\View;
+use Orbel\Action\View;
 
 final readonly class VisitView extends View
 {

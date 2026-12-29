@@ -12,7 +12,7 @@
     "autoload": {
         "psr-4": {
             "Accepted\\": "src/",
-            "Orbel\\Kernel\\": "kernel/"
+            "Orbel\\": "kernel/"
         }
     },
     "autoload-dev": {
