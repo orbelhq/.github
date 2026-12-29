@@ -1,0 +1,23 @@
+{
+    "name": "orbel/databases",
+    "description": "A small project whose tests need MySQL and PostgreSQL.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5",
+        "ext-pdo": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Databases\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Databases\\Tests\\": "tests/"
+        }
+    }
+}

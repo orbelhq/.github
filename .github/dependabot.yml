@@ -13,7 +13,7 @@ updates:
       prefix: ci
 
   - package-ecosystem: composer
-    directories: [/checks/php, /checks/tests/php/accepted]
+    directories: [/checks/php, /checks/tests/php/accepted, /checks/tests/php/databases]
     schedule:
       interval: weekly
     cooldown:

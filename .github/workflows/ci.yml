@@ -54,6 +54,15 @@ jobs:
     with:
       directory: checks/tests/php/accepted
       coverage: true
+
+  php-databases:
+    name: PHP databases
+    permissions:
+      contents: read
+    uses: $/.github/workflows/php.yml
+    with:
+      directory: checks/tests/php/databases
+      coverage: true
       databases: true
 
   php-refusals:
