@@ -53,9 +53,15 @@ if [ -d .github/workflows ]; then
 fi
 
 words='Manager|Helper|Util|Utils|Common|Misc|Data|Impl|Base'
+meaning="A name says what the thing does. These words say nothing: ${words//|/, }."
 refuse "$(files '*.php' '*.go' '*.rs' '*.ts' '*.kt' \
     | sed -E 's#\.[a-z]+$##; h; s#([a-z0-9])([A-Z])#\1/\2#g; s#[-_.]#/#g; G; s#^(.*)\n(.*)$#\2\t/\1/#' \
-    | grep -iE "	.*/($words)s?/" | cut -f1 || true)" \
-    "A name says what the thing does. These words say nothing: ${words//|/, }."
+    | grep -iE "	.*/($words)s?/" | cut -f1 || true)" "$meaning"
+
+modifiers='^[[:space:]]*([a-z]+(\([a-z]+\))?[[:space:]]+)*'
+empty_name="(([A-Za-z0-9]*[a-z0-9])?($words)|$(tr '[:upper:]' '[:lower:]' <<< "$words"))s?([A-Z][A-Za-z0-9]*)?\\b"
+declaration='(class|interface|trait|enum|struct|object|type)[[:space:]]+'
+refuse "$(search "$modifiers$declaration$empty_name" \
+    '*.php' '*.go' '*.rs' '*.ts' '*.kt')" "$meaning"
 
 exit "$failed"
