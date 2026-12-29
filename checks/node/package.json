@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@biomejs/biome": "2.6.11",
-    "@types/node": "22.20.8",
+    "@types/node": "26.6.12",
     "knip": "6.57.0",
     "oxc-parser": "0.163.0",
     "typescript": "7.1.2"
