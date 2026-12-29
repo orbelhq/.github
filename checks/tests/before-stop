@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Proves when Claude is sent back to work, and that it can always stop in the end.
+# Usage: checks/tests/before-stop
+set -uo pipefail
+
+hook=$(cd "$(dirname "$0")/.." && pwd)/before-stop
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work" || exit 2
+failed=0
+
+git init --quiet
+git config user.name Test
+git config user.email test@example.com
+echo one > kept
+echo one > removed
+git add --all
+git commit --quiet --message first
+git update-ref refs/remotes/origin/4.x HEAD
+
+expect() {
+    local name=$1 code=$2 text=$3 command=$4 input=${5:-'{"stop_hook_active":false}'}
+    local output answer=0
+    output=$("$hook" 4.x "$command" <<< "$input" 2>&1) || answer=$?
+
+    if [ "$answer" = "$code" ] && [[ $output == *"$text"* ]]; then
+        echo "ok: $name"
+        return
+    fi
+
+    echo "FAIL: $name answers $answer: $output"
+    failed=1
+}
+
+expect 'nothing changed' 0 '' false
+echo two > kept
+expect 'a change that the checks refuse' 2 'broken' 'echo broken; false'
+expect 'the same change, to ask about a rule' 0 '' false
+echo three > kept
+expect 'a change that the checks accept' 2 'review-change' true
+expect 'the same change, once reviewed' 0 '' true
+echo four > kept
+expect 'a correction after the review' 0 '' true '{"stop_hook_active": true}'
+echo five > kept
+expect 'a wrong correction after the review' 2 'refuse' false '{"stop_hook_active": true}'
+echo one > kept
+touch added
+expect 'a new file' 2 'review-change' true
+rm added removed
+timeout 1 "$hook" 4.x 'sleep 2' <<< '{}'
+expect 'a deleted file, after a check that was interrupted' 2 'review-change' true
+
+git checkout --quiet -- . && git commit --quiet --allow-empty --message second
+git update-ref refs/remotes/origin/4.x "$(git commit-tree -p HEAD -m third "$(git hash-object -t tree -w /dev/null)")"
+expect 'a branch that is only behind' 0 '' false
+
+[ -z "$(git diff --cached --name-only)" ] || { echo 'FAIL: the index of the person changed'; failed=1; }
+
+exit "$failed"
