@@ -13,6 +13,7 @@ use PHPStan\Reflection\ClassReflection;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use ReflectionMethod;
 
 /** @implements Rule<Node> */
 final class ParameterLimit implements Rule
@@ -20,6 +21,8 @@ final class ParameterLimit implements Rule
     private const int FUNCTION_LIMIT = 3;
 
     private const int CREATION_LIMIT = 7;
+
+    private const string VIEW = 'Orbel\Action\View';
 
     public function getNodeType(): string
     {
@@ -55,9 +58,12 @@ final class ParameterLimit implements Rule
 
     private static function onlyCarriesData(ClassMethod $method, ClassReflection $class): bool
     {
-        return $method->name->toLowerString() === '__construct'
-            && $method->stmts === []
-            && count($class->getNativeReflection()->getMethods()) === 1;
+        $own = array_filter(
+            $class->getNativeReflection()->getMethods(),
+            static fn(ReflectionMethod $one): bool => $one->getDeclaringClass()->getName() !== self::VIEW,
+        );
+
+        return $method->name->toLowerString() === '__construct' && $method->stmts === [] && count($own) === 1;
     }
 
     private static function creates(InClassMethodNode $node): bool
