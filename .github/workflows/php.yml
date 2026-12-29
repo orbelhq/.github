@@ -16,6 +16,14 @@ on:
         description: Give the tests an empty MySQL and an empty PostgreSQL, whose addresses are in DATABASES
         default: false
         type: boolean
+      conformance:
+        description: The commit of orbelhq/conformance whose common tests the witness of the core must pass
+        default: ''
+        type: string
+      conformance-step:
+        description: The last step of the construction that these tests check
+        default: 15
+        type: number
 
 permissions: {}
 
@@ -133,3 +141,33 @@ jobs:
         env:
           DIRECTORY: project/${{ inputs.directory }}
         run: shared/checks/coverage php "$DIRECTORY"
+
+  conformance:
+    name: Conformance
+    if: inputs.conformance != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: shared
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: orbelhq/conformance
+          ref: ${{ inputs.conformance }}
+          path: suite
+          persist-credentials: false
+      - name: Call the witness from the outside
+        env:
+          DIRECTORY: project/${{ inputs.directory }}
+          STEP: ${{ inputs.conformance-step }}
+        run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY"

@@ -25,6 +25,15 @@ updates:
     commit-message:
       prefix: build
 
+  - package-ecosystem: docker
+    directory: /checks/php/conformance
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+
   - package-ecosystem: gomod
     directory: /checks/go
     schedule:

@@ -82,4 +82,9 @@ PHP, and [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) for Rust.
 `php.yml` also takes `databases: true`: the tests then find an empty MySQL and an empty PostgreSQL. The variable
 `DATABASES` holds `sqlite:` and their two addresses, separated by a space. Each account can create other databases.
 
+With `conformance: <commit>`, `php.yml` also runs the common tests of the five cores, from that commit of
+[conformance](https://github.com/orbelhq/conformance), on the witness in `tests/Witness`. It runs in FrankenPHP, which
+already has some extensions, and receives the others from `composer.json`. `conformance-step` stops at a step of the
+construction. On your machine, `checks/php/conformance/run ../conformance 3` does the same. It needs Docker.
+
 To change a limit, change it here, with an example in [checks/tests](checks/tests) that the check must refuse.

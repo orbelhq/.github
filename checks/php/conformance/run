@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Runs the common tests of the five cores on the witness of the PHP core, in FrankenPHP. It needs Docker.
+# Usage: checks/php/conformance/run <folder of orbelhq/conformance> <step> [core]
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+suite=$1
+step=$2
+core=${3:-.}
+image=$(mktemp)
+trap 'rm -f "$image"' EXIT
+
+docker build --file "$here/Dockerfile" --build-context "suite-code=$suite" --iidfile "$image" "$core"
+
+# The suite starts its own databases, next to its container.
+docker run --rm --network host --volume /var/run/docker.sock:/var/run/docker.sock \
+    "$(cat "$image")" conformance -step "$step" /witness
