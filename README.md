@@ -12,6 +12,7 @@ has no version of its own, so change them here only.
 | [Code of Conduct](CODE_OF_CONDUCT.md) | Sets how we treat each other |
 | [Issue links](.github/ISSUE_TEMPLATE/config.yml) | Send every new issue to the same place |
 | [Pull request template](.github/pull_request_template.md) | Gives the description of a new pull request its two titles |
+| [Main branch](.github/workflows/advance-main.yml) | Moves `main` to the last commit of the version branch, until the next major version has a change of its own |
 | [Branch cleanup](.github/workflows/delete-closed-branch.yml) | Deletes the branch of a pull request closed without a merge; each repository calls it |
 | [Code owners](.github/CODEOWNERS) | Names the team that reviews the changes of this repository |
 | [Shared checks](checks) | Hold the limits of the code, once for every repository |
