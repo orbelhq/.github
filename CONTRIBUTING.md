@@ -39,8 +39,8 @@ You need no special access: you work on your own copy, called a fork, and we bri
 
 ## After You Send It
 
-A maintainer reads every pull request before it is merged. On your first one, the automatic checks may also wait until
-a maintainer starts them: there is nothing for you to do.
+A maintainer reads every pull request before it is merged. When it comes from a fork, the automatic checks wait
+until a maintainer starts them: there is nothing for you to do.
 
 - **We ask for a change.** Add it to the same commit, then send it again:
 
