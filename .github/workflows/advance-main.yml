@@ -1,0 +1,28 @@
+# Keeps `main` on the last commit of the version branch, until `main` has a change of its own.
+name: Advance main
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  advance:
+    name: Advance main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Move main to the last commit of the version branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          refs="repos/$GITHUB_REPOSITORY/git"
+          commit=$(gh api "$refs/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)
+
+          if ! gh api -X PATCH "$refs/refs/heads/main" -f sha="$commit" --silent; then
+            echo "::error::main did not follow $GITHUB_REF_NAME. If it has its own commits, bring each change to it by a pull request."
+            exit 1
+          fi
+          echo "main is now on $commit."
