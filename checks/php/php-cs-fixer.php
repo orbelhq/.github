@@ -18,10 +18,16 @@ return (new Config())
         '@PER-CS:risky' => true,
         '@PHP8x5Migration' => true,
         '@PHP8x5Migration:risky' => true,
-        'blank_line_before_statement' => ['statements' => ['return', 'throw', 'try', 'if', 'foreach', 'for', 'while', 'switch']],
+        'blank_line_before_statement' => [
+            'statements' => ['return', 'throw', 'try', 'if', 'foreach', 'for', 'while', 'switch'],
+        ],
         'declare_strict_types' => true,
         'fully_qualified_strict_types' => ['import_symbols' => true],
-        'global_namespace_import' => ['import_classes' => true, 'import_constants' => false, 'import_functions' => false],
+        'global_namespace_import' => [
+            'import_classes' => true,
+            'import_constants' => false,
+            'import_functions' => false,
+        ],
         'no_extra_blank_lines' => true,
         'no_superfluous_phpdoc_tags' => ['remove_inheritdoc' => true],
         'no_unused_imports' => true,

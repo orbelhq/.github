@@ -26,7 +26,8 @@ export function faultsOf(path: string, text: string): string[] {
 
   if (count > LINE_LIMIT) {
     faults.unshift(
-      `1: this file has ${count} lines, and the limit is ${LINE_LIMIT}. It has two reasons to change: give the second one its own module.`,
+      `1: this file has ${count} lines, and the limit is ${LINE_LIMIT}. ` +
+        "It has two reasons to change: give the second one its own module.",
     );
   }
 

@@ -56,7 +56,6 @@ lint() {
 
 run 'No bypass' "$here/../no-bypass" .
 run 'Comments' "$here/../comments" .
-run 'Length of the lines' "$here/../lines" .
 run 'No local lints' no_local_lints
 
 if [ "$fix" = 1 ]; then
@@ -64,6 +63,7 @@ if [ "$fix" = 1 ]; then
 else
     run 'Style' cargo fmt --all --check
 fi
+run 'Length of the lines' "$here/../lines" .
 
 run 'Size, nesting, parameters, complexity' "$here/target/release/orbel-shape" .
 run 'Correctness, dead code' lint

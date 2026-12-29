@@ -37,7 +37,10 @@ final class RouteTargets implements MemberUsageProvider
         $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('A route calls it.'));
 
         return array_map(
-            static fn(string $class): ClassMethodUsage => new ClassMethodUsage($origin, new ClassMethodRef($class, $methods[0] ?? 'run', possibleDescendant: true)),
+            static fn(string $class): ClassMethodUsage => new ClassMethodUsage(
+                $origin,
+                new ClassMethodRef($class, $methods[0] ?? 'run', possibleDescendant: true),
+            ),
             self::texts($node, 1, $scope),
         );
     }

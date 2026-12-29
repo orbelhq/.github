@@ -1,6 +1,7 @@
 //! Refuses the Rust functions and files that go over a limit, and says what to do instead.
 //!
-//! Clippy cannot tell a function that creates a value, does not count the paths, and has its own cognitive complexity.
+//! Clippy cannot tell a function that creates a value, does not count the paths,
+//! and has its own cognitive complexity.
 
 mod file;
 mod function;

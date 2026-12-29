@@ -3,6 +3,7 @@
 # Usage: checks/no-bypass [project]
 set -euo pipefail
 
+here=$(cd "$(dirname "$0")" && pwd)
 cd "${1:-.}"
 failed=0
 
@@ -15,13 +16,8 @@ refuse() {
     fi
 }
 
-files() { git ls-files --cached --others --exclude-standard -- "$@"; }
-
-search() {
-    local pattern=$1
-    shift
-    files "$@" | tr '\n' '\0' | xargs -0 -r grep -nHE -e "$pattern" -- || true
-}
+files() { "$here/files" "$@" | tr '\0' '\n'; }
+search() { "$here/search" "$@"; }
 
 php='@phpstan-ignore|phpcs:|@codingStandards|@psalm-suppress|@phan-|@noinspection|@SuppressWarnings|@codeCoverageIgnore|php-cs-fixer-ignore'
 go='//[[:space:]]*nolint|#nosec|//lint:'

@@ -18,6 +18,8 @@ final class ViewFields extends ReflectionBasedMemberUsageProvider
         $class = $property->getDeclaringClass();
         $isShown = $class->isSubclassOf('Orbel\Action\View') || $class->isSubclassOf('Orbel\Domain\ValueObject');
 
-        return $property->isPublic() && $isShown ? VirtualUsageData::withNote('The core shows it, or stores it.') : null;
+        return $property->isPublic() && $isShown
+            ? VirtualUsageData::withNote('The core shows it, or stores it.')
+            : null;
     }
 }

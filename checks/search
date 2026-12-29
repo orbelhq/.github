@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Prints the lines that match, or with -v those that do not. An error is printed too: it never passes for "not found".
+# Usage: checks/search [-v] expression [pattern...]
+set -uo pipefail
+
+export LC_ALL=C.UTF-8
+here=$(cd "$(dirname "$0")" && pwd)
+options=-anHE
+[ "$1" = -v ] && options+=v && shift
+expression=$1
+shift
+
+"$here/files" "$@" 2>&1 | xargs -0 -r grep "$options" -e "$expression" -- 2>&1
+exit 0

@@ -18,7 +18,8 @@ export function parameterFaults(signature: Signature): string[] {
 
   return count > limit
     ? [
-        `has ${count} parameters, and the limit is ${limit}. Name the value that groups those that go together, or split the function by responsibility.`,
+        `has ${count} parameters, and the limit is ${limit}. ` +
+          "Name the value that groups those that go together, or split the function by responsibility.",
       ]
     : [];
 }

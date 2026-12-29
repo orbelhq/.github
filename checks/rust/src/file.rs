@@ -28,8 +28,8 @@ pub(crate) fn faults(path: &Path, text: &str) -> Result<Vec<String>, Error> {
 
     if code.max(tests) > LINE_LIMIT {
         inspection.faults.push(format!(
-            "1: this file has {} lines, and the limit is {LINE_LIMIT}. It has two reasons to change: give the second \
-             one its own module.",
+            "1: this file has {} lines, and the limit is {LINE_LIMIT}. It has two \
+             reasons to change: give the second one its own module.",
             code.max(tests),
         ));
     }
@@ -43,7 +43,7 @@ pub(crate) fn faults(path: &Path, text: &str) -> Result<Vec<String>, Error> {
         .collect())
 }
 
-/// Counts the lines between the first and the last one, without those that are blank or only a comment.
+/// Counts the lines between the first and the last one, without the blank ones and the comments.
 fn count(lines: &[&str], span: Span) -> usize {
     let inside = span.start().line..span.end().line.saturating_sub(1);
 

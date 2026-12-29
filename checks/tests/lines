@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Proves that no name and no byte lets a long line or a silenced check through.
+# Usage: checks/tests/lines
+set -uo pipefail
+
+export LC_ALL=C.UTF-8
+checks=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+long=$(printf 'x%.0s' {1..118})
+failed=0
+
+expect() {
+    local status=$1 check=$2 name=$3 content=$4 project
+    project=$(mktemp -d -p "$work")
+    git -C "$project" init --quiet
+    printf '%b' "$content" > "$project/$name"
+
+    "$checks/$check" "$project" > /dev/null 2>&1
+    if [ $? = "$status" ]; then
+        printf 'ok: %q\n' "$name"
+    else
+        printf 'FAIL: %s does not answer %s for %q\n' "$check" "$status" "$name"
+        failed=1
+    fi
+}
+
+expect 0 lines limit.go "//$long\n"
+expect 0 lines windows.go "//$long\r\n"
+expect 0 lines accents.go "//${long//x/é}\n"
+expect 1 lines over.go "//${long}x"
+expect 0 lines limit.rs "//${long:20}\n"
+expect 1 lines over.rs "//${long:20}x\n"
+expect 1 lines 'Été "1".php' "//${long}x\n"
+expect 1 lines $'two\nlines.kts' "//${long}x\n"
+expect 1 lines invalid.php "//\xe9$long\n"
+expect 1 lines nul.rs "//\0$long\n"
+expect 1 no-bypass 'Été.php' '// @phpstan-ignore\n'
+expect 1 no-bypass nul.go '//\0\n//nolint\n'
+expect 1 comments 'Été.go' '// one\n// two\n// three\nfunc a() {}\n'
+
+"$checks/lines" "$work" > /dev/null 2>&1 && { echo 'FAIL: lines accepts a folder without git'; failed=1; }
+"$checks/no-bypass" "$work" > /dev/null 2>&1 && { echo 'FAIL: no-bypass accepts a folder without git'; failed=1; }
+
+exit "$failed"
