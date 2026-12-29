@@ -60,12 +60,14 @@ refuse "$(files '*.php' '*.go' '*.rs' '*.ts' '*.kt' \
 
 empty="[A-Za-z0-9]*($words)s?([A-Z][A-Za-z0-9]*)?\b"
 annotation='@[A-Za-z.]+(\([^)]*\))?|#\[[^]]*\]'
-modifier='export|default|declare|abstract|final|readonly|public|private|protected|internal|sealed|data|value|companion'
+modifier='export|default|declare|abstract|final|readonly|public|private|protected|internal|open|inner|sealed'
+modifier="$modifier|companion|data|value|enum|annotation|fun|const|static|unsafe"
 modifiers="(($annotation|$modifier|pub(\([^)]*\))?)[[:space:]]+)*"
-refuse "$(search "^[[:space:]]*$modifiers(class|interface|trait|enum|struct|object|typealias)[[:space:]]+$empty" \
-    '*.php' '*.go' '*.rs' '*.ts' '*.kt')" "$meaning"
+declared="$modifiers(class|interface|trait|enum|struct|object|typealias)[[:space:]]+$empty"
+refuse "$(search "^[[:space:]]*$declared" '*.php' '*.go' '*.rs' '*.kt')" "$meaning"
 
-# An indented type of Rust, or one without "=" in TypeScript, has the name that another package gave it.
+# An indented declaration of Rust or TypeScript often has the name that another package gave it.
+refuse "$(search "^$declared" '*.ts')" "$meaning"
 refuse "$(search "^${modifiers}type[[:space:]]+($empty|(data|base)[A-Z ])" '*.go' '*.rs')" "$meaning"
 refuse "$(search "^[[:space:]]*${modifiers}type[[:space:]]+$empty(<.*)?[[:space:]]*=" '*.ts')" "$meaning"
 
