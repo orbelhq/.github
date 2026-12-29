@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Runs the tests of a project, and refuses a line of its code that no test runs.
+# Usage: checks/coverage php|go|rust|node|kotlin [project]
+set -uo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+language=$1
+cd "${2:-.}" || exit 2
+report=$(mktemp)
+trap 'rm -f "$report"' EXIT
+
+untested() {
+    [ -z "$1" ] && return
+    printf '%s\n  -> No test runs these lines. Test what they do, or delete them.\n' "$1"
+    return 1
+}
+
+php_tests() {
+    php -d pcov.enabled=1 -d pcov.directory="$PWD" vendor/bin/phpunit --fail-on-all-issues --display-all-issues \
+        --coverage-filter src --disable-coverage-ignore --disable-coverage-targeting \
+        --coverage-clover "$report" tests || return 1
+
+    untested "$(awk -F '"' '/<file /{ file = $2 } /<line .* count="0"/{ print file ":" $2 }' "$report")"
+}
+
+go_tests() {
+    go test -race -shuffle=on -coverpkg=./... -coverprofile="$report" ./... || return 1
+
+    # Each package writes its own count of the same lines.
+    untested "$(awk 'NR > 1 { runs[$1] += $3 } END { for (lines in runs) if (!runs[lines]) print lines }' "$report" | sort)"
+}
+
+rust_tests() {
+    cargo llvm-cov --locked --workspace --all-features --no-cfg-coverage --show-missing-lines --fail-uncovered-lines 0
+}
+
+node_tests() {
+    node --test --experimental-test-coverage --test-coverage-include='src/**' \
+        --test-coverage-lines=100 --test-coverage-functions=100
+}
+
+kotlin_tests() {
+    ./gradlew --init-script "$here/kotlin/coverage.init.gradle" test jacocoTestCoverageVerification
+}
+
+"${language}_tests"

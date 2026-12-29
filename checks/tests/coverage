@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Proves that the coverage accepts a project whose tests run every line, and refuses it with one more line.
+# Usage: checks/tests/coverage php|go|rust|node|kotlin
+set -uo pipefail
+
+tests=$(cd "$(dirname "$0")" && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+case $1 in
+    php) file=src/Price.php more='function untested(): int { return 1; }' ;;
+    go) file=price/price.go more='func Untested() int { return 1 }' ;;
+    rust) file=src/lib.rs more='pub fn untested() -> u8 { 1 }' ;;
+    node) file=src/index.ts more='export function untested() { return 1; }' ;;
+    kotlin) file=src/main/kotlin/Price.kt more='public fun untested(): Int = 1' ;;
+    *) exit 2 ;;
+esac
+
+cp -r "$tests/$1/accepted" "$work/project"
+
+"$tests/../coverage" "$1" "$work/project" || { echo 'FAIL: a project whose tests run every line is refused'; exit 1; }
+
+printf '\n%s\n' "$more" >> "$work/project/$file"
+
+if "$tests/../coverage" "$1" "$work/project" > "$work/log" 2>&1; then
+    echo 'FAIL: a line that no test runs is accepted'
+    exit 1
+fi
+
+name=$(basename "$file")
+grep -qE "${name%.*}.*([0-9]+|lines missed count)" "$work/log" || { cat "$work/log"; echo 'FAIL: refused for another reason'; exit 1; }
+echo 'ok: a line that no test runs is refused'

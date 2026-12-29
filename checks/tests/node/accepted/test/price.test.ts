@@ -15,6 +15,10 @@ test("refuses to add another currency", () => {
   assert.throws(() => Price.total("USD", [new Price(200, "EUR")]), PriceError);
 });
 
+test("refuses a negative price", () => {
+  assert.throws(() => new Price(-1, "EUR"), PriceError);
+});
+
 test("counts the prices on both sides of a limit", () => {
   const prices = [99, 100, 999, 1000].map((cents) => new Price(cents, "EUR"));
 

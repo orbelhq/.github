@@ -8,6 +8,10 @@ on:
         description: Where composer.json is
         default: .
         type: string
+      coverage:
+        description: Refuse a line of the code that no test runs
+        default: false
+        type: boolean
 
 permissions: {}
 
@@ -69,3 +73,33 @@ jobs:
       - name: Test
         working-directory: ${{ inputs.directory }}
         run: vendor/bin/phpunit --fail-on-all-issues --display-all-issues tests
+
+  coverage:
+    name: Coverage
+    if: inputs.coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: shared
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          coverage: pcov
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        with:
+          working-directory: project/${{ inputs.directory }}
+      - name: Test each line
+        env:
+          DIRECTORY: project/${{ inputs.directory }}
+        run: shared/checks/coverage php "$DIRECTORY"

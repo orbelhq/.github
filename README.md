@@ -30,6 +30,7 @@ No repository can loosen a limit at home, and a comment that silences a tool is 
 | [rust/check](checks/rust/check) | Runs every Rust check: style, size, correctness, copies, dependencies |
 | [node/check](checks/node/check) | Runs every Node.js check: style, types, size, dead code, copies, dependencies |
 | [kotlin/check](checks/kotlin/check) | Runs every Kotlin check: style, size, correctness, compiler, copies, dependencies |
+| [coverage](checks/coverage) | Runs the tests, in the five languages, and refuses a line of the code that no test runs |
 | [copies/check](checks/copies/check) | Finds copied code, for the languages whose own tools do not |
 | [common.yml](.github/workflows/common.yml) | The title of a pull request, and safe workflows |
 | [php.yml](.github/workflows/php.yml) | `php/check`, then the tests on each supported PHP version |
@@ -70,5 +71,9 @@ jobs:
       contents: read
     uses: orbelhq/.github/.github/workflows/php.yml@<commit>
 ```
+
+The core of each language adds `with: { coverage: true }` to that last job: the CI then refuses a line of its code that
+no test runs. On your machine, `checks/coverage php` does the same. It needs [PCOV](https://github.com/krakjoe/pcov) for
+PHP, and [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) for Rust.
 
 To change a limit, change it here, with an example in [checks/tests](checks/tests) that the check must refuse.

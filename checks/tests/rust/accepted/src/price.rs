@@ -99,6 +99,14 @@ mod tests {
     }
 
     #[test]
+    fn a_refusal_says_why() {
+        assert_eq!(
+            PriceError::Currency.to_string(),
+            "two currencies are never added"
+        );
+    }
+
+    #[test]
     fn spread_counts_each_kind() {
         let prices = [50, 500, 5_000].map(|cents| Price::new(cents, "EUR"));
 
