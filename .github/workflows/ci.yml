@@ -101,13 +101,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: orbelhq/php-framework
-          ref: 44d35c88a09ea4725ace52cd46fc2f783b78a578
+          ref: 6550c42349b56a72a09d9981cd7b20e6f781f8ee
           path: core
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: orbelhq/conformance
-          ref: d11391d08164f86924f751f7414747691b4c304f
+          ref: bcd0e843e53fdc9d94f79b93723d45e11d47525e
           path: suite
           persist-credentials: false
       - name: Run the first steps on a real core, and save its coverage

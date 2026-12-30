@@ -199,6 +199,35 @@ jobs:
           STEP: ${{ inputs.conformance-step }}
         run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY"
 
+  steady-memory:
+    name: Steady memory
+    if: inputs.conformance != '' && inputs.conformance-step >= 9
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: shared
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: orbelhq/conformance
+          ref: ${{ inputs.conformance }}
+          path: suite
+          persist-credentials: false
+      - name: Load the witness for 25 minutes (M10)
+        env:
+          DIRECTORY: project/${{ inputs.directory }}
+        run: shared/checks/php/conformance/run suite M10 "$DIRECTORY"
+
   conformance-coverage:
     name: Conformance coverage
     if: inputs.coverage && inputs.conformance != ''
