@@ -79,8 +79,9 @@ The core of each language adds `with: { coverage: true }` to that last job: the 
 no test runs. On your machine, `checks/coverage php` does the same. It needs [PCOV](https://github.com/krakjoe/pcov) for
 PHP, and [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) for Rust.
 
-`php.yml` also takes `databases: true`: the tests then find an empty MySQL and an empty PostgreSQL. The variable
-`DATABASES` holds `sqlite:` and their two addresses, separated by a space. Each account can create other databases.
+`php.yml` also takes `databases: true`: the tests then find an empty MySQL, PostgreSQL, Redis and Memcached.
+`DATABASES` holds `sqlite:` and the addresses of the first two, separated by a space. Each account can create other
+databases. `REDIS_URL` and `MEMCACHED_URL` hold the other two addresses.
 
 With `conformance: <commit>`, `php.yml` also runs the common tests of the five cores, from that commit of
 [conformance](https://github.com/orbelhq/conformance), on the witness in `tests/Witness`. It runs in FrankenPHP, which

@@ -13,7 +13,7 @@ on:
         default: false
         type: boolean
       databases:
-        description: Give the tests an empty MySQL and an empty PostgreSQL, whose addresses are in DATABASES
+        description: Give the tests an empty MySQL, PostgreSQL, Redis and Memcached, with their addresses
         default: false
         type: boolean
       conformance:
@@ -49,7 +49,7 @@ jobs:
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.5'
-          extensions: apcu
+          extensions: apcu, memcached, redis
           coverage: none
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
         with:
@@ -85,11 +85,25 @@ jobs:
         options: >-
           --health-cmd "pg_isready --host 127.0.0.1"
           --health-interval 2s --health-timeout 5s --health-retries 60
+      redis:
+        image: ${{ inputs.databases && 'redis:8@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71' || '' }}
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s --health-timeout 5s --health-retries 60
+      memcached:
+        image: ${{ inputs.databases && 'memcached:1.6@sha256:7556bda7586467eb8af585e31bb15d105885ca3aab93e4f60c05178e3ca733ea' || '' }}
+        ports: ['11211:11211']
+        options: >-
+          --health-cmd "bash -c '</dev/tcp/127.0.0.1/11211'"
+          --health-interval 2s --health-timeout 5s --health-retries 60
     env: &addresses
       DATABASES: >-
         ${{ inputs.databases
         && 'sqlite: mysql://root:orbel@127.0.0.1:3306/orbel postgresql://postgres:orbel@127.0.0.1:5432/orbel'
         || 'sqlite:' }}
+      REDIS_URL: ${{ inputs.databases && 'redis://127.0.0.1:6379' || '' }}
+      MEMCACHED_URL: ${{ inputs.databases && 'memcached://127.0.0.1:11211' || '' }}
     permissions:
       contents: read
     strategy:
@@ -103,7 +117,7 @@ jobs:
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
-          extensions: apcu
+          extensions: apcu, memcached, redis
           ini-values: apc.enable_cli=1
           coverage: none
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
@@ -136,7 +150,7 @@ jobs:
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.5'
-          extensions: apcu
+          extensions: apcu, memcached, redis
           ini-values: apc.enable_cli=1
           coverage: pcov
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
