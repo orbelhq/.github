@@ -87,6 +87,34 @@ jobs:
       - name: Refuse a line that no test runs
         run: checks/tests/coverage php
 
+  php-common-tests:
+    name: PHP common tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: shared
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: orbelhq/php-framework
+          ref: 44d35c88a09ea4725ace52cd46fc2f783b78a578
+          path: core
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: orbelhq/conformance
+          ref: d11391d08164f86924f751f7414747691b4c304f
+          path: suite
+          persist-credentials: false
+      - name: Run the first steps on a real core, and save its coverage
+        run: shared/checks/php/conformance/run suite 3 core coverage
+      - name: Find a file that only a server runs
+        run: grep --quiet Http/Server/Server.php coverage/*.cov
+
   go:
     name: Go
     permissions:
