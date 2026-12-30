@@ -18,21 +18,31 @@ use ShipMonk\PHPStan\DeadCode\Graph\UsageOrigin;
 use ShipMonk\PHPStan\DeadCode\Provider\MemberUsageProvider;
 use ShipMonk\PHPStan\DeadCode\Provider\VirtualUsageData;
 
-/** The core runs the methods that a route, a feature flag or a listener names. */
+/** The core runs the methods that a route, a feature flag, a listener or a schedule names. */
 final class DeclaredActions implements MemberUsageProvider
 {
     private const string ROUTE = 'Orbel\Routing\Route';
 
     private const string LISTENER = 'Orbel\Jobs\Listen';
 
+    private const string SCHEDULE = 'Orbel\Jobs\Schedule';
+
     #[Override]
     public function getUsages(Node $node, Scope $scope): array
     {
-        if ((!$node instanceof StaticCall && !$node instanceof MethodCall) || !self::declares($node, $scope)) {
+        if (!$node instanceof StaticCall && !$node instanceof MethodCall) {
             return [];
         }
 
-        $methods = self::texts($node, 2, $scope);
+        $place = self::placeOfTheClass($node, $scope);
+
+        return $place === null ? [] : $this->usages($node, $place, $scope);
+    }
+
+    /** @return list<ClassMethodUsage> */
+    private function usages(MethodCall|StaticCall $node, int $place, Scope $scope): array
+    {
+        $methods = self::texts($node, $place + 1, $scope);
         $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('The core runs it.'));
 
         return array_map(
@@ -40,18 +50,28 @@ final class DeclaredActions implements MemberUsageProvider
                 $origin,
                 new ClassMethodRef($class, $methods[0] ?? 'run', possibleDescendant: true),
             ),
-            self::texts($node, 1, $scope),
+            self::texts($node, $place, $scope),
         );
     }
 
-    private static function declares(MethodCall|StaticCall $call, Scope $scope): bool
+    /** @return ?int which argument names a class, `null` when the call declares nothing */
+    private static function placeOfTheClass(MethodCall|StaticCall $call, Scope $scope): ?int
     {
         if ($call instanceof MethodCall) {
-            return new ObjectType(self::ROUTE)->isSuperTypeOf($scope->getType($call->var))->yes();
+            $type = $scope->getType($call->var);
+
+            return match (true) {
+                new ObjectType(self::ROUTE)->isSuperTypeOf($type)->yes() => 1,
+                new ObjectType(self::SCHEDULE)->isSuperTypeOf($type)->yes() => 0,
+                default => null,
+            };
         }
 
-        return $call->class instanceof Name
-            && in_array($scope->resolveName($call->class), [self::ROUTE, self::LISTENER], true);
+        $declarations = [self::ROUTE, self::LISTENER, self::SCHEDULE];
+        $isOne = $call->class instanceof Name
+            && in_array($scope->resolveName($call->class), $declarations, true);
+
+        return $isOne ? 1 : null;
     }
 
     /** @return list<string> */
