@@ -27,7 +27,12 @@ RUN composer config repositories.core --json '{"type": "path", "url": "/core", \
 COPY --from=suite /conformance /usr/local/bin/
 
 FROM witness AS coverage
-RUN install-php-extensions pcov
+ADD --checksum=sha256:23255c8c9335a9636ccb743f5302436a97a582a0bbde9869485be911bbc15da8 \
+    https://pecl.php.net/get/pcov-1.0.12.tgz /pcov.tgz
+COPY --from=checks pcov.patch /
+# Without this patch, PCOV crashes or loses lines when the threads of FrankenPHP answer requests together.
+RUN tar --extract --file /pcov.tgz --directory / && patch --directory /pcov-1.0.12 --strip 1 --input /pcov.patch \
+    && install-php-extensions /pcov-1.0.12
 # PHPUnit brings the library that counts the lines. It stays away from the code of the core.
 COPY composer.json composer.lock /library/
 RUN composer install --working-dir=/library --no-interaction --no-progress
