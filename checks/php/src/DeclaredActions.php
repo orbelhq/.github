@@ -20,21 +20,24 @@ use ShipMonk\PHPStan\DeadCode\Provider\VirtualUsageData;
 
 /**
  * The core calls the methods that a route names: `Route::get('/v1/orders', OrderQueries::class, 'listOrders')`, or
- * `->feature('instant-refund', otherwise: RefundOrder::class)`.
+ * `->feature('instant-refund', otherwise: RefundOrder::class)`. It also runs the action that a listener names:
+ * `Listen::to('OrderPlaced', WriteReceipt::class)`.
  */
-final class RouteTargets implements MemberUsageProvider
+final class DeclaredActions implements MemberUsageProvider
 {
     private const string ROUTE = 'Orbel\Routing\Route';
+
+    private const string LISTENER = 'Orbel\Jobs\Listen';
 
     #[Override]
     public function getUsages(Node $node, Scope $scope): array
     {
-        if ((!$node instanceof StaticCall && !$node instanceof MethodCall) || !self::isOnRoute($node, $scope)) {
+        if ((!$node instanceof StaticCall && !$node instanceof MethodCall) || !self::declares($node, $scope)) {
             return [];
         }
 
         $methods = self::texts($node, 2, $scope);
-        $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('A route calls it.'));
+        $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('The core runs it.'));
 
         return array_map(
             static fn(string $class): ClassMethodUsage => new ClassMethodUsage(
@@ -45,13 +48,14 @@ final class RouteTargets implements MemberUsageProvider
         );
     }
 
-    private static function isOnRoute(MethodCall|StaticCall $call, Scope $scope): bool
+    private static function declares(MethodCall|StaticCall $call, Scope $scope): bool
     {
         if ($call instanceof MethodCall) {
             return new ObjectType(self::ROUTE)->isSuperTypeOf($scope->getType($call->var))->yes();
         }
 
-        return $call->class instanceof Name && $scope->resolveName($call->class) === self::ROUTE;
+        return $call->class instanceof Name
+            && in_array($scope->resolveName($call->class), [self::ROUTE, self::LISTENER], true);
     }
 
     /** @return list<string> */
