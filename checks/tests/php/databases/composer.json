@@ -1,6 +1,6 @@
 {
     "name": "orbel/databases",
-    "description": "A small project whose tests need MySQL and PostgreSQL.",
+    "description": "A small project whose tests need MySQL, PostgreSQL, Redis and Memcached.",
     "type": "project",
     "license": "MIT",
     "require": {
@@ -8,6 +8,8 @@
         "ext-pdo": "*"
     },
     "require-dev": {
+        "ext-memcached": "*",
+        "ext-redis": "*",
         "phpunit/phpunit": "^13.5"
     },
     "autoload": {
