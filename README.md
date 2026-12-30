@@ -14,6 +14,7 @@ has no version of its own, so change them here only.
 | [Pull request template](.github/pull_request_template.md) | Gives the description of a new pull request its two titles |
 | [Main branch](.github/workflows/advance-main.yml) | Moves `main` to the last commit of the version branch, until the next major version has a change of its own |
 | [Branch cleanup](.github/workflows/delete-closed-branch.yml) | Deletes the branch of a pull request closed without a merge; each repository calls it |
+| [Description cleanup](.github/workflows/remove-generated-line.yml) | Removes the line that Claude Code adds at the end of a description; each repository calls it |
 | [Code owners](.github/CODEOWNERS) | Names the team that reviews the changes of this repository |
 | [Shared checks](checks) | Hold the limits of the code, once for every repository |
 
