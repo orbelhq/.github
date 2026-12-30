@@ -25,10 +25,10 @@ services:
             - phpstan.properties.readWriteExtension
             - shipmonk.deadCode.memberUsageProvider
     -
-        class: Orbel\Checks\RouteTargets
+        class: Orbel\Checks\DeclaredActions
         tags:
             - shipmonk.deadCode.memberUsageProvider
     -
-        class: Orbel\Checks\ViewFields
+        class: Orbel\Checks\PublicFields
         tags:
             - shipmonk.deadCode.memberUsageProvider
