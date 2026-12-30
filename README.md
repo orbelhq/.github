@@ -89,6 +89,9 @@ With `conformance: <commit>`, `php.yml` also runs the common tests of the five c
 already has some extensions, and receives the others from `composer.json`. `conformance-step` stops at a step of the
 construction. On your machine, `checks/php/conformance/run ../conformance 3` does the same. It needs Docker.
 
+From step 9, a job of its own loads the witness for 25 minutes and looks at its memory. The other jobs leave out this
+check, `M10`. On your machine, `checks/php/conformance/run ../conformance M10` does it.
+
 With `coverage: true` too, a line that only these common tests run counts as tested. On your machine, save their
 coverage in a new folder with `checks/php/conformance/run ../conformance 3 . /tmp/coverage`, then give it to
 `checks/coverage php . /tmp/coverage`.
