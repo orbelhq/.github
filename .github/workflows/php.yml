@@ -129,7 +129,9 @@ jobs:
 
   coverage:
     name: Coverage
-    if: inputs.coverage
+    needs: conformance-coverage
+    # Without a commit of conformance, the job before this one is skipped, and this one still runs.
+    if: ${{ !cancelled() && inputs.coverage }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services: *databases
@@ -157,19 +159,10 @@ jobs:
         with:
           working-directory: project/${{ inputs.directory }}
       - if: inputs.conformance != ''
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          repository: orbelhq/conformance
-          ref: ${{ inputs.conformance }}
-          path: suite
-          persist-credentials: false
-      - name: Save the lines that the common tests run
-        if: inputs.conformance != ''
-        env:
-          DIRECTORY: project/${{ inputs.directory }}
-          STEP: ${{ inputs.conformance-step }}
-          COVERAGE: ${{ runner.temp }}/coverage
-        run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY" "$COVERAGE"
+          name: conformance-coverage
+          path: ${{ runner.temp }}/coverage
       - name: Test each line
         env:
           DIRECTORY: project/${{ inputs.directory }}
@@ -205,3 +198,40 @@ jobs:
           DIRECTORY: project/${{ inputs.directory }}
           STEP: ${{ inputs.conformance-step }}
         run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY"
+
+  conformance-coverage:
+    name: Conformance coverage
+    if: inputs.coverage && inputs.conformance != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: shared
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: orbelhq/conformance
+          ref: ${{ inputs.conformance }}
+          path: suite
+          persist-credentials: false
+      - name: Save the lines that the common tests run
+        env:
+          DIRECTORY: project/${{ inputs.directory }}
+          STEP: ${{ inputs.conformance-step }}
+          COVERAGE: ${{ runner.temp }}/coverage
+        run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY" "$COVERAGE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conformance-coverage
+          path: ${{ runner.temp }}/coverage
+          if-no-files-found: error
+          retention-days: 1

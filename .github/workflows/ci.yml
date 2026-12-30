@@ -228,7 +228,7 @@ jobs:
           VERSION: v2.8.1
           CHECKSUM: 57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f
         run: |
-          curl -sSfLo osv-scanner "https://github.com/google/osv-scanner/releases/download/$VERSION/osv-scanner_linux_amd64"
+          curl -sSfL --retry 3 -o osv-scanner "https://github.com/google/osv-scanner/releases/download/$VERSION/osv-scanner_linux_amd64"
           echo "$CHECKSUM  osv-scanner" | sha256sum --check
           sudo install osv-scanner /usr/local/bin/
       - name: Refuse each bad example
