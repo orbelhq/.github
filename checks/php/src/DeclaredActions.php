@@ -18,7 +18,7 @@ use ShipMonk\PHPStan\DeadCode\Graph\UsageOrigin;
 use ShipMonk\PHPStan\DeadCode\Provider\MemberUsageProvider;
 use ShipMonk\PHPStan\DeadCode\Provider\VirtualUsageData;
 
-/** The core runs the methods that a route, a feature flag, a listener or a schedule names. */
+/** The core runs the methods that a route, a feature flag, a listener, a schedule or a webhook names. */
 final class DeclaredActions implements MemberUsageProvider
 {
     private const string ROUTE = 'Orbel\Routing\Route';
@@ -26,6 +26,8 @@ final class DeclaredActions implements MemberUsageProvider
     private const string LISTENER = 'Orbel\Jobs\Listen';
 
     private const string SCHEDULE = 'Orbel\Jobs\Schedule';
+
+    private const string WEBHOOK = 'Orbel\Webhooks\Webhook';
 
     #[Override]
     public function getUsages(Node $node, Scope $scope): array
@@ -59,10 +61,11 @@ final class DeclaredActions implements MemberUsageProvider
     {
         if ($call instanceof MethodCall) {
             $type = $scope->getType($call->var);
+            $isOn = static fn(string $class): bool => new ObjectType($class)->isSuperTypeOf($type)->yes();
 
             return match (true) {
-                new ObjectType(self::ROUTE)->isSuperTypeOf($type)->yes() => 1,
-                new ObjectType(self::SCHEDULE)->isSuperTypeOf($type)->yes() => 0,
+                $isOn(self::ROUTE), $isOn(self::WEBHOOK) => 1,
+                $isOn(self::SCHEDULE) => 0,
                 default => null,
             };
         }
