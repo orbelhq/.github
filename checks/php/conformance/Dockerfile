@@ -5,7 +5,7 @@ FROM golang:1.27@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810
 COPY --from=suite-code . /code
 RUN CGO_ENABLED=0 go build -C /code -o /conformance .
 
-FROM dunglas/frankenphp:1-php8.5@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb
+FROM dunglas/frankenphp:1-php8.5@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS witness
 RUN apt-get update && apt-get install --yes --no-install-recommends unzip && rm -r /var/lib/apt/lists/*
 COPY --from=composer /usr/bin/composer /usr/local/bin/
 COPY --from=docker /usr/local/bin/docker /usr/local/bin/
@@ -25,3 +25,10 @@ RUN composer config repositories.core --json '{"type": "path", "url": "/core", \
     && composer require --no-interaction --no-progress orbel/framework:dev-tested
 
 COPY --from=suite /conformance /usr/local/bin/
+
+FROM witness AS coverage
+RUN install-php-extensions pcov
+# PHPUnit brings the library that counts the lines. It stays away from the code of the core.
+COPY composer.json composer.lock /library/
+RUN composer install --working-dir=/library --no-interaction --no-progress
+COPY --from=checks save-coverage.php coverage.ini /usr/local/etc/php/conf.d/

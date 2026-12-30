@@ -1,17 +1,27 @@
 #!/usr/bin/env bash
 # Runs the common tests of the five cores on the witness of the PHP core, in FrankenPHP. It needs Docker.
-# Usage: checks/php/conformance/run <folder of orbelhq/conformance> <step> [core]
+# With a fourth word, it also saves the coverage of the core, in a new folder of that name.
+# Usage: checks/php/conformance/run <folder of orbelhq/conformance> <step> [core] [coverage]
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 suite=$1
 step=$2
 core=${3:-.}
+target=witness
+# The suite starts its own databases, next to its container.
+options=(--network host --volume /var/run/docker.sock:/var/run/docker.sock)
 image=$(mktemp)
 trap 'rm -f "$image"' EXIT
 
-docker build --file "$here/Dockerfile" --build-context "suite-code=$suite" --iidfile "$image" "$core"
+if [ -n "${4:-}" ]; then
+    target=coverage
+    mkdir "$4"
+    touch "$4/started"
+    options+=(--volume "$(realpath "$4"):/coverage")
+fi
 
-# The suite starts its own databases, next to its container.
-docker run --rm --network host --volume /var/run/docker.sock:/var/run/docker.sock \
-    "$(cat "$image")" conformance -step "$step" /witness
+docker build --file "$here/Dockerfile" --target "$target" --iidfile "$image" \
+    --build-context "suite-code=$suite" --build-context "checks=$here" "$core"
+
+docker run --rm "${options[@]}" "$(cat "$image")" conformance -step "$step" /witness

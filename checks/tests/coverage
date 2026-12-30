@@ -30,3 +30,47 @@ fi
 name=$(basename "$file")
 grep -qE "${name%.*}.*([0-9]+|lines missed count)" "$work/log" || { cat "$work/log"; echo 'FAIL: refused for another reason'; exit 1; }
 echo 'ok: a line that no test runs is refused'
+
+[ "$1" = php ] || exit 0
+
+# The same code, in another folder, with a test that runs this line.
+cp -r "$work/project" "$work/elsewhere"
+cat > "$work/elsewhere/tests/ElsewhereTest.php" <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Accepted\Tests;
+
+use Accepted\Price;
+use PHPUnit\Framework\TestCase;
+
+use function Accepted\untested;
+
+final class ElsewhereTest extends TestCase
+{
+    public function testRunsTheLine(): void
+    {
+        new Price(1, 'EUR');
+
+        self::assertSame(1, untested());
+    }
+}
+PHP
+mkdir "$work/saved"
+touch "$work/saved/started"
+(cd "$work/elsewhere" && php -d pcov.enabled=1 -d pcov.directory="$PWD" vendor/bin/phpunit --coverage-filter src \
+    --coverage-php "$work/saved/elsewhere.cov" tests/ElsewhereTest.php) || exit 1
+
+"$tests/../coverage" php "$work/project" "$work/saved" || { echo 'FAIL: a line that another run tests is refused'; exit 1; }
+echo 'ok: a line that another run tests is accepted'
+
+touch "$work/project/$file"
+
+if "$tests/../coverage" php "$work/project" "$work/saved" > "$work/log" 2>&1; then
+    echo 'FAIL: the coverage of an older code is accepted'
+    exit 1
+fi
+
+grep -q 'The code changed after the coverage' "$work/log" || { cat "$work/log"; echo 'FAIL: refused for another reason'; exit 1; }
+echo 'ok: the coverage of an older code is refused'

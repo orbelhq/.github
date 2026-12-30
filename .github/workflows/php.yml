@@ -114,7 +114,7 @@ jobs:
     name: Coverage
     if: inputs.coverage
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     services: *databases
     env: *addresses
     permissions:
@@ -137,10 +137,25 @@ jobs:
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
         with:
           working-directory: project/${{ inputs.directory }}
+      - if: inputs.conformance != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: orbelhq/conformance
+          ref: ${{ inputs.conformance }}
+          path: suite
+          persist-credentials: false
+      - name: Save the lines that the common tests run
+        if: inputs.conformance != ''
+        env:
+          DIRECTORY: project/${{ inputs.directory }}
+          STEP: ${{ inputs.conformance-step }}
+          COVERAGE: ${{ runner.temp }}/coverage
+        run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY" "$COVERAGE"
       - name: Test each line
         env:
           DIRECTORY: project/${{ inputs.directory }}
-        run: shared/checks/coverage php "$DIRECTORY"
+          COVERAGE: ${{ inputs.conformance && format('{0}/coverage', runner.temp) }}
+        run: shared/checks/coverage php "$DIRECTORY" "$COVERAGE"
 
   conformance:
     name: Conformance

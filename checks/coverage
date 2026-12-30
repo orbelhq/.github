@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Runs the tests of a project, and refuses a line of its code that no test runs.
-# Usage: checks/coverage php|go|rust|node|kotlin [project]
+# Usage: checks/coverage php|go|rust|node|kotlin [project] [coverage]
+# In PHP, the third word is the folder where checks/php/conformance/run saved the coverage of the same code.
 set -uo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 language=$1
+saved=${3:+$(cd "$3" && pwd)} || exit 2
 cd "${2:-.}" || exit 2
-report=$(mktemp)
-trap 'rm -f "$report"' EXIT
+work=$(mktemp -d)
+report=$work/report
+trap 'rm -rf "$work"' EXIT
 
 untested() {
     [ -z "$1" ] && return
@@ -15,10 +18,25 @@ untested() {
     return 1
 }
 
+is_older_than_the_code() {
+    [ -e "$1/started" ] && [ -z "$(find src -newer "$1/started")" ] && return 1
+    echo "The code changed after the coverage in $1. Save it again, in a new folder."
+}
+
 php_tests() {
     php -d pcov.enabled=1 -d pcov.directory="$PWD" vendor/bin/phpunit --fail-on-all-issues --display-all-issues \
         --coverage-filter src --disable-coverage-ignore --disable-coverage-targeting \
-        --coverage-clover "$report" tests || return 1
+        --coverage-php "$work/tests.cov" tests || return 1
+
+    # The report takes its paths from the first file: the one of this project.
+    local files=("$work/tests.cov")
+
+    if [ -n "$saved" ]; then
+        is_older_than_the_code "$saved" && return 1
+        files+=("$saved"/*.cov)
+    fi
+
+    php "$here/php/coverage-report.php" "$report" "${files[@]}" || return 1
 
     untested "$(awk -F '"' '/<file /{ file = $2 } /<line .* count="0"/{ print file ":" $2 }' "$report")"
 }
