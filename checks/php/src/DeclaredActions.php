@@ -18,11 +18,7 @@ use ShipMonk\PHPStan\DeadCode\Graph\UsageOrigin;
 use ShipMonk\PHPStan\DeadCode\Provider\MemberUsageProvider;
 use ShipMonk\PHPStan\DeadCode\Provider\VirtualUsageData;
 
-/**
- * The core calls the methods that a route names: `Route::get('/v1/orders', OrderQueries::class, 'listOrders')`, or
- * `->feature('instant-refund', otherwise: RefundOrder::class)`. It also runs the action that a listener names:
- * `Listen::to('OrderPlaced', WriteReceipt::class)`.
- */
+/** The core runs the methods that a route, a feature flag or a listener names. */
 final class DeclaredActions implements MemberUsageProvider
 {
     private const string ROUTE = 'Orbel\Routing\Route';
