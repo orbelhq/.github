@@ -1,15 +1,23 @@
 FROM composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e AS composer
 FROM docker:29-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439 AS docker
+FROM mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea AS mysql
+FROM postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc AS postgresql
 
 FROM golang:1.27@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS suite
 COPY --from=suite-code . /code
 RUN CGO_ENABLED=0 go build -C /code -o /conformance .
 
 FROM dunglas/frankenphp:1-php8.5@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS witness
-RUN apt-get update && apt-get install --yes --no-install-recommends unzip && rm -r /var/lib/apt/lists/*
+RUN apt-get update && apt-get install --yes --no-install-recommends libncurses6 unzip && rm -r /var/lib/apt/lists/*
 COPY --from=composer /usr/bin/composer /usr/local/bin/
 COPY --from=docker /usr/local/bin/docker /usr/local/bin/
 COPY --from=docker /usr/local/libexec/docker/cli-plugins /usr/local/libexec/docker/cli-plugins
+COPY --from=mysql /usr/bin/mysql /usr/bin/mysqldump /usr/local/bin/
+COPY --from=postgresql /usr/lib/postgresql/18/bin/pg_dump /usr/lib/postgresql/18/bin/pg_restore \
+    /usr/lib/postgresql/18/bin/psql /usr/local/bin/
+# psql refuses the older libpq of Debian.
+COPY --from=postgresql /usr/lib/*/libpq.so.5 /usr/local/lib/
+RUN ldconfig
 
 COPY composer.json /core/
 RUN install-php-extensions $(php -r ' \
