@@ -1,0 +1,43 @@
+--- a/pcov.c
++++ b/pcov.c
+@@ -342,6 +342,8 @@
+ 	if (INI_BOOL("pcov.enabled")) {
+ 		zend_execute_ex_function   = zend_execute_ex;
+ 		zend_execute_ex            = php_pcov_execute_ex;
++		zend_compile_file_function = zend_compile_file;
++		zend_compile_file          = php_pcov_compile_file;
+ 	}
+ 
+ 	ZVAL_LONG(&php_pcov_uncovered,   PHP_PCOV_UNCOVERED);
+@@ -357,6 +359,7 @@
+ {
+ 	if (INI_BOOL("pcov.enabled")) {
+ 		zend_execute_ex   = zend_execute_ex_function;
++		zend_compile_file = zend_compile_file_function;
+ 	}
+ 
+ 	UNREGISTER_INI_ENTRIES();
+@@ -445,11 +448,6 @@
+ 	CG(compiler_options) |= ZEND_COMPILE_NO_JUMPTABLES;
+ #endif
+ 
+-	if  (!zend_compile_file_function) {
+-		zend_compile_file_function = zend_compile_file;
+-		zend_compile_file          = php_pcov_compile_file;
+-	}
+-
+ 	PCG(start) = NULL;
+ 	PCG(last)  = NULL;
+ 	PCG(next)  = NULL;
+@@ -483,11 +481,6 @@
+ 		php_pcre_pce_decref(PCG(exclude));
+ 	}
+ 
+-	if (zend_compile_file == php_pcov_compile_file) {
+-		zend_compile_file = zend_compile_file_function;
+-		zend_compile_file_function = NULL;
+-	}
+-
+ 	return SUCCESS;
+ }
+ /* }}} */
