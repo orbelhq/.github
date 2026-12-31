@@ -92,3 +92,11 @@ namespace Orbel\Console {
         return \pcntl_exec($path, $arguments, $environment);
     }
 }
+
+namespace Orbel\Console\Process {
+    /** A program that lacks the shared memory starts again in the same process: it has no other end either. */
+    function pcntl_exec(string $path, array $arguments, array $environment): bool
+    {
+        return \Orbel\Console\pcntl_exec($path, $arguments, $environment);
+    }
+}
