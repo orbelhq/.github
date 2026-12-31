@@ -17,7 +17,10 @@ use ShipMonk\PHPStan\DeadCode\Graph\UsageOrigin;
 use ShipMonk\PHPStan\DeadCode\Provider\MemberUsageProvider;
 use ShipMonk\PHPStan\DeadCode\Provider\VirtualUsageData;
 
-/** The core runs the methods that a route, a feature flag, a listener, a schedule or a webhook names. */
+/**
+ * The core runs the methods that a route, a feature flag, a listener, a schedule or a webhook names.
+ * It builds what they receive, except an event, which the project announces.
+ */
 final class DeclaredActions implements MemberUsageProvider
 {
     private const string ROUTE = 'Orbel\Routing\Route';
@@ -27,6 +30,8 @@ final class DeclaredActions implements MemberUsageProvider
     private const string SCHEDULE = 'Orbel\Jobs\Schedule';
 
     private const string WEBHOOK = 'Orbel\Webhooks\Webhook';
+
+    public function __construct(private readonly ClassesInside $classes) {}
 
     #[Override]
     public function getUsages(Node $node, Scope $scope): array
@@ -43,16 +48,29 @@ final class DeclaredActions implements MemberUsageProvider
     /** @return list<ClassMethodUsage> */
     private function usages(MethodCall|StaticCall $node, int $place, Scope $scope): array
     {
-        $methods = ConstantTexts::of($node, $place + 1, $scope);
+        $method = ConstantTexts::of($node, $place + 1, $scope)[0] ?? 'run';
+        $actions = ConstantTexts::of($node, $place, $scope);
         $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('The core runs it.'));
 
-        return array_map(
-            static fn(string $class): ClassMethodUsage => new ClassMethodUsage(
-                $origin,
-                new ClassMethodRef($class, $methods[0] ?? 'run', possibleDescendant: true),
-            ),
-            ConstantTexts::of($node, $place, $scope),
+        $use = static fn(string $class, string $name): ClassMethodUsage => new ClassMethodUsage(
+            $origin,
+            new ClassMethodRef($class, $name, possibleDescendant: $name !== '__construct'),
         );
+        $received = self::isListener($node, $scope)
+            ? []
+            : array_merge(...array_map(fn(string $action) => $this->classes->receivedBy($action, $method), $actions));
+
+        return [
+            ...array_map(static fn(string $action): ClassMethodUsage => $use($action, $method), $actions),
+            ...array_map(static fn(string $class): ClassMethodUsage => $use($class, '__construct'), $received),
+        ];
+    }
+
+    private static function isListener(MethodCall|StaticCall $call, Scope $scope): bool
+    {
+        return $call instanceof StaticCall
+            && $call->class instanceof Name
+            && $scope->resolveName($call->class) === self::LISTENER;
     }
 
     /** @return ?int which argument names a class, `null` when the call declares nothing */

@@ -19,8 +19,8 @@ final readonly class Webhook
         return new self("{$this->address}#{$type}", $this->secret, $action);
     }
 
-    public function answer(string $city): mixed
+    public function answer(mixed $body): mixed
     {
-        return new ($this->action)()->run($city);
+        return new ($this->action)()->run($body);
     }
 }

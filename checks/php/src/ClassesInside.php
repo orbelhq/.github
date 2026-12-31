@@ -14,6 +14,8 @@ use ReflectionProperty;
 /** A class of the project, with those that its fields hold. */
 final readonly class ClassesInside
 {
+    private const string VIEW = 'Orbel\Application\View';
+
     private const string LIST_OF = 'Orbel\Domain\ListOf';
 
     public function __construct(private ReflectionProvider $reflection) {}
@@ -25,9 +27,17 @@ final readonly class ClassesInside
     }
 
     /** @return list<string> */
-    public function withItsLists(string $class): array
+    public function withTheViewsOfItsLists(string $class): array
     {
-        return array_keys($this->with($class, self::itemOf(...), []));
+        return array_keys($this->with($class, $this->viewOf(...), []));
+    }
+
+    /** @return list<string> the classes of its lists */
+    public function itemsOf(ClassReflection $class): array
+    {
+        $items = array_map(self::itemOf(...), self::fields($class));
+
+        return array_values(array_filter($items, $this->reflection->hasClass(...)));
     }
 
     /** @return list<string> */
@@ -73,6 +83,14 @@ final readonly class ClassesInside
         $native = $class->getNativeReflection();
 
         return $native->getConstructor()?->getParameters() ?? $native->getProperties(ReflectionProperty::IS_PUBLIC);
+    }
+
+    private function viewOf(ReflectionParameter|ReflectionProperty $field): string
+    {
+        $item = self::itemOf($field);
+        $isView = $this->reflection->hasClass($item) && $this->reflection->getClass($item)->is(self::VIEW);
+
+        return $isView ? $item : '';
     }
 
     private static function typeOf(ReflectionParameter|ReflectionProperty $field): string

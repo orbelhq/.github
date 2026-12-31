@@ -25,6 +25,6 @@ final class Stay extends AggregateRoot
     /** @param list<Night> $nights */
     public static function book(array $nights, Agency $agency): self
     {
-        return new self($agency->name, null, $nights, [new Guest(new GuestId('1'), 'Awa')]);
+        return new self($agency->name, null, $nights, [new Guest('Awa')]);
     }
 }
