@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbel\Container;
+namespace Orbel\Composition\Container;
 
 use ReflectionMethod;
 use ReflectionParameter;

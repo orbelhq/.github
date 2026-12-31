@@ -29,7 +29,7 @@ final class DeclaredActions implements MemberUsageProvider
 
     private const string SCHEDULE = 'Orbel\Jobs\Schedule';
 
-    private const string WEBHOOK = 'Orbel\Webhooks\Webhook';
+    private const string WEBHOOK = 'Orbel\Http\Webhooks\Webhook';
 
     public function __construct(private readonly ClassesInside $classes) {}
 

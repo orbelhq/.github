@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Orbel\Webhooks;
+namespace Orbel\Http\Webhooks;
 
 /** Stands for the class of the core that has this name. */
 final readonly class Webhook

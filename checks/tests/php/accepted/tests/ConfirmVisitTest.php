@@ -6,7 +6,7 @@ namespace Accepted\Tests;
 
 use Accepted\ConfirmVisit;
 use Accepted\Domain\Town;
-use Orbel\Webhooks\Webhook;
+use Orbel\Http\Webhooks\Webhook;
 use PHPUnit\Framework\TestCase;
 
 final class ConfirmVisitTest extends TestCase

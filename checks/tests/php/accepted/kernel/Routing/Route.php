@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Orbel\Routing;
 
-use Orbel\Container\Container;
+use Orbel\Composition\Container\Container;
 use Orbel\Http\Server\Middleware;
 
 /** Stands for the class of the core that has this name. */
