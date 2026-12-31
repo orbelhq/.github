@@ -10,7 +10,6 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PHPStan\Analyser\Scope;
-use PHPStan\Type\Constant\ConstantStringType;
 use PHPStan\Type\ObjectType;
 use ShipMonk\PHPStan\DeadCode\Graph\ClassMethodRef;
 use ShipMonk\PHPStan\DeadCode\Graph\ClassMethodUsage;
@@ -18,7 +17,10 @@ use ShipMonk\PHPStan\DeadCode\Graph\UsageOrigin;
 use ShipMonk\PHPStan\DeadCode\Provider\MemberUsageProvider;
 use ShipMonk\PHPStan\DeadCode\Provider\VirtualUsageData;
 
-/** The core runs the methods that a route, a feature flag, a listener, a schedule or a webhook names. */
+/**
+ * The core runs the methods that a route, a feature flag, a listener, a schedule or a webhook names.
+ * It builds what they receive, except an event, which the project announces.
+ */
 final class DeclaredActions implements MemberUsageProvider
 {
     private const string ROUTE = 'Orbel\Routing\Route';
@@ -28,6 +30,8 @@ final class DeclaredActions implements MemberUsageProvider
     private const string SCHEDULE = 'Orbel\Jobs\Schedule';
 
     private const string WEBHOOK = 'Orbel\Webhooks\Webhook';
+
+    public function __construct(private readonly ClassesInside $classes) {}
 
     #[Override]
     public function getUsages(Node $node, Scope $scope): array
@@ -44,16 +48,27 @@ final class DeclaredActions implements MemberUsageProvider
     /** @return list<ClassMethodUsage> */
     private function usages(MethodCall|StaticCall $node, int $place, Scope $scope): array
     {
-        $methods = self::texts($node, $place + 1, $scope);
+        $method = ConstantTexts::of($node, $place + 1, $scope)[0] ?? 'run';
+        $actions = ConstantTexts::of($node, $place, $scope);
         $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('The core runs it.'));
-
-        return array_map(
-            static fn(string $class): ClassMethodUsage => new ClassMethodUsage(
-                $origin,
-                new ClassMethodRef($class, $methods[0] ?? 'run', possibleDescendant: true),
-            ),
-            self::texts($node, $place, $scope),
+        $use = static fn(string $class, string $name): ClassMethodUsage => new ClassMethodUsage(
+            $origin,
+            new ClassMethodRef($class, $name, possibleDescendant: $name !== '__construct'),
         );
+        $built = array_merge(...array_map(fn(string $action): array => $this->builtFor($action, $method), $actions));
+
+        return [
+            ...array_map(static fn(string $action): ClassMethodUsage => $use($action, $method), $actions),
+            ...array_map(static fn(string $class): ClassMethodUsage => $use($class, '__construct'), $built),
+        ];
+    }
+
+    /** @return list<string> */
+    private function builtFor(string $action, string $method): array
+    {
+        $received = $this->classes->receivedBy($action, $method);
+
+        return array_values(array_filter($received, static fn(string $class): bool => !PublicFields::isEvent($class)));
     }
 
     /** @return ?int which argument names a class, `null` when the call declares nothing */
@@ -75,16 +90,5 @@ final class DeclaredActions implements MemberUsageProvider
             && in_array($scope->resolveName($call->class), $declarations, true);
 
         return $isOne ? 1 : null;
-    }
-
-    /** @return list<string> */
-    private static function texts(MethodCall|StaticCall $call, int $place, Scope $scope): array
-    {
-        $argument = $call->getArgs()[$place] ?? null;
-
-        return $argument === null ? [] : array_map(
-            static fn(ConstantStringType $type): string => $type->getValue(),
-            $scope->getType($argument->value)->getConstantStrings(),
-        );
     }
 }

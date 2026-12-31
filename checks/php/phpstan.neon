@@ -40,3 +40,14 @@ services:
         class: Orbel\Checks\BuiltClasses
         tags:
             - shipmonk.deadCode.memberUsageProvider
+    -
+        class: Orbel\Checks\ClassesInside
+    -
+        class: Orbel\Checks\FilledClasses
+        tags:
+            - shipmonk.deadCode.memberUsageProvider
+    -
+        class: Orbel\Checks\StoredFields
+        tags:
+            - phpstan.properties.readWriteExtension
+            - shipmonk.deadCode.memberUsageProvider
