@@ -63,6 +63,14 @@ namespace Orbel\Http\Server {
             saveCoverage();
         });
     }
+
+    /** A test may kill the server as soon as it has its answer: the lines are saved before. */
+    function fastcgi_finish_request(): bool
+    {
+        saveCoverage();
+
+        return \fastcgi_finish_request();
+    }
 }
 
 namespace Orbel\Console {
