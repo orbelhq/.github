@@ -24,6 +24,10 @@ on:
         description: The last step of the construction that these tests check
         default: 15
         type: number
+      core:
+        description: The commit of orbelhq/php-framework on which these tests check a package
+        default: ''
+        type: string
 
 permissions: {}
 
@@ -193,15 +197,23 @@ jobs:
           ref: ${{ inputs.conformance }}
           path: suite
           persist-credentials: false
+      - if: inputs.core != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: orbelhq/php-framework
+          ref: ${{ inputs.core }}
+          path: core
+          persist-credentials: false
       - name: Call the witness from the outside
         env:
           DIRECTORY: project/${{ inputs.directory }}
           STEP: ${{ inputs.conformance-step }}
-        run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY"
+          CORE: ${{ inputs.core && 'core' }}
+        run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY" '' "$CORE"
 
   steady-memory:
     name: Steady memory
-    if: inputs.conformance != '' && inputs.conformance-step >= 9
+    if: inputs.conformance != '' && inputs.conformance-step >= 9 && inputs.core == ''
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -252,12 +264,20 @@ jobs:
           ref: ${{ inputs.conformance }}
           path: suite
           persist-credentials: false
+      - if: inputs.core != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: orbelhq/php-framework
+          ref: ${{ inputs.core }}
+          path: core
+          persist-credentials: false
       - name: Save the lines that the common tests run
         env:
           DIRECTORY: project/${{ inputs.directory }}
           STEP: ${{ inputs.conformance-step }}
           COVERAGE: ${{ runner.temp }}/coverage
-        run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY" "$COVERAGE"
+          CORE: ${{ inputs.core && 'core' }}
+        run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY" "$COVERAGE" "$CORE"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: conformance-coverage

@@ -86,6 +86,8 @@ jobs:
         run: checks/tests/run php
       - name: Refuse a line that no test runs
         run: checks/tests/coverage php
+      - name: Accept the optional library of a package, and nothing else
+        run: checks/tests/optional-packages
 
   php-common-tests:
     name: PHP common tests

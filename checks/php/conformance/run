@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Runs the common tests of the five cores on the witness of the PHP core, in FrankenPHP. It needs Docker.
 # With a fourth word, it also saves the coverage of the core, in a new folder of that name.
+# With a fifth word, the folder of a core, the third one is a package that is checked on this core.
 # A step leaves out M10, which loads a server for 25 minutes. The word M10 in the place of the step checks it.
-# Usage: checks/php/conformance/run <folder of orbelhq/conformance> <step or rule> [core] [coverage]
+# Usage: checks/php/conformance/run <folder of orbelhq/conformance> <step or rule> [core or package] [coverage] [core]
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 suite=$1
-core=${3:-.}
+project=${3:-.}
+core=${5:-$project}
 chosen=(-short -step "$2")
 [[ $2 == [A-Z]* ]] && chosen=(-rule "$2")
 target=witness
@@ -23,7 +25,13 @@ if [ -n "${4:-}" ]; then
     options+=(--volume "$(realpath "$4"):/coverage")
 fi
 
-docker build --file "$here/Dockerfile" --target "$target" --iidfile "$image" \
-    --build-context "suite-code=$suite" --build-context "checks=$here" "$core"
+build=(--file "$here/Dockerfile" --target "$target" --iidfile "$image"
+    --build-context "suite-code=$suite" --build-context "checks=$here")
+
+if [ -n "${5:-}" ]; then
+    build+=(--build-arg project=package --build-context "package-code=$project")
+fi
+
+docker build "${build[@]}" "$core"
 
 docker run --rm "${options[@]}" "$(cat "$image")" conformance "${chosen[@]}" /witness

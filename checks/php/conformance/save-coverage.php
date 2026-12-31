@@ -1,6 +1,9 @@
 <?php
 
-/** Saves the lines of the core that the witness runs, in FrankenPHP. PHP reads this file before the others. */
+/**
+ * Saves the lines of the core, or of a package, that the witness runs, in FrankenPHP.
+ * PHP reads this file before the others.
+ */
 
 declare(strict_types=1);
 

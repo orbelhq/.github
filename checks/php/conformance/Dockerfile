@@ -1,3 +1,5 @@
+ARG project=project
+
 FROM composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e AS composer
 FROM docker:29-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439 AS docker
 FROM mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea AS mysql
@@ -39,7 +41,21 @@ RUN composer config repositories.core --json '{"type": "path", "url": "/core", \
         "options": {"symlink": false, "versions": {"orbel/framework": "dev-tested"}}}' \
     && composer require --no-interaction --no-progress orbel/framework:dev-tested
 
-FROM project AS witness
+FROM project AS package
+COPY --from=package-code . /package
+RUN mv /package/tests/Witness/* . && rm -r /package/tests
+ENV COMPOSER_MIRROR_PATH_REPOS=1
+# Each folder that the package adds is a project, with its own composer.json.
+RUN composer config --working-dir=/core version 4.x-dev && composer config --working-dir=/package version dev-tested \
+    && package=$(composer config --working-dir=/package name) \
+    && for project in */composer.json; do \
+        cd "/witness/${project%/*}" && composer config repositories.core path /core \
+            && composer config repositories.package path /package \
+            && composer require --no-interaction --no-progress "$package:dev-tested" \
+                orbel/framework:4.x-dev || exit 1; \
+    done
+
+FROM $project AS witness
 COPY --from=suite /conformance /usr/local/bin/
 
 FROM witness AS coverage
@@ -49,4 +65,8 @@ COPY --from=checks pcov.patch /
 # Without this patch, PCOV crashes or loses lines when the threads of FrankenPHP answer requests together.
 RUN tar --extract --file /pcov.tgz --directory / && patch --directory /pcov-1.0.12 --strip 1 --input /pcov.patch \
     && install-php-extensions /pcov-1.0.12
+# PCOV leaves out every file, except those of the core, or of the package when there is one.
+RUN code=/core && if [ -d /package ]; then code=/package; fi \
+    && name=$(composer config --working-dir="$code" name) \
+    && printf 'pcov.exclude = "~^(?!.*/vendor/%s/src/)~"\n' "$name" > /usr/local/etc/php/conf.d/measured.ini
 COPY --from=checks save-coverage.php coverage.ini /usr/local/etc/php/conf.d/
