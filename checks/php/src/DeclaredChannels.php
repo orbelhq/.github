@@ -45,15 +45,13 @@ final readonly class DeclaredChannels implements MemberUsageProvider
     /** @return list<ClassMethodUsage> */
     private function messages(string $class): array
     {
-        $listener = $this->reflection->getClass($class);
-
-        if (!$listener->is(self::NOTIFICATION)) {
+        if (!$this->reflection->hasClass($class) || !$this->reflection->getClass($class)->is(self::NOTIFICATION)) {
             return [];
         }
 
         return array_map(
             fn(ReflectionMethod $method): ClassMethodUsage => $this->usage($class, $method->getName()),
-            $listener->getNativeReflection()->getMethods(ReflectionMethod::IS_PUBLIC),
+            $this->reflection->getClass($class)->getNativeReflection()->getMethods(ReflectionMethod::IS_PUBLIC),
         );
     }
 

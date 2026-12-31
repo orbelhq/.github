@@ -9,17 +9,23 @@ use ReflectionMethod;
 /** Stands for the class of the core that has this name. */
 final readonly class Channel
 {
-    private function __construct(private string $company) {}
+    /** @param array<string> $companies */
+    private function __construct(private array $companies) {}
 
-    public static function sms(string $company): self
+    public static function sms(string ...$companies): self
     {
-        return new self($company);
+        return new self($companies);
     }
 
-    public function send(Notification $notification, string $city): mixed
+    /** @return array<mixed> */
+    public function send(Notification $notification, string $city): array
     {
         $message = new ReflectionMethod($notification, 'toSms')->invoke($notification, $city);
 
-        return new ReflectionMethod($this->company, 'send')->invoke(new ($this->company)(), $message);
+        return array_map(
+            static fn(string $company): mixed
+                => new ReflectionMethod($company, 'send')->invoke(new $company(), $message),
+            $this->companies,
+        );
     }
 }

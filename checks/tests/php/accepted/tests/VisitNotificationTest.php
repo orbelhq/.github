@@ -5,18 +5,19 @@ declare(strict_types=1);
 namespace Accepted\Tests;
 
 use Accepted\VisitNotification;
+use Accepted\VisitPager;
 use Accepted\VisitPhone;
 use Orbel\Notifications\Channel;
 use PHPUnit\Framework\TestCase;
 
 final class VisitNotificationTest extends TestCase
 {
-    public function testACompanyReceivesTheMessageOfItsChannel(): void
+    public function testEachCompanyReceivesTheMessageOfItsChannel(): void
     {
-        $channel = Channel::sms(VisitPhone::class);
+        $channel = Channel::sms(VisitPhone::class, VisitPager::class);
 
         self::assertSame(
-            'Sent: A visit is planned in Bouaké.',
+            ['Sent: A visit is planned in Bouaké.', 'Paged: A visit is planned in Bouaké.'],
             $channel->send(new VisitNotification(), 'Bouaké'),
         );
     }
