@@ -58,9 +58,14 @@ namespace Orbel\Checks {
 namespace Orbel\Http\Server {
     use function Orbel\Checks\saveCoverage;
 
-    /** The common tests kill the servers: nothing waits for the end of the process. */
+    /**
+     * The common tests kill the servers: nothing waits for the end of the process.
+     * The lines of the start take long to save. No request must wait for them, because some tests measure its time.
+     */
     function frankenphp_handle_request(callable $serve): bool
     {
+        saveCoverage();
+
         return \frankenphp_handle_request(static function () use ($serve): void {
             $serve();
             saveCoverage();
