@@ -5,6 +5,8 @@
 declare(strict_types=1);
 
 namespace Orbel\Checks {
+    use RuntimeException;
+
     use function pcov\collect;
     use function pcov\start;
     use function pcov\stop;
@@ -22,22 +24,26 @@ namespace Orbel\Checks {
         start();
     }
 
-    /** @param array<string, array<int, int>> $lines 1 for a line that ran, and -1 for the others */
+    /** @param array<string, array<int, int>> $lines 1 for a line that ran, and -1 for one that did not */
     function saveLines(array $lines): void
     {
-        $ran = '';
+        $text = '';
 
         foreach ($lines as $path => $states) {
             $file = preg_replace('~^.*?/vendor/[^/]+/[^/]+/~', '', $path);
 
-            foreach (array_keys($states, 1, strict: true) as $line) {
-                $ran .= "{$file}:{$line}\n";
+            foreach ($states as $line => $state) {
+                $text .= "{$file}:{$line}:{$state}\n";
             }
         }
 
         // A server that is killed while it writes leaves no file cut short.
         $target = '/coverage/' . bin2hex(random_bytes(8));
-        file_put_contents("{$target}.part", $ran);
+
+        if (file_put_contents("{$target}.part", $text) !== strlen($text)) {
+            throw new RuntimeException('The coverage is not saved: the disk is probably full.');
+        }
+
         rename("{$target}.part", "{$target}.lines");
     }
 

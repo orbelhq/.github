@@ -18,23 +18,36 @@ use SebastianBergmann\CodeCoverage\Serialization\Serializer;
 
 require 'vendor/autoload.php';
 
-/** The library then adds the other lines of a statement of which one line ran, as it does for the tests. */
-function saveAsCoverage(string $lines, string $target): void
+/** @return array<string, array<int, int>> 1 for a line that ran at least once, and -1 for one that never did */
+function linesOfTheServer(string $saved): array
 {
-    $ran = [];
+    $lines = [];
 
-    foreach (file($lines, FILE_IGNORE_NEW_LINES) as $place) {
-        [$file, $line] = explode(':', $place);
-        $ran[getcwd() . "/{$file}"][(int) $line] = Driver::LINE_EXECUTED;
+    foreach (file($saved, FILE_IGNORE_NEW_LINES) as $text) {
+        if (!preg_match('~^(src/.+\.php):(\d+):(-?1)$~', $text, $found) || !is_file($found[1])) {
+            throw new RuntimeException("The coverage of the server holds a wrong line: {$text}");
+        }
+
+        [, $file, $line, $state] = $found;
+        $path = getcwd() . "/{$file}";
+        $lines[$path][(int) $line] = max((int) $state, $lines[$path][(int) $line] ?? Driver::LINE_NOT_EXECUTED);
     }
 
+    return $lines;
+}
+
+/** The library then adds the other lines of a statement of which one line ran, as it does for the tests. */
+function saveAsCoverage(string $saved, string $target): void
+{
+    $lines = linesOfTheServer($saved);
+
     $filter = new Filter();
-    $filter->includeFiles(array_keys($ran));
+    $filter->includeFiles(array_keys($lines));
 
     $coverage = new CodeCoverage(new Selector()->forLineCoverage($filter), $filter);
     $coverage->excludeUncoveredFiles();
     $coverage->disableAnnotationsForIgnoringCode();
-    $coverage->append(RawCodeCoverageData::fromLineCoverage($ran), 'conformance');
+    $coverage->append(RawCodeCoverageData::fromLineCoverage($lines), 'conformance');
     new Serializer()->serialize($target, $coverage);
 }
 

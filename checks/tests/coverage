@@ -36,10 +36,47 @@ echo 'ok: a line that no test runs is refused'
 # A server that ran this line: PCOV gives one line of a statement, and the statement counts.
 mkdir "$work/saved"
 touch "$work/saved/started"
-echo "$file:$(grep --line-number 'return max' "$work/project/$file" | cut -d : -f 1)" > "$work/saved/server.lines"
+echo "$file:$(grep --line-number 'return max' "$work/project/$file" | cut -d : -f 1):1" > "$work/saved/server.lines"
 
 "$tests/../coverage" php "$work/project" "$work/saved" || { echo 'FAIL: a line that a server ran is refused'; exit 1; }
 echo 'ok: a line that a server ran is accepted'
+
+# A class that no test loads, and of which the server ran each line but one.
+cat > "$work/project/src/Discount.php" <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Accepted;
+
+final readonly class Discount
+{
+    public static function of(int $amount): int
+    {
+        if ($amount > 100) {
+            return 10;
+        }
+
+        return 0;
+    }
+}
+PHP
+printf 'src/Discount.php:%s\n' 11:1 12:-1 15:1 > "$work/saved/other.lines"
+touch "$work/saved/started"
+"$tests/../coverage" php "$work/project" "$work/saved" > "$work/answer" 2>&1 \
+    && { echo 'FAIL: a line that neither the tests nor the server ran is accepted'; exit 1; }
+grep --quiet 'src/Discount.php:12$' "$work/answer" || { cat "$work/answer"; exit 1; }
+grep --quiet 'src/Discount.php:1[15]$' "$work/answer" && { cat "$work/answer"; exit 1; }
+echo 'ok: a line that neither the tests nor the server ran is refused'
+
+printf 'src/Discount.php:12:1\n' > "$work/saved/other-server.lines"
+"$tests/../coverage" php "$work/project" "$work/saved" || { echo 'FAIL: two servers do not add up'; exit 1; }
+echo 'ok: the lines of two servers add up'
+
+printf 'src/Discount.php:1' > "$work/saved/cut.lines"
+"$tests/../coverage" php "$work/project" "$work/saved" && { echo 'FAIL: a coverage cut short is accepted'; exit 1; }
+echo 'ok: a coverage cut short is refused'
+rm "$work/saved/cut.lines"
 
 touch "$work/project/$file"
 
