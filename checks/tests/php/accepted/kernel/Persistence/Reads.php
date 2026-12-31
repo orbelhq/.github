@@ -4,22 +4,24 @@ declare(strict_types=1);
 
 namespace Orbel\Persistence;
 
-use Orbel\Application\View;
 use ReflectionClass;
 
 /** Stands for the class of the core that has this name. */
 final readonly class Reads
 {
-    /** @param array<string, mixed> $row */
-    public function __construct(private array $row) {}
+    /** @param array<string, mixed> $fields */
+    public function __construct(private array $fields) {}
 
     /**
-     * @template T of View
-     * @param class-string<T> $view
+     * @template T of object
+     * @param class-string<T> $class
      * @return T
      */
-    public function get(string $view): View
+    public function get(string $class): object
     {
-        return new ReflectionClass($view)->newInstanceArgs($this->row);
+        $object = new ReflectionClass($class)->newInstanceWithoutConstructor();
+        new ReflectionClass($class)->getConstructor()?->invokeArgs($object, $this->fields);
+
+        return $object;
     }
 }

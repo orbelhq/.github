@@ -10,7 +10,6 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PHPStan\Analyser\Scope;
-use PHPStan\Type\Constant\ConstantStringType;
 use PHPStan\Type\ObjectType;
 use ShipMonk\PHPStan\DeadCode\Graph\ClassMethodRef;
 use ShipMonk\PHPStan\DeadCode\Graph\ClassMethodUsage;
@@ -44,7 +43,7 @@ final class DeclaredActions implements MemberUsageProvider
     /** @return list<ClassMethodUsage> */
     private function usages(MethodCall|StaticCall $node, int $place, Scope $scope): array
     {
-        $methods = self::texts($node, $place + 1, $scope);
+        $methods = ConstantTexts::of($node, $place + 1, $scope);
         $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('The core runs it.'));
 
         return array_map(
@@ -52,7 +51,7 @@ final class DeclaredActions implements MemberUsageProvider
                 $origin,
                 new ClassMethodRef($class, $methods[0] ?? 'run', possibleDescendant: true),
             ),
-            self::texts($node, $place, $scope),
+            ConstantTexts::of($node, $place, $scope),
         );
     }
 
@@ -75,16 +74,5 @@ final class DeclaredActions implements MemberUsageProvider
             && in_array($scope->resolveName($call->class), $declarations, true);
 
         return $isOne ? 1 : null;
-    }
-
-    /** @return list<string> */
-    private static function texts(MethodCall|StaticCall $call, int $place, Scope $scope): array
-    {
-        $argument = $call->getArgs()[$place] ?? null;
-
-        return $argument === null ? [] : array_map(
-            static fn(ConstantStringType $type): string => $type->getValue(),
-            $scope->getType($argument->value)->getConstantStrings(),
-        );
     }
 }

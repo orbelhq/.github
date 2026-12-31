@@ -6,6 +6,7 @@ namespace Orbel\Checks;
 
 use Override;
 use PHPStan\Reflection\ExtendedPropertyReflection;
+use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Rules\Properties\ReadWritePropertiesExtension;
 use ReflectionClass;
 use ReflectionParameter;
@@ -13,13 +14,15 @@ use ReflectionProperty;
 use ShipMonk\PHPStan\DeadCode\Provider\ReflectionBasedMemberUsageProvider;
 use ShipMonk\PHPStan\DeadCode\Provider\VirtualUsageData;
 
-/** The core stores each field that the constructor of an aggregate receives, also a private one (D1). */
+/** The core stores each field that the constructor of an aggregate, an entity or a value receives, even private (D1). */
 final class StoredFields extends ReflectionBasedMemberUsageProvider implements ReadWritePropertiesExtension
 {
+    public function __construct(private readonly ReflectionProvider $reflection) {}
+
     #[Override]
     public function isAlwaysRead(ExtendedPropertyReflection $property, string $propertyName): bool
     {
-        return self::isStored($property->getDeclaringClass()->getNativeReflection(), $propertyName);
+        return $this->isStored($property->getDeclaringClass()->getNativeReflection(), $propertyName);
     }
 
     #[Override]
@@ -37,17 +40,38 @@ final class StoredFields extends ReflectionBasedMemberUsageProvider implements R
     #[Override]
     protected function shouldMarkPropertyAsRead(ReflectionProperty $property): ?VirtualUsageData
     {
-        return self::isStored($property->getDeclaringClass(), $property->getName())
+        return $this->isStored($property->getDeclaringClass(), $property->getName())
             ? VirtualUsageData::withNote('The core stores it.')
             : null;
     }
 
     /** @param ReflectionClass<object> $class */
-    private static function isStored(ReflectionClass $class, string $field): bool
+    private function isStored(ReflectionClass $class, string $field): bool
     {
-        return $class->isSubclassOf('Orbel\Domain\AggregateRoot') && array_any(
-            $class->getConstructor()?->getParameters() ?? [],
-            static fn(ReflectionParameter $received): bool => $received->getName() === $field,
-        );
+        $received = $class->getConstructor()?->getParameters() ?? [];
+        $isReceived = static fn(ReflectionParameter $one): bool => $one->getName() === $field;
+
+        return array_any($received, $isReceived)
+            && (self::isStoredByItsParent($class) || array_any(
+                $received,
+                fn(ReflectionParameter $one): bool => $this->isEntity($class, $one),
+            ));
+    }
+
+    /** @param ReflectionClass<object> $class */
+    private static function isStoredByItsParent(ReflectionClass $class): bool
+    {
+        return $class->isSubclassOf('Orbel\Domain\AggregateRoot') || $class->isSubclassOf('Orbel\Domain\ValueObject');
+    }
+
+    /** An item of the list of an aggregate extends nothing: its identifier tells it. */
+    private function isEntity(ReflectionClass $class, ReflectionParameter $received): bool
+    {
+        $type = (string) $received->getType();
+
+        return str_contains($class->getName(), '\Domain\\')
+            && $received->getName() === 'id'
+            && $this->reflection->hasClass($type)
+            && $this->reflection->getClass($type)->is('Orbel\Domain\Identifier');
     }
 }

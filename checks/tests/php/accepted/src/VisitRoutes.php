@@ -16,4 +16,4 @@ Route::get('/v1/visits/short', ShortVisit::class)->feature('short-visits', other
 Route::get('/v1/rooms/free', RoomQueries::class, 'freeRoom');
 Route::get('/v1/visits/first', ReadNextVisit::class);
 Route::get('/v1/stays/booked', BookStay::class);
-Route::get('/v1/stays/next', StayQueries::class, 'nextStay');
+Route::get('/v1/stays/{city}', StayQueries::class, 'city');

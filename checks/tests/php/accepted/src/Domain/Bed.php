@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Accepted;
+namespace Accepted\Domain;
 
 use Orbel\Domain\ValueObject;
 

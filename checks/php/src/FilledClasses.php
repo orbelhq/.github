@@ -12,20 +12,15 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\InClassNode;
-use PHPStan\Reflection\ReflectionProvider;
-use PHPStan\Type\Constant\ConstantStringType;
 use PHPStan\Type\ObjectType;
-use ReflectionNamedType;
-use ReflectionParameter;
-use ReflectionProperty;
 use ShipMonk\PHPStan\DeadCode\Graph\ClassMethodRef;
 use ShipMonk\PHPStan\DeadCode\Graph\ClassMethodUsage;
 use ShipMonk\PHPStan\DeadCode\Graph\UsageOrigin;
 use ShipMonk\PHPStan\DeadCode\Provider\MemberUsageProvider;
 use ShipMonk\PHPStan\DeadCode\Provider\VirtualUsageData;
 
-/** The core builds what it reads or shows, with the values inside: rows, the answer of a service, an input, a view. */
-final class FilledClasses implements MemberUsageProvider
+/** The core builds what it reads: a request, the rows of a database, the answer of a service, a view. */
+final readonly class FilledClasses implements MemberUsageProvider
 {
     /** Their first argument is the class to build. */
     private const array READERS = [
@@ -33,24 +28,24 @@ final class FilledClasses implements MemberUsageProvider
         'Orbel\Http\Client\HttpResponse' => ['read', 'readlist'],
         'Orbel\Persistence\Database' => ['get'],
         'Orbel\Persistence\PageReader' => ['of'],
-        'Orbel\Persistence\Reads' => ['get', 'list', 'page'],
+        'Orbel\Persistence\Reads' => ['get', 'list'],
     ];
+
+    private const string ROUTE = 'Orbel\Routing\Route';
 
     private const string VIEW = 'Orbel\Application\View';
 
-    private const string LIST_OF = 'Orbel\Domain\ListOf';
-
-    public function __construct(private readonly ReflectionProvider $reflection) {}
+    public function __construct(private ClassesInside $classes) {}
 
     #[Override]
     public function getUsages(Node $node, Scope $scope): array
     {
-        $filled = [];
-
-        foreach (self::classesToFill($node, $scope) as $class) {
-            $filled = $this->withTheValuesInside($class, $filled);
-        }
-
+        $filled = match (true) {
+            $node instanceof InClassNode => $this->input($node->getClassReflection()->getName()),
+            $node instanceof MethodCall => $this->read($node, $scope),
+            $node instanceof StaticCall && $node->class instanceof Name => $this->named($node, $node->class, $scope),
+            default => [],
+        };
         $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('The core fills it.'));
 
         return array_map(
@@ -58,101 +53,52 @@ final class FilledClasses implements MemberUsageProvider
                 $origin,
                 new ClassMethodRef($class, '__construct', possibleDescendant: false),
             ),
-            array_keys($filled),
+            $filled,
         );
     }
 
     /** @return list<string> */
-    private static function classesToFill(Node $node, Scope $scope): array
+    private function input(string $class): array
     {
-        return match (true) {
-            $node instanceof InClassNode => self::input($node),
-            $node instanceof StaticCall => self::viewOfAnAggregate($node, $scope),
-            $node instanceof MethodCall && self::isReader($node, $scope) => self::classRead($node, $scope),
-            default => [],
-        };
+        return str_ends_with($class, 'Input') ? $this->classes->withItsValues($class) : [];
     }
 
     /** @return list<string> */
-    private static function input(InClassNode $node): array
-    {
-        $class = $node->getClassReflection()->getName();
-
-        return str_ends_with($class, 'Input') ? [$class] : [];
-    }
-
-    /** @return list<string> the class of `OrderView::of($order)` */
-    private static function viewOfAnAggregate(StaticCall $call, Scope $scope): array
-    {
-        if (!$call->class instanceof Name || !$call->name instanceof Identifier || $call->name->toLowerString() !== 'of') {
-            return [];
-        }
-
-        $class = $scope->resolveName($call->class);
-
-        return new ObjectType(self::VIEW)->isSuperTypeOf(new ObjectType($class))->yes() ? [$class] : [];
-    }
-
-    /** @return list<string> */
-    private static function classRead(MethodCall $call, Scope $scope): array
-    {
-        $argument = $call->getArgs()[0] ?? null;
-
-        return $argument === null ? [] : array_map(
-            static fn(ConstantStringType $type): string => $type->getValue(),
-            $scope->getType($argument->value)->getConstantStrings(),
-        );
-    }
-
-    private static function isReader(MethodCall $call, Scope $scope): bool
+    private function read(MethodCall $call, Scope $scope): array
     {
         $type = $scope->getType($call->var);
-        $method = $call->name instanceof Identifier ? $call->name->toLowerString() : '';
-
-        return array_any(
+        $method = self::methodOf($call);
+        $isReader = array_any(
             self::READERS,
             static fn(array $methods, string $reader): bool => in_array($method, $methods, true)
                 && new ObjectType($reader)->isSuperTypeOf($type)->yes(),
         );
+
+        return $isReader
+            ? array_merge(...array_map($this->classes->withItsValues(...), ConstantTexts::of($call, 0, $scope)))
+            : [];
     }
 
-    /**
-     * @param array<string, true> $filled
-     * @return array<string, true>
-     */
-    private function withTheValuesInside(string $class, array $filled): array
+    /** @return list<string> the values of an address, or a view that shows an aggregate and its lists */
+    private function named(StaticCall $call, Name $name, Scope $scope): array
     {
-        if (isset($filled[$class]) || !$this->isOfTheProject($class)) {
-            return $filled;
+        $class = $scope->resolveName($name);
+
+        if ($class === self::ROUTE) {
+            $method = ConstantTexts::of($call, 2, $scope)[0] ?? 'run';
+            $receivedBy = fn(string $action): array => $this->classes->receivedBy($action, $method);
+
+            return array_merge(...array_map($receivedBy, ConstantTexts::of($call, 1, $scope)));
         }
 
-        $filled[$class] = true;
-        $native = $this->reflection->getClass($class)->getNativeReflection();
-        $fields = $native->getConstructor()?->getParameters() ?? $native->getProperties(ReflectionProperty::IS_PUBLIC);
+        $isView = self::methodOf($call) === 'of'
+            && new ObjectType(self::VIEW)->isSuperTypeOf(new ObjectType($class))->yes();
 
-        foreach ($fields as $field) {
-            $filled = $this->withTheValuesInside(self::typeOf($field), $filled);
-        }
-
-        return $filled;
+        return $isView ? $this->classes->withItsLists($class) : [];
     }
 
-    private function isOfTheProject(string $class): bool
+    private static function methodOf(MethodCall|StaticCall $call): string
     {
-        return $this->reflection->hasClass($class)
-            && !$this->reflection->getClass($class)->isBuiltin()
-            && !$this->reflection->getClass($class)->isEnum();
-    }
-
-    private static function typeOf(ReflectionParameter|ReflectionProperty $field): string
-    {
-        $list = $field->getAttributes(self::LIST_OF)[0] ?? null;
-        $type = $field->getType();
-
-        return match (true) {
-            $list !== null => (string) array_first($list->getArguments()),
-            $type instanceof ReflectionNamedType => $type->getName(),
-            default => '',
-        };
+        return $call->name instanceof Identifier ? $call->name->toLowerString() : '';
     }
 }

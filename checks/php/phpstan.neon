@@ -41,6 +41,8 @@ services:
         tags:
             - shipmonk.deadCode.memberUsageProvider
     -
+        class: Orbel\Checks\ClassesInside
+    -
         class: Orbel\Checks\FilledClasses
         tags:
             - shipmonk.deadCode.memberUsageProvider
