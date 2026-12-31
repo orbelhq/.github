@@ -51,26 +51,24 @@ final class DeclaredActions implements MemberUsageProvider
         $method = ConstantTexts::of($node, $place + 1, $scope)[0] ?? 'run';
         $actions = ConstantTexts::of($node, $place, $scope);
         $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('The core runs it.'));
-
         $use = static fn(string $class, string $name): ClassMethodUsage => new ClassMethodUsage(
             $origin,
             new ClassMethodRef($class, $name, possibleDescendant: $name !== '__construct'),
         );
-        $received = self::isListener($node, $scope)
-            ? []
-            : array_merge(...array_map(fn(string $action) => $this->classes->receivedBy($action, $method), $actions));
+        $built = array_merge(...array_map(fn(string $action): array => $this->builtFor($action, $method), $actions));
 
         return [
             ...array_map(static fn(string $action): ClassMethodUsage => $use($action, $method), $actions),
-            ...array_map(static fn(string $class): ClassMethodUsage => $use($class, '__construct'), $received),
+            ...array_map(static fn(string $class): ClassMethodUsage => $use($class, '__construct'), $built),
         ];
     }
 
-    private static function isListener(MethodCall|StaticCall $call, Scope $scope): bool
+    /** @return list<string> */
+    private function builtFor(string $action, string $method): array
     {
-        return $call instanceof StaticCall
-            && $call->class instanceof Name
-            && $scope->resolveName($call->class) === self::LISTENER;
+        $received = $this->classes->receivedBy($action, $method);
+
+        return array_values(array_filter($received, static fn(string $class): bool => !PublicFields::isEvent($class)));
     }
 
     /** @return ?int which argument names a class, `null` when the call declares nothing */

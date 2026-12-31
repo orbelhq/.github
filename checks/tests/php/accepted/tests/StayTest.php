@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Accepted\Tests;
 
+use Accepted\Basket;
 use Accepted\BookStay;
 use Accepted\BookStayInput;
 use Accepted\Domain\Agency;
@@ -57,6 +58,11 @@ final class StayTest extends TestCase
     public function testAServiceAnswers(): void
     {
         self::assertSame(31, new StayQueries()->weather(new HttpResponse(['degrees' => 31])));
+    }
+
+    public function testAnEmptyAggregateIsCreated(): void
+    {
+        self::assertSame(0, Basket::at('Bouaké')->count);
     }
 
     public function testAnAddressHoldsAValue(): void

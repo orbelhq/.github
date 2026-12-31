@@ -43,7 +43,11 @@ final readonly class StoredFields implements MemberUsageProvider, ReadWritePrope
     {
         $class = $property->getDeclaringClass();
 
-        return str_contains($class->getName(), '\Domain\\') && in_array($propertyName, self::received($class), true);
+        $canBeStored = $class->is(self::AGGREGATE)
+            || $class->is(self::VALUE)
+            || str_contains($class->getName(), '\Domain\\');
+
+        return $canBeStored && in_array($propertyName, self::received($class), true);
     }
 
     #[Override]
