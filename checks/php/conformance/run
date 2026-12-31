@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Runs the common tests of the five cores on the witness of the PHP core, in FrankenPHP. It needs Docker.
 # With a fourth word, it also saves the coverage of the core, in a new folder of that name.
-# With a fifth word, the folder of a core, the third one is a package that is checked on this core.
+# With a fifth word, the folder of a core, the third one is a package that is checked on this core, at this step only.
+# With a sixth word, such as 1/2, it does the first of two parts of the checks: another machine does 2/2.
 # A step leaves out M10, which loads a server for 25 minutes. The word M10 in the place of the step checks it.
-# Usage: checks/php/conformance/run <folder of orbelhq/conformance> <step or rule> [core or package] [coverage] [core]
+# Usage: checks/php/conformance/run <conformance> <step or rule> [core or package] [coverage] [core] [part]
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -11,10 +12,13 @@ suite=$1
 project=${3:-.}
 core=${5:-$project}
 chosen=(-short -step "$2")
+[ -n "${5:-}" ] && chosen+=(-from-step "$2")
 [[ $2 == [A-Z]* ]] && chosen=(-rule "$2")
+[ -n "${6:-}" ] && chosen+=(-shard "$6")
 target=witness
-# The suite starts its own databases, next to its container.
-options=(--network host --volume /var/run/docker.sock:/var/run/docker.sock)
+# The suite starts its own databases, next to its container, and answers in the place of Google and Apple.
+options=(--network host --volume /var/run/docker.sock:/var/run/docker.sock --add-host accounts.google.com:127.0.0.1
+    --add-host www.googleapis.com:127.0.0.1 --add-host appleid.apple.com:127.0.0.1)
 image=$(mktemp)
 trap 'rm -f "$image"' EXIT
 

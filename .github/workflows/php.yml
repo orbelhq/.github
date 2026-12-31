@@ -21,7 +21,7 @@ on:
         default: ''
         type: string
       conformance-step:
-        description: The last step of the construction that these tests check
+        description: The last step of the construction that these tests check, or the only one for a package
         default: 15
         type: number
       core:
@@ -165,7 +165,12 @@ jobs:
       - if: inputs.conformance != ''
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: conformance-coverage
+          name: conformance-coverage-0
+          path: ${{ runner.temp }}/coverage
+      - if: inputs.conformance != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: conformance-coverage-1
           path: ${{ runner.temp }}/coverage
       - name: Test each line
         env:
@@ -174,8 +179,13 @@ jobs:
         run: shared/checks/coverage php "$DIRECTORY" "$COVERAGE"
 
   conformance:
-    name: Conformance
+    name: Conformance (${{ matrix.part }})
     if: inputs.conformance != ''
+    strategy:
+      # Each part gives all its errors, even when the other one is refused.
+      fail-fast: false
+      matrix:
+        part: [1/2, 2/2]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -209,7 +219,8 @@ jobs:
           DIRECTORY: project/${{ inputs.directory }}
           STEP: ${{ inputs.conformance-step }}
           CORE: ${{ inputs.core && 'core' }}
-        run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY" '' "$CORE"
+          PART: ${{ matrix.part }}
+        run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY" '' "$CORE" "$PART"
 
   steady-memory:
     name: Steady memory
@@ -241,8 +252,12 @@ jobs:
         run: shared/checks/php/conformance/run suite M10 "$DIRECTORY"
 
   conformance-coverage:
-    name: Conformance coverage
+    name: Conformance coverage (${{ matrix.part }})
     if: inputs.coverage && inputs.conformance != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/2, 2/2]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -277,10 +292,11 @@ jobs:
           STEP: ${{ inputs.conformance-step }}
           COVERAGE: ${{ runner.temp }}/coverage
           CORE: ${{ inputs.core && 'core' }}
-        run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY" "$COVERAGE" "$CORE"
+          PART: ${{ matrix.part }}
+        run: shared/checks/php/conformance/run suite "$STEP" "$DIRECTORY" "$COVERAGE" "$CORE" "$PART"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: conformance-coverage
+          name: conformance-coverage-${{ strategy.job-index }}
           path: ${{ runner.temp }}/coverage
           if-no-files-found: error
           retention-days: 1

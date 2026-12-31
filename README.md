@@ -89,7 +89,9 @@ databases. `REDIS_URL` and `MEMCACHED_URL` hold the other two addresses.
 With `conformance: <commit>`, `php.yml` also runs the common tests of the five cores, from that commit of
 [conformance](https://github.com/orbelhq/conformance), on the witness in `tests/Witness`. It runs in FrankenPHP, which
 already has some extensions, and receives the others from `composer.json`. `conformance-step` stops at a step of the
-construction. On your machine, `checks/php/conformance/run ../conformance 3` does the same. It needs Docker.
+construction. Two machines share these tests, so the commit must know the option `-shard`: `a8e0d8e` is the first one. On
+your machine, `checks/php/conformance/run ../conformance 3` does them all. It needs Docker, and
+the ports 443, 465 and 587 free.
 
 From step 9, a job of its own loads the witness for 25 minutes and looks at its memory. The other jobs leave out this
 check, `M10`. On your machine, `checks/php/conformance/run ../conformance M10` does it.
@@ -105,9 +107,9 @@ coverage in a new folder with `checks/php/conformance/run ../conformance 3 . /tm
 
 A package, such as `auth`, adds `core: <commit>`: the same tests then run on the witness of
 [php-framework](https://github.com/orbelhq/php-framework) at that commit, with the projects that the package has in its
-own `tests/Witness`. Each of these projects has its own `composer.json`. The coverage is the one of the package. `M10` is
-only for a core. On your machine, `checks/php/conformance/run ../conformance 11 . /tmp/coverage ../php-framework` does
-it.
+own `tests/Witness`. Each of these projects has its own `composer.json`. Only the tests of `conformance-step` run, because
+the core already passes the others. The coverage is the one of the package. `M10` is only for a core. On your machine,
+`checks/php/conformance/run ../conformance 11 . /tmp/coverage ../php-framework` does it.
 
 Such a package has the type `orbel-package`. It can use a library that is both in its `suggest` and in its `require-dev`:
 a project installs it only for the feature that needs it.

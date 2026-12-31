@@ -90,7 +90,10 @@ jobs:
         run: checks/tests/optional-packages
 
   php-common-tests:
-    name: PHP common tests
+    name: PHP common tests (${{ matrix.part }})
+    strategy:
+      matrix:
+        part: [1/2, 2/2]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -109,11 +112,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: orbelhq/conformance
-          ref: bcd0e843e53fdc9d94f79b93723d45e11d47525e
+          ref: a8e0d8e0beca58efd909c544dc8c54247b0f2227
           path: suite
           persist-credentials: false
       - name: Run the first steps on a real core, and save its coverage
-        run: shared/checks/php/conformance/run suite 3 core coverage
+        env:
+          PART: ${{ matrix.part }}
+        run: shared/checks/php/conformance/run suite 3 core coverage '' "$PART"
       - name: Find the lines of a request that ran, and those that did not
         run: |
           grep --quiet 'Http/Server/Exchange.php:[0-9]*:1$' coverage/*.lines
