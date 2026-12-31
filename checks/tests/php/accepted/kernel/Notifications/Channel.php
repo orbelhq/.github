@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Orbel\Notifications;
 
-use Orbel\Container\Container;
+use Orbel\Composition\Container\Container;
 use ReflectionMethod;
 
 /** Stands for the class of the core that has this name. */

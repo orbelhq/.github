@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace Accepted;
 
-use Orbel\Webhooks\Webhook;
+use Orbel\Http\Webhooks\Webhook;
 
 final readonly class UnreceivedMethod
 {
