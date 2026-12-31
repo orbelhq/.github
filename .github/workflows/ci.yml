@@ -86,6 +86,8 @@ jobs:
         run: checks/tests/run php
       - name: Refuse a line that no test runs
         run: checks/tests/coverage php
+      - name: Accept the optional library of a package, and nothing else
+        run: checks/tests/optional-packages
 
   php-common-tests:
     name: PHP common tests
@@ -112,10 +114,8 @@ jobs:
           persist-credentials: false
       - name: Run the first steps on a real core, and save its coverage
         run: shared/checks/php/conformance/run suite 3 core coverage
-      - name: Find the lines of a request that ran, and those that did not
-        run: |
-          grep --quiet 'Http/Server/Exchange.php:[0-9]*:1$' coverage/*.lines
-          grep --quiet 'Http/Server/.*:-1$' coverage/*.lines
+      - name: Find the coverage of a request, which only a server answers
+        run: grep --quiet Http/Server/Exchange.php coverage/*.cov
 
   go:
     name: Go

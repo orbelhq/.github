@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Proves that a package of Orbel can use a library that it suggests and tests, and that nothing else can.
+set -uo pipefail
+
+tests=$(cd "$(dirname "$0")" && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+composer install --working-dir="$tests/php/accepted" --quiet --no-interaction || exit 2
+cp -r "$tests/php/accepted" "$work/project"
+cat > "$work/project/src/Optional.php" <<'PHP'
+<?php
+
+declare(strict_types=1);
+
+namespace Accepted;
+
+use PHPUnit\Framework\Assert;
+
+final class Optional extends Assert {}
+PHP
+
+dependencies_are() {
+    local expected=$1 case=$2 found=accepted
+    "$tests/../php/check" "$work/project" > "$work/log" 2>&1
+    grep --quiet '^== Declared dependencies' "$work/log" || { cat "$work/log"; exit 1; }
+    grep --quiet --fixed-strings -- '- Declared dependencies' "$work/log" && found=refused
+    [ "$found" = "$expected" ] || { cat "$work/log"; echo "FAIL: $case is $found"; exit 1; }
+    echo "ok: $case is $expected"
+}
+
+composer config --working-dir="$work/project" type orbel-package
+dependencies_are refused 'a library that a package only has for its tests'
+
+composer config --working-dir="$work/project" suggest.phpunit/phpunit 'Needed by one feature.'
+dependencies_are accepted 'a library that a package suggests and tests'
+
+composer config --working-dir="$work/project" type project
+dependencies_are refused 'the same library in a project'

@@ -45,7 +45,8 @@ run 'One class per file, at its place' composer dump-autoload --optimize --stric
 run 'Size and shape' "$here/vendor/bin/phpcs" --standard="$here/phpcs.xml" --ignore-annotations -q "${code[@]}"
 run 'Types, parameters, dead code' "$here/vendor/bin/phpstan" analyse --configuration="$here/phpstan.neon" --autoload-file="$PWD/vendor/autoload.php" --memory-limit=2G --no-progress "${code[@]}"
 run 'Copies' "$here/vendor/bin/phpcpd" --fuzzy --min-lines 5 --min-tokens 50 src
-run 'Declared dependencies' "$here/vendor/bin/composer-dependency-analyser" --composer-json="$PWD/composer.json"
+run 'Declared dependencies' "$here/vendor/bin/composer-dependency-analyser" --config="$here/dependencies.php" \
+    --composer-json="$PWD/composer.json"
 run 'Known vulnerabilities' composer audit --locked --no-interaction
 
 if [ ${#failed[@]} -gt 0 ]; then
