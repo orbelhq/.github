@@ -8,7 +8,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 case $1 in
-    php) file=src/Price.php more='function untested(): int { return 1; }' ;;
+    php) file=src/Price.php more=$'function untested(): int\n{\n    return max(\n        1,\n        2,\n    );\n}' ;;
     go) file=price/price.go more='func Untested() int { return 1 }' ;;
     rust) file=src/lib.rs more='pub fn untested() -> u8 { 1 }' ;;
     node) file=src/index.ts more='export function untested() { return 1; }' ;;
@@ -33,37 +33,54 @@ echo 'ok: a line that no test runs is refused'
 
 [ "$1" = php ] || exit 0
 
-# The same code, in another folder, with a test that runs this line.
-cp -r "$work/project" "$work/elsewhere"
-cat > "$work/elsewhere/tests/ElsewhereTest.php" <<'PHP'
+# A server that ran this line: PCOV gives one line of a statement, and the statement counts.
+mkdir "$work/saved"
+touch "$work/saved/started"
+echo "$file:$(grep --line-number 'return max' "$work/project/$file" | cut -d : -f 1):1" > "$work/saved/server.lines"
+
+"$tests/../coverage" php "$work/project" "$work/saved" || { echo 'FAIL: a line that a server ran is refused'; exit 1; }
+echo 'ok: a line that a server ran is accepted'
+
+# A class that no test loads, and of which the server ran each line but one.
+cat > "$work/project/src/Discount.php" <<'PHP'
 <?php
 
 declare(strict_types=1);
 
-namespace Accepted\Tests;
+namespace Accepted;
 
-use Accepted\Price;
-use PHPUnit\Framework\TestCase;
-
-use function Accepted\untested;
-
-final class ElsewhereTest extends TestCase
+final readonly class Discount
 {
-    public function testRunsTheLine(): void
+    public static function of(int $amount): int
     {
-        new Price(1, 'EUR');
+        if ($amount > 100) {
+            return 10;
+        }
 
-        self::assertSame(1, untested());
+        return 0;
     }
 }
 PHP
-mkdir "$work/saved"
+printf 'src/Discount.php:%s\n' 11:1 12:-1 15:1 > "$work/saved/other.lines"
 touch "$work/saved/started"
-(cd "$work/elsewhere" && php -d pcov.enabled=1 -d pcov.directory="$PWD" vendor/bin/phpunit --coverage-filter src \
-    --coverage-php "$work/saved/elsewhere.cov" tests/ElsewhereTest.php) || exit 1
+"$tests/../coverage" php "$work/project" "$work/saved" > "$work/answer" 2>&1 \
+    && { echo 'FAIL: a line that neither the tests nor the server ran is accepted'; exit 1; }
+grep --quiet 'src/Discount.php:12$' "$work/answer" || { cat "$work/answer"; exit 1; }
+grep --quiet 'src/Discount.php:1[15]$' "$work/answer" && { cat "$work/answer"; exit 1; }
+echo 'ok: a line that neither the tests nor the server ran is refused'
 
-"$tests/../coverage" php "$work/project" "$work/saved" || { echo 'FAIL: a line that another run tests is refused'; exit 1; }
-echo 'ok: a line that another run tests is accepted'
+printf 'src/Discount.php:12:1\n' > "$work/saved/other-server.lines"
+"$tests/../coverage" php "$work/project" "$work/saved" || { echo 'FAIL: two servers do not add up'; exit 1; }
+echo 'ok: the lines of two servers add up'
+
+printf 'src/Discount.php:1' > "$work/saved/wrong.lines"
+"$tests/../coverage" php "$work/project" "$work/saved" && { echo 'FAIL: a coverage cut short is accepted'; exit 1; }
+echo 'ok: a coverage cut short is refused'
+
+printf 'src/Gone.php:1:1\n' > "$work/saved/wrong.lines"
+"$tests/../coverage" php "$work/project" "$work/saved" && { echo 'FAIL: a line of an unknown file is accepted'; exit 1; }
+echo 'ok: a line of an unknown file is refused'
+rm "$work/saved/wrong.lines"
 
 touch "$work/project/$file"
 

@@ -49,7 +49,4 @@ COPY --from=checks pcov.patch /
 # Without this patch, PCOV crashes or loses lines when the threads of FrankenPHP answer requests together.
 RUN tar --extract --file /pcov.tgz --directory / && patch --directory /pcov-1.0.12 --strip 1 --input /pcov.patch \
     && install-php-extensions /pcov-1.0.12
-# PHPUnit brings the library that counts the lines. It stays away from the code of the core.
-COPY composer.json composer.lock /library/
-RUN composer install --working-dir=/library --no-interaction --no-progress
 COPY --from=checks save-coverage.php coverage.ini /usr/local/etc/php/conf.d/
