@@ -73,10 +73,14 @@ printf 'src/Discount.php:12:1\n' > "$work/saved/other-server.lines"
 "$tests/../coverage" php "$work/project" "$work/saved" || { echo 'FAIL: two servers do not add up'; exit 1; }
 echo 'ok: the lines of two servers add up'
 
-printf 'src/Discount.php:1' > "$work/saved/cut.lines"
+printf 'src/Discount.php:1' > "$work/saved/wrong.lines"
 "$tests/../coverage" php "$work/project" "$work/saved" && { echo 'FAIL: a coverage cut short is accepted'; exit 1; }
 echo 'ok: a coverage cut short is refused'
-rm "$work/saved/cut.lines"
+
+printf 'src/Gone.php:1:1\n' > "$work/saved/wrong.lines"
+"$tests/../coverage" php "$work/project" "$work/saved" && { echo 'FAIL: a line of an unknown file is accepted'; exit 1; }
+echo 'ok: a line of an unknown file is refused'
+rm "$work/saved/wrong.lines"
 
 touch "$work/project/$file"
 
