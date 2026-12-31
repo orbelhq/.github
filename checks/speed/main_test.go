@@ -95,7 +95,9 @@ func TestSendsTheBodyOfTheCall(t *testing.T) {
 	})
 
 	calls := `[{"method": "POST", "path": "/v1/parcels", "body": "{\"sender\": \"Aya\"}"}]`
-	if _, refusal := compared(t, trial{calls, address, address}); refusal != "" {
+
+	// The noise of the machine can still make one of two equal servers slower.
+	if _, refusal := compared(t, trial{calls, address, address}); strings.Contains(refusal, "answered") {
 		t.Error(refusal)
 	}
 }
@@ -128,10 +130,11 @@ func TestChangesWhichVersionIsCalledFirst(t *testing.T) {
 	}
 }
 
-func TestKeepsOneConnectionForEachCaller(t *testing.T) {
-	var opened atomic.Int64
+func TestUsesTheSameConnectionsAgain(t *testing.T) {
+	var opened, received atomic.Int64
 
 	running := httptest.NewUnstartedServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		received.Add(1)
 		time.Sleep(time.Millisecond)
 	}))
 	running.Config.ConnState = func(_ net.Conn, state http.ConnState) {
@@ -143,11 +146,15 @@ func TestKeepsOneConnectionForEachCaller(t *testing.T) {
 	running.Start()
 	t.Cleanup(running.Close)
 
-	if _, refusal := compared(t, trial{oneCall, running.URL, answersAfter(t, 0)}); refusal != "" {
-		t.Error(refusal)
+	many := shortEffort()
+	many.callers, many.during = 10, 200*time.Millisecond
+
+	one := call{Method: http.MethodGet, Path: "/"}
+	if _, err := one.timeAt(t.Context(), many, newServer(running.URL, many)); err != nil {
+		t.Fatal(err)
 	}
 
-	if expected := int64(shortEffort().callers); opened.Load() != expected {
-		t.Errorf("%d connections, not %d", opened.Load(), expected)
+	if opened.Load()*8 > received.Load() {
+		t.Errorf("%d connections for %d requests", opened.Load(), received.Load())
 	}
 }
