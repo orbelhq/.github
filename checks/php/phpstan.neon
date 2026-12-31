@@ -33,6 +33,6 @@ services:
         tags:
             - shipmonk.deadCode.memberUsageProvider
     -
-        class: Orbel\Checks\MessageMethods
+        class: Orbel\Checks\DeclaredChannels
         tags:
             - shipmonk.deadCode.memberUsageProvider

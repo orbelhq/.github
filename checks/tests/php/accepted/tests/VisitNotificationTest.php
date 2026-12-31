@@ -5,18 +5,24 @@ declare(strict_types=1);
 namespace Accepted\Tests;
 
 use Accepted\VisitNotification;
-use Accepted\VisitPost;
-use Orbel\Notifications\Notifier;
+use Accepted\VisitPhone;
+use Orbel\Notifications\Channel;
 use PHPUnit\Framework\TestCase;
 
 final class VisitNotificationTest extends TestCase
 {
-    public function testACompanyReceivesTheMessageOfAChannel(): void
+    public function testACompanyReceivesTheMessageOfItsChannel(): void
     {
-        $post = new VisitPost();
+        $channel = Channel::sms(VisitPhone::class);
 
-        new Notifier($post)->send(new VisitNotification(), 'toLetter', 'Bouaké');
+        self::assertSame(
+            'Sent: A visit is planned in Bouaké.',
+            $channel->send(new VisitNotification(), 'Bouaké'),
+        );
+    }
 
-        self::assertSame(['Bouaké'], $post->cities);
+    public function testTheFileOfTheChannelsIsRead(): void
+    {
+        self::assertSame(1, require __DIR__ . '/../src/VisitChannels.php');
     }
 }

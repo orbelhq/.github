@@ -8,8 +8,8 @@ use Orbel\Notifications\Notification;
 
 final readonly class VisitNotification extends Notification
 {
-    public function toLetter(string $city): VisitMessage
+    public function toSms(string $city): string
     {
-        return new VisitMessage($city);
+        return "A visit is planned in {$city}.";
     }
 }
