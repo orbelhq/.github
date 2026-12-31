@@ -1,0 +1,5 @@
+[
+  {"method": "GET", "path": "/health/live"},
+  {"method": "GET", "path": "/v1/parcels?sender=Aya"},
+  {"method": "POST", "path": "/v1/invoices", "body": "{\"installments\": [{\"amount\": 500}, {\"amount\": 700}]}"}
+]

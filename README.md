@@ -35,6 +35,8 @@ No repository can loosen a limit at home, and a comment that silences a tool is 
 | [kotlin/check](checks/kotlin/check) | Runs every Kotlin check: style, size, correctness, compiler, copies, dependencies |
 | [coverage](checks/coverage) | Runs the tests, in the five languages, and refuses a line of the code that no test runs |
 | [before-stop](checks/before-stop) | Sends Claude Code back to work when it stops on a change that is not checked or not reviewed |
+| [speed](checks/speed) | Refuses a server that answers 10 % slower than the version before |
+| [php/speed](checks/php/speed) | Starts two versions of the PHP core, and compares them with `speed` |
 | [copies/check](checks/copies/check) | Finds copied code, for the languages whose own tools do not |
 | [common.yml](.github/workflows/common.yml) | The title of a pull request, and safe workflows |
 | [php.yml](.github/workflows/php.yml) | `php/check`, then the tests on each supported PHP version |
@@ -91,6 +93,11 @@ construction. On your machine, `checks/php/conformance/run ../conformance 3` doe
 
 From step 9, a job of its own loads the witness for 25 minutes and looks at its memory. The other jobs leave out this
 check, `M10`. On your machine, `checks/php/conformance/run ../conformance M10` does it.
+
+Before a release, `checks/php/speed <folder of the version before>` compares it with the current folder. It sends the
+calls of [witness.json](checks/speed/witness.json) to both, in turn, and refuses a call that takes 10 % more time in
+three measures out of three. Each version runs its own witness, so a change of the witness counts too. It needs Docker.
+No job of the CI runs it.
 
 With `coverage: true` too, a line that only these common tests run counts as tested. On your machine, save their
 coverage in a new folder with `checks/php/conformance/run ../conformance 3 . /tmp/coverage`, then give it to
