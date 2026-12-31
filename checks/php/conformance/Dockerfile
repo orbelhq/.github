@@ -65,8 +65,8 @@ COPY --from=checks pcov.patch /
 # Without this patch, PCOV crashes or loses lines when the threads of FrankenPHP answer requests together.
 RUN tar --extract --file /pcov.tgz --directory / && patch --directory /pcov-1.0.12 --strip 1 --input /pcov.patch \
     && install-php-extensions /pcov-1.0.12
-COPY --from=checks save-coverage.php coverage.ini /usr/local/etc/php/conf.d/
 # PCOV leaves out every file, except those of the core, or of the package when there is one.
 RUN code=/core && if [ -d /package ]; then code=/package; fi \
-    && printf 'pcov.exclude = "~^(?!.*/vendor/%s/src/)~"\n' "$(composer config --working-dir="$code" name)" \
-        > /usr/local/etc/php/conf.d/measured.ini
+    && name=$(composer config --working-dir="$code" name) \
+    && printf 'pcov.exclude = "~^(?!.*/vendor/%s/src/)~"\n' "$name" > /usr/local/etc/php/conf.d/measured.ini
+COPY --from=checks save-coverage.php coverage.ini /usr/local/etc/php/conf.d/

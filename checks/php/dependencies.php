@@ -12,9 +12,10 @@ if (($composer['type'] ?? '') !== 'orbel-package') {
     return $configuration;
 }
 
-$optional = array_intersect_key($composer['suggest'] ?? [], $composer['require-dev'] ?? []);
+$optional = array_keys(array_intersect_key($composer['suggest'] ?? [], $composer['require-dev'] ?? []));
+$libraries = array_filter($optional, static fn(string $name): bool => str_contains($name, '/'));
 
 // A project installs such a library only for the feature that needs it, and the tests of the package always have it.
 return $configuration
     ->disableReportingUnmatchedIgnores()
-    ->ignoreErrorsOnPackages(array_keys($optional), [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnPackages($libraries, [ErrorType::DEV_DEPENDENCY_IN_PROD]);

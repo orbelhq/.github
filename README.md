@@ -105,8 +105,9 @@ coverage in a new folder with `checks/php/conformance/run ../conformance 3 . /tm
 
 A package, such as `auth`, adds `core: <commit>`: the same tests then run on the witness of
 [php-framework](https://github.com/orbelhq/php-framework) at that commit, with the projects that the package has in its
-own `tests/Witness`. Each of these projects has its own `composer.json`. The coverage is the one of the package. On your
-machine, `checks/php/conformance/run ../conformance 11 . /tmp/coverage ../php-framework` does it.
+own `tests/Witness`. Each of these projects has its own `composer.json`. The coverage is the one of the package. `M10` is
+only for a core. On your machine, `checks/php/conformance/run ../conformance 11 . /tmp/coverage ../php-framework` does
+it.
 
 Such a package has the type `orbel-package`. It can use a library that is both in its `suggest` and in its `require-dev`:
 a project installs it only for the feature that needs it.

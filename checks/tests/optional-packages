@@ -35,5 +35,10 @@ dependencies_are refused 'a library that a package only has for its tests'
 composer config --working-dir="$work/project" suggest.phpunit/phpunit 'Needed by one feature.'
 dependencies_are accepted 'a library that a package suggests and tests'
 
+composer config --working-dir="$work/project" suggest.ext-ctype 'Needed by another feature.'
+composer require --dev --working-dir="$work/project" --quiet --no-interaction --no-update ext-ctype:'*'
+composer update --lock --working-dir="$work/project" --quiet --no-interaction
+dependencies_are accepted 'the same library next to an extension that a package suggests and tests'
+
 composer config --working-dir="$work/project" type project
 dependencies_are refused 'the same library in a project'

@@ -15,7 +15,6 @@ chosen=(-short -step "$2")
 target=witness
 # The suite starts its own databases, next to its container.
 options=(--network host --volume /var/run/docker.sock:/var/run/docker.sock)
-build=()
 image=$(mktemp)
 trap 'rm -f "$image"' EXIT
 
@@ -26,11 +25,13 @@ if [ -n "${4:-}" ]; then
     options+=(--volume "$(realpath "$4"):/coverage")
 fi
 
+build=(--file "$here/Dockerfile" --target "$target" --iidfile "$image"
+    --build-context "suite-code=$suite" --build-context "checks=$here")
+
 if [ -n "${5:-}" ]; then
-    build=(--build-arg project=package --build-context "package-code=$project")
+    build+=(--build-arg project=package --build-context "package-code=$project")
 fi
 
-docker build --file "$here/Dockerfile" --target "$target" --iidfile "$image" \
-    --build-context "suite-code=$suite" --build-context "checks=$here" "${build[@]}" "$core"
+docker build "${build[@]}" "$core"
 
 docker run --rm "${options[@]}" "$(cat "$image")" conformance "${chosen[@]}" /witness
