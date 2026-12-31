@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Accepted\VisitPager;
+use Accepted\Infrastructure\VisitPager;
 use Accepted\VisitPhone;
 use Orbel\Notifications\Channel;
 

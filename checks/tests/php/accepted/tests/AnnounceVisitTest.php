@@ -6,6 +6,7 @@ namespace Accepted\Tests;
 
 use Accepted\AnnounceVisit;
 use Accepted\Domain\Events\VisitPlanned;
+use Orbel\Bookings\Events\VisitBooked;
 use Orbel\Jobs\Listen;
 use PHPUnit\Framework\TestCase;
 
@@ -16,6 +17,13 @@ final class AnnounceVisitTest extends TestCase
         $listener = Listen::to('VisitPlanned', AnnounceVisit::class);
 
         self::assertSame('A visit is planned in Bouaké.', $listener->send(new VisitPlanned('Bouaké')));
+    }
+
+    public function testAListenerReceivesTheEventOfAPackage(): void
+    {
+        $listener = Listen::to('VisitBooked', AnnounceVisit::class);
+
+        self::assertSame('A visit is planned in Korhogo.', $listener->send(new VisitBooked('Korhogo')));
     }
 
     public function testTheFileOfTheListenersIsRead(): void

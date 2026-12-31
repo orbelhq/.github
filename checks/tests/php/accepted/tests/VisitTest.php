@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Accepted\Tests;
 
+use Accepted\Application\ReadNextVisit;
+use Accepted\EntryPoints\AddNextVisit;
 use Accepted\LongVisit;
 use Accepted\RoomView;
 use Accepted\ShortVisit;
@@ -27,6 +29,20 @@ final class VisitTest extends TestCase
         $route = Route::get('/v1/visits/short', ShortVisit::class);
 
         self::assertEquals(new VisitView('Bouaké', 10), $route->answer());
+    }
+
+    public function testARouteBuildsItsActionWithWhatItAsksFor(): void
+    {
+        $route = Route::get('/v1/visits/first', ReadNextVisit::class);
+
+        self::assertEquals(new VisitView('Abidjan', 30), $route->answer());
+    }
+
+    public function testAMiddlewareChangesAnAnswer(): void
+    {
+        $middleware = Route::globalMiddleware(AddNextVisit::class);
+
+        self::assertEquals(['Ready.', new VisitView('Abidjan', 30)], $middleware->handle('Ready.'));
     }
 
     public function testAnotherActionAnswersUntilTheFeatureIsOpen(): void

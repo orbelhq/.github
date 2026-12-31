@@ -12,7 +12,8 @@
     "autoload": {
         "psr-4": {
             "Accepted\\": "src/",
-            "Orbel\\": "kernel/"
+            "Orbel\\": "kernel/",
+            "Orbel\\Bookings\\": "src/Bookings/"
         }
     },
     "autoload-dev": {
