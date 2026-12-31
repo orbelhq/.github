@@ -8,7 +8,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 case $1 in
-    php) file=src/Price.php more='function untested(): int { return 1; }' ;;
+    php) file=src/Price.php more=$'function untested(): int\n{\n    return max(\n        1,\n        2,\n    );\n}' ;;
     go) file=price/price.go more='func Untested() int { return 1 }' ;;
     rust) file=src/lib.rs more='pub fn untested() -> u8 { 1 }' ;;
     node) file=src/index.ts more='export function untested() { return 1; }' ;;
@@ -33,37 +33,13 @@ echo 'ok: a line that no test runs is refused'
 
 [ "$1" = php ] || exit 0
 
-# The same code, in another folder, with a test that runs this line.
-cp -r "$work/project" "$work/elsewhere"
-cat > "$work/elsewhere/tests/ElsewhereTest.php" <<'PHP'
-<?php
-
-declare(strict_types=1);
-
-namespace Accepted\Tests;
-
-use Accepted\Price;
-use PHPUnit\Framework\TestCase;
-
-use function Accepted\untested;
-
-final class ElsewhereTest extends TestCase
-{
-    public function testRunsTheLine(): void
-    {
-        new Price(1, 'EUR');
-
-        self::assertSame(1, untested());
-    }
-}
-PHP
+# A server that ran this line: PCOV gives one line of a statement, and the statement counts.
 mkdir "$work/saved"
 touch "$work/saved/started"
-(cd "$work/elsewhere" && php -d pcov.enabled=1 -d pcov.directory="$PWD" vendor/bin/phpunit --coverage-filter src \
-    --coverage-php "$work/saved/elsewhere.cov" tests/ElsewhereTest.php) || exit 1
+echo "$file:$(grep --line-number 'return max' "$work/project/$file" | cut -d : -f 1)" > "$work/saved/server.lines"
 
-"$tests/../coverage" php "$work/project" "$work/saved" || { echo 'FAIL: a line that another run tests is refused'; exit 1; }
-echo 'ok: a line that another run tests is accepted'
+"$tests/../coverage" php "$work/project" "$work/saved" || { echo 'FAIL: a line that a server ran is refused'; exit 1; }
+echo 'ok: a line that a server ran is accepted'
 
 touch "$work/project/$file"
 

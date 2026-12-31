@@ -5,67 +5,40 @@
 declare(strict_types=1);
 
 namespace Orbel\Checks {
-    use FilesystemIterator;
-    use RecursiveDirectoryIterator;
-    use RecursiveIteratorIterator;
-    use SebastianBergmann\CodeCoverage\CodeCoverage;
-    use SebastianBergmann\CodeCoverage\Driver\Selector;
-    use SebastianBergmann\CodeCoverage\Filter;
-    use SebastianBergmann\CodeCoverage\Serialization\Serializer;
-
+    use function pcov\collect;
     use function pcov\start;
     use function pcov\stop;
 
-    const CORE = '/vendor/orbel/framework/src/';
-
-    /** @return list<string> */
-    function filesOfTheCore(): array
-    {
-        $used = array_find(get_included_files(), static fn(string $file): bool => str_contains($file, CORE));
-
-        if ($used === null) {
-            return [];
-        }
-
-        $folder = strstr($used, CORE, before_needle: true) . CORE;
-        $files = new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS);
-
-        return array_map(strval(...), iterator_to_array(new RecursiveIteratorIterator($files), preserve_keys: false));
-    }
-
+    /** PCOV gives nothing when no new line ran since the last time: most requests of a busy server save nothing. */
     function saveCoverage(): void
     {
         stop();
-        $files = filesOfTheCore();
+        $lines = collect();
 
-        if ($files !== []) {
-            saveLines($files);
+        if ($lines !== []) {
+            saveLines($lines);
         }
 
         start();
     }
 
-    /** @param list<string> $files */
-    function saveLines(array $files): void
+    /** @param array<string, array<int, int>> $lines 1 for a line that ran, and -1 for the others */
+    function saveLines(array $lines): void
     {
-        require_once '/library/vendor/autoload.php';
+        $ran = '';
 
-        $filter = new Filter();
-        $filter->includeFiles($files);
+        foreach ($lines as $path => $states) {
+            $file = preg_replace('~^.*?/vendor/[^/]+/[^/]+/~', '', $path);
 
-        $coverage = new CodeCoverage(new Selector()->forLineCoverage($filter), $filter);
-        $coverage->excludeUncoveredFiles();
-        $coverage->disableAnnotationsForIgnoringCode();
-        $coverage->cacheStaticAnalysis('/tmp/static-analysis');
-
-        // PCOV still holds the lines that ran before: this start only lets the library read them.
-        $coverage->start('conformance');
-        $coverage->stop();
+            foreach (array_keys($states, 1, strict: true) as $line) {
+                $ran .= "{$file}:{$line}\n";
+            }
+        }
 
         // A server that is killed while it writes leaves no file cut short.
-        $file = '/coverage/' . bin2hex(random_bytes(8));
-        new Serializer()->serialize("{$file}.part", $coverage);
-        rename("{$file}.part", "{$file}.cov");
+        $target = '/coverage/' . bin2hex(random_bytes(8));
+        file_put_contents("{$target}.part", $ran);
+        rename("{$target}.part", "{$target}.lines");
     }
 
     // The shutdown function of the core counts too: this one comes after it.

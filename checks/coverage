@@ -28,15 +28,15 @@ php_tests() {
         --coverage-filter src --disable-coverage-ignore --disable-coverage-targeting \
         --coverage-php "$work/tests.cov" tests || return 1
 
-    # The report takes its paths from the first file: the one of this project.
-    local files=("$work/tests.cov")
+    local runs=("$work/tests.cov")
 
     if [ -n "$saved" ]; then
         is_older_than_the_code "$saved" && return 1
-        files+=("$saved"/*.cov)
+        sort --unique "$saved"/*.lines > "$work/lines" || return 1
+        runs+=("$work/lines")
     fi
 
-    php "$here/php/coverage-report.php" "$report" "${files[@]}" || return 1
+    php -d pcov.enabled=1 "$here/php/coverage-report.php" "$report" "${runs[@]}" || return 1
 
     untested "$(awk -F '"' '/<file /{ file = $2 } /<line .* count="0"/{ print file ":" $2 }' "$report")"
 }
