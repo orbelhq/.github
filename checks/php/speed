@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Refuses a PHP core that answers slower than the version before, on the project of the common tests. It needs Docker.
+# Usage: checks/php/speed <folder of the core before> [core]
+set -euo pipefail
+
+checks=$(cd "$(dirname "$0")/.." && pwd)
+before=$1
+after=${2:-.}
+work=$(mktemp -d)
+started=()
+
+stop() {
+    rm -r "$work"
+    [ ${#started[@]} -eq 0 ] || docker rm --force --volumes "${started[@]}" > /dev/null
+}
+trap stop EXIT
+
+build() {
+    local target=$1 core=$2 image=$3
+    docker build --quiet --file "$checks/php/conformance/Dockerfile" --target "$target" --iidfile "$work/$image" \
+        --build-context "speed-code=$checks/speed" "$core" > /dev/null
+}
+
+# The servers share the network of the database, so all of them are at localhost.
+serve() {
+    local version=$1 port=$2 metrics=$3
+    local options=(--network "container:$database" --env "PORT=$port" --env "METRICS_PORT=$metrics"
+        --env "DATABASE_URL=postgresql://postgres:local@localhost/$version"
+        --env TRUSTED_PROXIES=none --env REQUESTS_PER_MINUTE=1000000)
+
+    docker exec "$database" createdb --username=postgres "$version"
+    docker run --rm "${options[@]}" "$(cat "$work/$version")" ./program migrate > /dev/null
+    started+=("$(docker run --detach "${options[@]}" "$(cat "$work/$version")" ./program serve)")
+    docker exec "${started[-1]}" curl --silent --show-error --fail --output /dev/null --max-time 5 \
+        --retry 30 --retry-delay 1 --retry-all-errors "http://localhost:$port/health/ready"
+}
+
+# Gives a page of rows to the call that reads a list.
+fill() {
+    local port=$1 number parcel
+    for number in {10..29}; do
+        parcel="{\"trackingNumber\": \"PARCEL00$number\", \"sender\": \"Aya\", \"label\": \"Books\"}"
+        docker exec "${started[-1]}" curl --silent --show-error --fail --output /dev/null --max-time 5 \
+            --json "$parcel" "http://localhost:$port/v1/parcels"
+    done
+}
+
+build postgresql "$checks" database
+build speed "$checks" speed
+build project "$before" before
+build project "$after" after
+
+database=$(docker run --detach --env POSTGRES_PASSWORD=local "$(cat "$work/database")")
+started+=("$database")
+timeout 60 docker exec "$database" sh -c 'until pg_isready --quiet --host=localhost; do sleep 1; done'
+
+serve before 8081 9464
+fill 8081
+serve after 8082 9465
+fill 8082
+
+docker run --rm --interactive --network "container:$database" "$(cat "$work/speed")" \
+    http://localhost:8081 http://localhost:8082 < "$checks/speed/witness.json"

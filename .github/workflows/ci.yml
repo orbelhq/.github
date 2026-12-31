@@ -124,6 +124,14 @@ jobs:
       directory: checks/tests/go/accepted
       coverage: true
 
+  speed:
+    name: Speed
+    permissions:
+      contents: read
+    uses: $/.github/workflows/go.yml
+    with:
+      directory: checks/speed
+
   go-refusals:
     name: Go refusals
     runs-on: ubuntu-latest

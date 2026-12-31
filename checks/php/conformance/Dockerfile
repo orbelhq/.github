@@ -3,11 +3,18 @@ FROM docker:29-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc4
 FROM mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea AS mysql
 FROM postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc AS postgresql
 
-FROM golang:1.27@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS suite
+FROM golang:1.27@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS go
+
+FROM go AS suite
 COPY --from=suite-code . /code
 RUN CGO_ENABLED=0 go build -C /code -o /conformance .
 
-FROM dunglas/frankenphp:1-php8.5@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS witness
+FROM go AS speed
+COPY --from=speed-code . /code
+RUN go build -C /code -o /speed .
+ENTRYPOINT ["/speed"]
+
+FROM dunglas/frankenphp:1-php8.5@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS project
 RUN apt-get update && apt-get install --yes --no-install-recommends libncurses6 unzip && rm -r /var/lib/apt/lists/*
 COPY --from=composer /usr/bin/composer /usr/local/bin/
 COPY --from=docker /usr/local/bin/docker /usr/local/bin/
@@ -32,6 +39,7 @@ RUN composer config repositories.core --json '{"type": "path", "url": "/core", \
         "options": {"symlink": false, "versions": {"orbel/framework": "dev-tested"}}}' \
     && composer require --no-interaction --no-progress orbel/framework:dev-tested
 
+FROM project AS witness
 COPY --from=suite /conformance /usr/local/bin/
 
 FROM witness AS coverage
