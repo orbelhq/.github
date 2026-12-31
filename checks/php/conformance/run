@@ -14,6 +14,8 @@ core=${5:-$project}
 chosen=(-short -step "$2")
 [ -n "${5:-}" ] && chosen+=(-from-step "$2")
 [[ $2 == [A-Z]* ]] && chosen=(-rule "$2")
+# A core has no project that signs in with the package auth.
+[ -z "${5:-}" ] && chosen+=(-no-auth)
 [ -n "${6:-}" ] && chosen+=(-shard "$6")
 target=witness
 # The suite starts its own databases, next to its container, and answers in the place of Google and Apple.
