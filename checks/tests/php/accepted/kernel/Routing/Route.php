@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Orbel\Routing;
 
+use Orbel\Container\Container;
+use Orbel\Http\Server\Middleware;
+
 /** Stands for the class of the core that has this name. */
 final readonly class Route
 {
@@ -16,11 +19,16 @@ final readonly class Route
 
     public function answer(): mixed
     {
-        return new ($this->action)()->{$this->method}();
+        return Container::build($this->action)->{$this->method}();
     }
 
     public function feature(string $name, string $otherwise): self
     {
         return new self($this->address . '#' . $name, $otherwise, $this->method);
+    }
+
+    public static function globalMiddleware(string $middleware): Middleware
+    {
+        return Container::build($middleware);
     }
 }

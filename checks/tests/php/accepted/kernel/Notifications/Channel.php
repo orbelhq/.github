@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Orbel\Notifications;
 
+use Orbel\Container\Container;
 use ReflectionMethod;
 
 /** Stands for the class of the core that has this name. */
@@ -24,7 +25,7 @@ final readonly class Channel
 
         return array_map(
             static fn(string $company): mixed
-                => new ReflectionMethod($company, 'send')->invoke(new $company(), $message),
+                => new ReflectionMethod($company, 'send')->invoke(Container::build($company), $message),
             $this->companies,
         );
     }
