@@ -32,3 +32,7 @@ services:
         class: Orbel\Checks\PublicFields
         tags:
             - shipmonk.deadCode.memberUsageProvider
+    -
+        class: Orbel\Checks\DeclaredChannels
+        tags:
+            - shipmonk.deadCode.memberUsageProvider
