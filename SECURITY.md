@@ -10,6 +10,13 @@ Please do not open a public issue for a security problem. Report it in private, 
 
 For a tool, the website or any other repository, use the page of PHP and name the one concerned.
 
+## Supported Versions
+
+Each major version is corrected for 18 months, and receives security fixes for 2 years.
+
+Version 4.0 is not released yet: until then, only its latest beta is corrected. Earlier versions no longer are. For the
+command `orbel`, only the latest version is corrected.
+
 ## What to Write
 
 - What an attacker could do.
@@ -18,6 +25,6 @@ For a tool, the website or any other repository, use the page of PHP and name th
 
 ## What Happens Next
 
-1. We answer within 72 hours.
+1. We answer within 3 working days.
 2. We fix the problem in private, then release the fix.
 3. We publish the report, and credit you.

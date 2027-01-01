@@ -1,0 +1,125 @@
+# Packagist publishes a tag as soon as it exists. So the draft comes first, and the tag when a person publishes it.
+name: Release PHP
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The version to prepare, such as 4.0.0-beta.1
+        required: true
+        type: string
+      branch:
+        description: The only branch that this version can come from
+        required: true
+        type: string
+
+permissions: {}
+
+env:
+  NAME: ${{ github.event.repository.name }}-${{ inputs.version }}
+
+jobs:
+  files:
+    name: Files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check the version and the branch
+        env:
+          VERSION: ${{ inputs.version }}
+          BRANCH: ${{ inputs.branch }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]; then
+            echo "::error::Write the version as 4.0.0 or 4.0.0-beta.1."
+            exit 1
+          fi
+          if [ "$GITHUB_REF" != "refs/heads/$BRANCH" ]; then
+            echo "::error::A version comes from $BRANCH, not from $GITHUB_REF_NAME."
+            exit 1
+          fi
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$VERSION" --jq '.[].ref')
+          if grep -qxF "refs/tags/v$VERSION" <<< "$tags"; then
+            echo "::error::v$VERSION exists already."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: shared
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          extensions: apcu, memcached, redis
+          coverage: none
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        with:
+          working-directory: shared/checks/php
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        with:
+          working-directory: project
+          composer-options: --no-dev
+      - name: Make the archive and the list of the components
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          mkdir release
+          git -C project archive --prefix="$NAME/" --output="$PWD/release/$NAME.tar.gz" HEAD
+          composer --working-dir=shared/checks/php CycloneDX:make-sbom --omit=dev --mc-version="$VERSION" \
+            --output-format=JSON --output-file="$PWD/release/$NAME.cdx.json" --validate "$PWD/project/composer.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release
+          if-no-files-found: error
+          retention-days: 1
+
+  draft:
+    name: Draft
+    needs: files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # Creates the draft.
+      id-token: write # Proves to GitHub which workflow signs.
+      attestations: write # Records the proof.
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: Refuse a second draft of a version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ inputs.version }}
+        run: |
+          releases=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName')
+          if grep -qxF "$TAG" <<< "$releases"; then
+            echo "::error::$TAG has a draft already. Delete it first."
+            exit 1
+          fi
+      - name: Prove where the archive comes from
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/${{ env.NAME }}.tar.gz
+      - name: Prove what it is made of
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/${{ env.NAME }}.tar.gz
+          sbom-path: release/${{ env.NAME }}.cdx.json
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ inputs.version }}
+        run: |
+          options=(--draft --target "$GITHUB_SHA" --title "$TAG" --generate-notes)
+          if [[ "$TAG" == *-* ]]; then options+=(--prerelease); fi
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" "${options[@]}"
