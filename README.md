@@ -40,6 +40,7 @@ No repository can loosen a limit at home, and a comment that silences a tool is 
 | [copies/check](checks/copies/check) | Finds copied code, for the languages whose own tools do not |
 | [common.yml](.github/workflows/common.yml) | The title of a pull request, and safe workflows |
 | [php.yml](.github/workflows/php.yml) | `php/check`, then the tests on each supported PHP version |
+| [release-php.yml](.github/workflows/release-php.yml) | Prepares a version of a PHP repository: archive, components, proof of origin, draft |
 | [go.yml](.github/workflows/go.yml) | `go/check`, then the tests with the race detector |
 | [rust.yml](.github/workflows/rust.yml) | `rust/check`, then the tests |
 | [node.yml](.github/workflows/node.yml) | `node/check`, then the tests |
@@ -114,5 +115,42 @@ the core already passes the others. The coverage is the one of the package. `M10
 
 Such a package has the type `orbel-package`. It can use a library that is both in its `suggest` and in its `require-dev`:
 a project installs it only for the feature that needs it.
+
+Packagist publishes a tag as soon as it exists. A version therefore starts from the Actions page, without a tag, and a
+person publishes the draft: GitHub then creates the tag. Each PHP repository has this `.github/workflows/release.yml` on
+each branch of a major version, and `on: workflow_call` in its `ci.yml`:
+
+```yaml
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version to prepare, such as 4.0.0-beta.1
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  checks:
+    name: Checks
+    permissions:
+      contents: read
+    uses: $/.github/workflows/ci.yml
+
+  release:
+    name: Release
+    needs: checks
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    uses: orbelhq/.github/.github/workflows/release-php.yml@<commit>
+    with:
+      version: ${{ inputs.version }}
+      branch: 4.x
+```
 
 To change a limit, change it here, with an example in [checks/tests](checks/tests) that the check must refuse.
