@@ -8,7 +8,7 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 $composer = json_decode((string) file_get_contents('composer.json'), associative: true, flags: JSON_THROW_ON_ERROR);
 $configuration = new Configuration();
 
-if (($composer['type'] ?? '') !== 'orbel-package') {
+if (($composer['type'] ?? '') === 'project') {
     return $configuration;
 }
 

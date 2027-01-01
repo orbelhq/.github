@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Proves that a package of Orbel can use a library that it suggests and tests, and that nothing else can.
+# Proves that the core and its packages can use a library that they suggest and test, and that a project cannot.
 set -uo pipefail
 
 tests=$(cd "$(dirname "$0")" && pwd)
@@ -39,6 +39,9 @@ composer config --working-dir="$work/project" suggest.ext-ctype 'Needed by anoth
 composer require --dev --working-dir="$work/project" --quiet --no-interaction --no-update ext-ctype:'*'
 composer update --lock --working-dir="$work/project" --quiet --no-interaction
 dependencies_are accepted 'the same library next to an extension that a package suggests and tests'
+
+composer config --working-dir="$work/project" type library
+dependencies_are accepted 'the same library in the core'
 
 composer config --working-dir="$work/project" type project
 dependencies_are refused 'the same library in a project'
