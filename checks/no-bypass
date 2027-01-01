@@ -35,7 +35,9 @@ refuse "$(search "$node" '*.ts' '*.js' '*.mts' '*.mjs')" "$reason"
 refuse "$(search "$kotlin" '*.kt' '*.kts')" "$reason"
 refuse "$(search 'jscpd:ignore' '*.rs' '*.ts' '*.kt')" "$reason"
 
-refuse "$(files | grep -E '(^|/)(\.?phpcs\.xml|phpstan.*\.neon|\.php-cs-fixer|psalm\.xml|composer-dependency-analyser\.php|\.?golangci\.|\.?clippy\.toml|\.?rustfmt\.toml|biome\.jsonc?|\.jscpd\.json|detekt.*\.yml|osv-scanner\.toml|[^/]*baseline[^/]*\.(neon|xml|php|json|yml)$)' || true)" \
+# The core gives these settings of PHPStan to the projects. The checks never read them.
+given='./checks/phpstan.neon'
+refuse "$(files | grep -vxF "$given" | grep -E '(^|/)(\.?phpcs\.xml|phpstan.*\.neon|\.php-cs-fixer|psalm\.xml|composer-dependency-analyser\.php|\.?golangci\.|\.?clippy\.toml|\.?rustfmt\.toml|biome\.jsonc?|\.jscpd\.json|detekt.*\.yml|osv-scanner\.toml|[^/]*baseline[^/]*\.(neon|xml|php|json|yml)$)' || true)" \
     'The checks are set in orbelhq/.github, once for every repository. Delete this file.'
 
 refuse "$(search '^[[:space:]]*(ktlint_|\[.*\].*ktlint)' '.editorconfig' '**/.editorconfig')" \
