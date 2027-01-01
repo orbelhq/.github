@@ -104,7 +104,7 @@ No job of the CI runs it.
 With `coverage: true` too, a line that only these common tests run counts as tested. On your machine, save their
 coverage in a new folder with `checks/php/conformance/run ../conformance 3 . /tmp/coverage`, then give it to
 `checks/coverage php . /tmp/coverage`. This run does not check the memory of the servers, because the measure takes some:
-the job `Conformance` does it.
+the other jobs do it, for a core.
 
 A package, such as `auth`, adds `core: <commit>`: the same tests then run on the witness of
 [php-framework](https://github.com/orbelhq/php-framework) at that commit, with the projects that the package has in its
