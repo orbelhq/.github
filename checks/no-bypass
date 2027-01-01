@@ -18,7 +18,7 @@ refuse() {
     fi
 }
 
-files() { "$here/files" "$@" | tr '\0' '\n'; }
+files() { "$here/files" "$@" | tr '\n\0' '?\n'; }
 search() { "$here/search" "$@"; }
 
 php='@phpstan-ignore|phpcs:|@codingStandards|@psalm-suppress|@phan-|@noinspection|@SuppressWarnings|@codeCoverageIgnore|php-cs-fixer-ignore'
