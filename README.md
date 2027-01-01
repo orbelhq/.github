@@ -113,8 +113,8 @@ own `tests/Witness`. Each of these projects has its own `composer.json`. Only th
 the core already passes the others. The coverage is the one of the package. `M10` is only for a core. On your machine,
 `checks/php/conformance/run ../conformance 11 . /tmp/coverage ../php-framework` does it.
 
-Such a package has the type `orbel-package`. It can use a library that is both in its `suggest` and in its `require-dev`:
-a project installs it only for the feature that needs it.
+The core and its packages can use a library that is both in their `suggest` and in their `require-dev`: a project
+installs it only for the feature that needs it. A project itself, of the type `project`, cannot.
 
 Packagist publishes a tag as soon as it exists. A version therefore starts from the Actions page, without a tag, and a
 person publishes the draft: GitHub then creates the tag. Each PHP repository has this `.github/workflows/release.yml` on
