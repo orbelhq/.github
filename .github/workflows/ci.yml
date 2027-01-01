@@ -106,7 +106,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: orbelhq/php-framework
-          ref: 6550c42349b56a72a09d9981cd7b20e6f781f8ee
+          ref: 820f5bf7a501cb88c621295599db5671dc9cc24b
           path: core
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -121,7 +121,7 @@ jobs:
         run: shared/checks/php/conformance/run suite 3 core coverage '' "$PART"
       - name: Find the lines of a request that ran, and those that did not
         run: |
-          grep --quiet 'Http/Server/Exchange.php:[0-9]*:1$' coverage/*.lines
+          grep --quiet 'Http/Server/Exchange/Exchange.php:[0-9]*:1$' coverage/*.lines
           grep --quiet 'Http/Server/.*:-1$' coverage/*.lines
 
   go:
