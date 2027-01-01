@@ -34,6 +34,12 @@ run() {
     "$@" || failed+=("$name")
 }
 
+# What a package copies into a project, or shows, is read too.
+shape() {
+    "$here/../files" '*.php' \
+        | xargs -0 "$here/vendor/bin/phpcs" --standard="$here/phpcs.xml" --ignore-annotations -q
+}
+
 style=(check --diff)
 [ "$fix" = 1 ] && style=(fix)
 
@@ -42,7 +48,7 @@ run 'Comments' "$here/../comments" .
 run 'Style' "$here/vendor/bin/php-cs-fixer" "${style[@]}" --show-progress=none --config="$here/php-cs-fixer.php"
 run 'Length of the lines' "$here/../lines" .
 run 'One class per file, at its place' composer dump-autoload --optimize --strict-psr --dry-run --no-interaction
-run 'Size and shape' "$here/vendor/bin/phpcs" --standard="$here/phpcs.xml" --ignore-annotations -q "${code[@]}"
+run 'Size and shape' shape
 run 'Types, parameters, dead code' "$here/vendor/bin/phpstan" analyse --configuration="$here/phpstan.neon" --autoload-file="$PWD/vendor/autoload.php" --memory-limit=2G --no-progress "${code[@]}"
 run 'Copies' "$here/vendor/bin/phpcpd" --fuzzy --min-lines 5 --min-tokens 50 src
 run 'Declared dependencies' "$here/vendor/bin/composer-dependency-analyser" --config="$here/dependencies.php" \
