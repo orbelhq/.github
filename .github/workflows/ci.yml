@@ -112,7 +112,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: orbelhq/conformance
-          ref: d219afce965a7cdd1cf2dea509f6201bcf2c2ce0
+          ref: f27b5219b975cfcb92c13c0aa268cd8fc99e43f4
           path: suite
           persist-credentials: false
       - name: Run the first steps on a real core, and save its coverage
