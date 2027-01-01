@@ -29,6 +29,8 @@ if [ -n "${4:-}" ]; then
     mkdir "$4"
     touch "$4/started"
     options+=(--volume "$(realpath "$4"):/coverage")
+    # Without OPcache, which PCOV does not accept, each thread keeps its own copy of the code.
+    chosen+=(-no-memory)
 fi
 
 build=(--file "$here/Dockerfile" --target "$target" --iidfile "$image"

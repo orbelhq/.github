@@ -90,7 +90,7 @@ With `conformance: <commit>`, `php.yml` also runs the common tests of the five c
 [conformance](https://github.com/orbelhq/conformance), on the witness in `tests/Witness`. It runs in FrankenPHP, which
 already has some extensions, and receives the others from `composer.json`. `conformance-step` stops at a step of the
 construction, and a core leaves out the tests that need the package `auth`. Two machines share the tests. The commit must
-be `d219afc` or a later one. On your machine, `checks/php/conformance/run ../conformance 3` does them all. It needs
+be `f27b521` or a later one. On your machine, `checks/php/conformance/run ../conformance 3` does them all. It needs
 Docker, the ports 465 and 587 free from step 10, and the port 443 for the package `auth`.
 
 From step 9, a job of its own loads the witness for 25 minutes and looks at its memory. The other jobs leave out this
@@ -103,7 +103,8 @@ No job of the CI runs it.
 
 With `coverage: true` too, a line that only these common tests run counts as tested. On your machine, save their
 coverage in a new folder with `checks/php/conformance/run ../conformance 3 . /tmp/coverage`, then give it to
-`checks/coverage php . /tmp/coverage`.
+`checks/coverage php . /tmp/coverage`. This run does not check the memory of the servers, because the measure takes some:
+the other jobs do it, for a core.
 
 A package, such as `auth`, adds `core: <commit>`: the same tests then run on the witness of
 [php-framework](https://github.com/orbelhq/php-framework) at that commit, with the projects that the package has in its
