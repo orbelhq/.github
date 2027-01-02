@@ -1,0 +1,21 @@
+{
+  "name": "databases",
+  "description": "A small project whose tests need MySQL and PostgreSQL.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": "./src/index.ts",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mysql2": "3.27.0",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1"
+  }
+}
