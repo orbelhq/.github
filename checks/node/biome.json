@@ -49,6 +49,7 @@
         "noCommonJs": "error",
         "noDefaultExport": "error",
         "noEnum": "error",
+        "noExcessiveClassesPerFile": "error",
         "noInferrableTypes": "error",
         "noMultiAssign": "error",
         "noNamespace": "error",

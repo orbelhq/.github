@@ -4,6 +4,8 @@ orbel:
     active: true
   LongFile:
     active: true
+  OneClassPerFile:
+    active: true
 
 complexity:
   CognitiveComplexMethod:

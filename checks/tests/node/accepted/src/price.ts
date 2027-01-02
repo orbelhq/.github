@@ -1,6 +1,4 @@
-export class PriceError extends Error {
-  override readonly name = "PriceError";
-}
+import { PriceError } from "./price-error.ts";
 
 /** An amount in the smallest unit of its currency, such as cents. */
 export class Price {
