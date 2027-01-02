@@ -12,6 +12,14 @@ on:
         description: Refuse a line of the code that no test runs
         default: false
         type: boolean
+      conformance:
+        description: The commit of orbelhq/conformance whose common tests the folder witness of the core must pass
+        default: ''
+        type: string
+      conformance-step:
+        description: The last step of the construction that these tests check
+        default: 15
+        type: number
 
 permissions: {}
 
@@ -92,3 +100,38 @@ jobs:
         env:
           DIRECTORY: project/${{ inputs.directory }}
         run: shared/checks/coverage node "$DIRECTORY"
+
+  conformance:
+    name: Conformance
+    if: inputs.conformance != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: orbelhq/conformance
+          ref: ${{ inputs.conformance }}
+          path: suite
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: project/${{ inputs.directory }}/package.json
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: suite/go.mod
+          cache: false
+      - name: Install the dependencies
+        working-directory: project/${{ inputs.directory }}
+        run: npm ci --ignore-scripts
+      # A core has no project that signs in with the package auth.
+      - name: Call the witness from the outside
+        env:
+          WITNESS: ${{ github.workspace }}/project/${{ inputs.directory }}/witness
+          STEP: ${{ inputs.conformance-step }}
+        run: go run -C suite . -short -no-auth -no-container -step "$STEP" "$WITNESS"
