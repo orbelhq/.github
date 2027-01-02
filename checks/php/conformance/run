@@ -17,6 +17,8 @@ chosen=(-short -step "$2")
 # A core has no project that signs in with the package auth.
 [ -z "${5:-}" ] && chosen+=(-no-auth)
 [ -n "${6:-}" ] && chosen+=(-shard "$6")
+# PHP cannot interrupt a write that a slow caller blocks: the rules of its core accept this limit.
+chosen+=(-no-write-interruption)
 target=witness
 # The suite starts its own databases, next to its container, and answers in the place of Google and Apple.
 options=(--network host --volume /var/run/docker.sock:/var/run/docker.sock --add-host accounts.google.com:127.0.0.1
