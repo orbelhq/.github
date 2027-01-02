@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.psi.KtFile
 
 class OneClassPerFile(
     config: Config,
-) : Rule(config, "A file has one class, and its name.") {
+) : Rule(config, "A file has one class.") {
     override fun visitKtFile(file: KtFile) {
         file.declarations.filterIsInstance<KtClassOrObject>().drop(1).forEach {
             report(
