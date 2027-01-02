@@ -6,6 +6,7 @@
       "!**/dist",
       "!**/package-lock.json",
       "!**/*.md",
+      "!**/*.yml",
       "!biome.json"
     ]
   },
