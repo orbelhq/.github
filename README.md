@@ -97,15 +97,19 @@ Docker, the ports 465 and 587 free from step 10, and the port 443 for the packag
 From step 9, a job of its own loads the witness for 25 minutes and looks at its memory. The other jobs leave out this
 check, `M10`. On your machine, `checks/php/conformance/run ../conformance M10` does it.
 
+`node.yml` takes the same `conformance: <commit>` and `conformance-step`, for the witness in the folder `witness` of the
+core. On your machine, `go run . -short -no-auth -no-container -step 3 ../node-framework/witness` does it, from the
+folder of `conformance`. It does not do `M10` yet, and its lines do not count in the coverage.
+
 Before a release, `checks/php/speed <folder of the version before>` compares it with the current folder. It sends the
 calls of [witness.json](checks/speed/witness.json) to both, in turn, and refuses a call that takes 10 % more time in
 three measures out of three. Each version runs its own witness, so a change of the witness counts too. It needs Docker.
 No job of the CI runs it.
 
-With `coverage: true` too, a line that only these common tests run counts as tested. On your machine, save their
-coverage in a new folder with `checks/php/conformance/run ../conformance 3 . /tmp/coverage`, then give it to
-`checks/coverage php . /tmp/coverage`. This run does not check the memory of the servers, because the measure takes some:
-the other jobs do it, for a core.
+In `php.yml`, with `coverage: true` too, a line that only these common tests run counts as tested. On your machine, save
+their coverage in a new folder with `checks/php/conformance/run ../conformance 3 . /tmp/coverage`, then give it to
+`checks/coverage php . /tmp/coverage`. This run does not check the memory of the servers, because the measure takes
+some: the other jobs do it, for a core.
 
 A package, such as `auth`, adds `core: <commit>`: the same tests then run on the witness of
 [php-framework](https://github.com/orbelhq/php-framework) at that commit, with the projects that the package has in its
