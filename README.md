@@ -85,7 +85,8 @@ PHP, and [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) for Rust.
 
 `php.yml` also takes `databases: true`: the tests then find an empty MySQL, PostgreSQL, Redis and Memcached.
 `DATABASES` holds `sqlite:` and the addresses of the first two, separated by a space. Each account can create other
-databases. `REDIS_URL` and `MEMCACHED_URL` hold the other two addresses.
+databases. `REDIS_URL` and `MEMCACHED_URL` hold the other two addresses. `node.yml` takes `databases: true` too, for
+MySQL, PostgreSQL and `DATABASES` only.
 
 With `conformance: <commit>`, `php.yml` also runs the common tests of the five cores, from that commit of
 [conformance](https://github.com/orbelhq/conformance), on the witness in `tests/Witness`. It runs in FrankenPHP, which

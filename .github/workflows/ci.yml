@@ -199,6 +199,16 @@ jobs:
       directory: checks/tests/node/accepted
       coverage: true
 
+  node-databases:
+    name: Node.js databases
+    permissions:
+      contents: read
+    uses: $/.github/workflows/node.yml
+    with:
+      directory: checks/tests/node/databases
+      coverage: true
+      databases: true
+
   node-refusals:
     name: Node.js refusals
     runs-on: ubuntu-latest
