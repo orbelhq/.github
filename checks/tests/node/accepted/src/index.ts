@@ -1,1 +1,2 @@
-export { Price, PriceError, spread } from "./price.ts";
+export { Price, spread } from "./price.ts";
+export { PriceError } from "./price-error.ts";
