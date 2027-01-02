@@ -10,7 +10,10 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PHPStan\Analyser\Scope;
+use PHPStan\TrinaryLogic;
 use PHPStan\Type\ObjectType;
+use ShipMonk\PHPStan\DeadCode\Graph\ClassConstantRef;
+use ShipMonk\PHPStan\DeadCode\Graph\ClassConstantUsage;
 use ShipMonk\PHPStan\DeadCode\Graph\ClassMethodRef;
 use ShipMonk\PHPStan\DeadCode\Graph\ClassMethodUsage;
 use ShipMonk\PHPStan\DeadCode\Graph\UsageOrigin;
@@ -19,7 +22,7 @@ use ShipMonk\PHPStan\DeadCode\Provider\VirtualUsageData;
 
 /**
  * The core runs the methods that a route, a feature flag, a listener, a schedule or a webhook names.
- * It builds what they receive, except an event, which the project announces.
+ * It builds what they receive, and the caller can send each case of an enum.
  */
 final class DeclaredActions implements MemberUsageProvider
 {
@@ -45,30 +48,30 @@ final class DeclaredActions implements MemberUsageProvider
         return $place === null ? [] : $this->usages($node, $place, $scope);
     }
 
-    /** @return list<ClassMethodUsage> */
+    /** @return list<ClassConstantUsage|ClassMethodUsage> */
     private function usages(MethodCall|StaticCall $node, int $place, Scope $scope): array
     {
         $method = ConstantTexts::of($node, $place + 1, $scope)[0] ?? 'run';
-        $actions = ConstantTexts::of($node, $place, $scope);
         $origin = UsageOrigin::createVirtual($this, VirtualUsageData::withNote('The core runs it.'));
-        $use = static fn(string $class, string $name): ClassMethodUsage => new ClassMethodUsage(
-            $origin,
-            new ClassMethodRef($class, $name, possibleDescendant: $name !== '__construct'),
-        );
-        $built = array_merge(...array_map(fn(string $action): array => $this->builtFor($action, $method), $actions));
+        $usages = [];
 
-        return [
-            ...array_map(static fn(string $action): ClassMethodUsage => $use($action, $method), $actions),
-            ...array_map(static fn(string $class): ClassMethodUsage => $use($class, '__construct'), $built),
-        ];
+        foreach (ConstantTexts::of($node, $place, $scope) as $action) {
+            $run = new ClassMethodUsage($origin, new ClassMethodRef($action, $method, possibleDescendant: true));
+            $received = array_map(
+                fn(string $class): ClassConstantUsage|ClassMethodUsage => $this->received($class, $origin),
+                $this->classes->receivedBy($action, $method),
+            );
+            $usages = [...$usages, $run, ...$received];
+        }
+
+        return $usages;
     }
 
-    /** @return list<string> */
-    private function builtFor(string $action, string $method): array
+    private function received(string $class, UsageOrigin $origin): ClassConstantUsage|ClassMethodUsage
     {
-        $received = $this->classes->receivedBy($action, $method);
-
-        return array_values(array_filter($received, static fn(string $class): bool => !PublicFields::isEvent($class)));
+        return $this->classes->isEnum($class)
+            ? new ClassConstantUsage($origin, new ClassConstantRef($class, null, false, TrinaryLogic::createYes()))
+            : new ClassMethodUsage($origin, new ClassMethodRef($class, '__construct', possibleDescendant: false));
     }
 
     /** @return ?int which argument names a class, `null` when the call declares nothing */

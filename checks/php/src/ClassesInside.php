@@ -40,19 +40,25 @@ final readonly class ClassesInside
         return array_values(array_filter($items, $this->reflection->hasClass(...)));
     }
 
-    /** @return list<string> */
+    /** @return list<string> without the events, which the project announces */
     public function receivedBy(string $class, string $method): array
     {
         if (!$this->reflection->hasClass($class) || !$this->reflection->getClass($class)->hasNativeMethod($method)) {
             return [];
         }
 
-        $received = $this->reflection->getClass($class)->getNativeReflection()->getMethod($method)->getParameters();
+        $parameters = $this->reflection->getClass($class)->getNativeReflection()->getMethod($method)->getParameters();
+        $received = array_filter(
+            array_map(self::typeOf(...), $parameters),
+            static fn(string $type): bool => !PublicFields::isEvent($type),
+        );
 
-        return array_merge(...array_map(
-            fn(ReflectionParameter $parameter): array => $this->withItsValues(self::typeOf($parameter)),
-            $received,
-        ));
+        return array_merge(...array_map($this->withItsValues(...), array_values($received)));
+    }
+
+    public function isEnum(string $class): bool
+    {
+        return $this->reflection->getClass($class)->isEnum();
     }
 
     /**
@@ -64,7 +70,7 @@ final readonly class ClassesInside
     {
         $known = $this->reflection->hasClass($class) ? $this->reflection->getClass($class) : null;
 
-        if ($known === null || isset($found[$class]) || $known->isBuiltin() || $known->isEnum()) {
+        if ($known === null || isset($found[$class]) || $known->isBuiltin()) {
             return $found;
         }
 
